@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A television remote control](media/intro_10.jpg)
+![](media/intro_10.jpg)
 
 Televisions, air conditioners and toy remotes all use infrared. Press a key and what leaves the remote is not a steady beam but a burst flickering thirty-eight thousand times a second — invisible to the eye, yet the receiver can decode that burst into 0s and 1s.
 
@@ -15,7 +15,7 @@ Different remotes do not necessarily use the same codes — the set in these not
 #### **2. Parts List:**
 Components used in this lesson:
 
-| 17-key infrared remote control (JMFP-4) ×1 | Infrared receiver ×1 |
+| 17-key infrared remote control ×1 | Infrared receiver ×1 |
 | :---: | :---: |
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) |
 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
@@ -189,7 +189,7 @@ Key code: 70 (0x46) Up
 (key held, further frames are not printed)
 ```
 
-> [Image to be added] A screenshot of the complete Shell output below Thonny after pressing the five arrow keys in sequence.
+![](media/P_10.png)
 
 #### **9. Troubleshooting:**
 

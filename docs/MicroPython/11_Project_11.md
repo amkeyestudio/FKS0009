@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![The remote-controlled car driving over an obstacle](media/intro_11.jpg)
+![](media/intro_11.jpg)
 
 Fit the car with a remote control: press an arrow key and it drives, let go and it stops. Infrared is one-way, so the car cannot answer back — how do you know whether it can still hear you? The trick is to run a 1.5 second timer in the program, restart it whenever a valid key arrives, and stop the car yourself when no new command arrives before it expires.
 
@@ -15,7 +15,7 @@ Press up and the car drives forward; let go and about 1.5 seconds later it stops
 #### **2. Parts List:**
 Components used in this lesson:
 
-| 17-key infrared remote control (JMFP-4) ×1 | Infrared receiver ×1 | DRV8835 motor expansion board ×1 |
+| 17-key infrared remote control ×1 | Infrared receiver ×1 | DRV8835 motor expansion board ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | Mini Tracked Tank Robot bottom assembly ×1 |  |
@@ -30,7 +30,7 @@ Components used in this lesson:
 | Pivot speed | 180 |
 | Command timeout | 1500 ms |
 | Key values | Up 70, Down 21, Left 68, Right 67, OK 64 |
-| Loop period | No delay; `decode()` throttles itself |
+| Loop period | 10 ms (`sleep_ms(10)`) |
 
 #### **4. Wiring:**
 
@@ -231,11 +231,9 @@ After power-on the Shell prints `IR remote car ready`. Press the arrow keys:
 
 About 1.5 s after you let go the car stops by itself (the Shell does not print anything further, because `car.stop_motor()` is called silently in the timeout branch).
 
-> [Image to be added] A screenshot of the Shell output for the five key actions in sequence.
+![](media/A11.gif)
 
-If a key triggers the wrong motion — pressing **Up** makes the car reverse — either the left and right motor wires are swapped or the two arguments in `car.forward()` are reversed. Test the motors individually as in Lesson 2 to confirm channel A drives the left wheel, then check back here.
-
-Shorter remote range or occasional missed presses usually mean a corner of the receiver is blocked by the car body. It senses from its side, so facing the remote directly works best — mounting it at the front edge of the chassis is ideal.
+![](media/P_11.png)
 
 #### **9. Troubleshooting:**
 

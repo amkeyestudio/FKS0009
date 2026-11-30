@@ -47,7 +47,7 @@ Parts used in this lesson:
 | Pan-tilt servo | Signal | IO42 |
 | Gripper servo | Signal | IO11 |
 
-> **Note**: The components in the wiring diagram are only there to show the connections; you do not need to take the cased parts from the parts list apart when wiring.
+> **Note**: The components in the wiring diagram are only there to show the connections; you do not need to take the ultrasonic module's housing apart.
 
 **IO8 / IO9 appear twice** and that is no typo: the dot matrix uses a **"fake I2C"** built from software-timed GPIO, while line tracking uses real hardware I2C. Both claim the same pin pair, and the code switches between them by time-division multiplexing.
 
@@ -911,15 +911,11 @@ The cost is that the argument order is easy to mix up: both sets put the left wh
 
 #### **8. Expected Behavior:**
 
-Serial output:
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
 
-```text
-Connecting to Your WiFi name
-.....
-WiFi connected
-Board IP: 192.168.1.23
-Web server started, default manual mode
-```
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_15.png)
 
 The phone page has four mode buttons at the top, with direction keys and pan-tilt and gripper controls below.
 
@@ -932,7 +928,9 @@ The phone page has four mode buttons at the top, with direction keys and pan-til
 
 All four modes can be switched at any time; at the moment of switching the car stops briefly (the `stopMotor()` in `setMode()`), the pan-tilt recenters, and then it enters the new mode.
 
-> [Image to be added] A collage of four screenshots showing the phone page switching among the four modes.
+**Screenshot of the web page:**
+
+![](media/A15-1.jpg)
 
 #### **9. Troubleshooting:**
 

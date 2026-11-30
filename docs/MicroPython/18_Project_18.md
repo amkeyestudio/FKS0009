@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A self-driving car on the road](media/intro_18.jpg)
+![](media/intro_18.jpg)
 
 Lesson 7 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera looks at the line instead. With the lens facing the ground it sees the line a dozen centimetres ahead of the car, further than probes mounted down low, so it can start steering earlier.
 
@@ -349,16 +349,7 @@ Seeing the line clears `lost_start` first (the line is not lost any more). The P
 Losing the line does not mean stopping at once: `last_error` remembers which side the line was on, so the car pivots in place towards that side (the two wheels in opposite directions) and looks for up to `LOST_TIMEOUT` (600 ms). `SEARCH_DEAD` is a dead zone: an offset that small means the direction is unknown, and turning anyway would just make a mess, so the car stays put. If the line has still not been found after 600 ms the car stops for good and shows the sad face. The closing `sleep_ms(5)` sets the main loop rhythm: too long and it cannot keep up with the line, too short and it burns CPU for nothing.
 
 #### **8. Expected Behavior:**
-The Shell below Thonny prints nothing by default (`DEBUG = False`); if you change `DEBUG` to `True` at the top of the script, it prints a line like `Line data: offset=... angle=... valid=...` whenever the line-tracking data changes.
-
-| State | Dot matrix | Behavior |
-| --- | --- | --- |
-| Standby (just powered up) | Eyes | Waiting for the line to enter the view |
-| Line recognized | Smiley | PD line following at speed 130 |
-| Line lost, searching | Staring eyes | Pivoting in the remembered direction |
-| Search timed out | Sad face | Stopped |
-
-> [Image to be added] Photos of the car following the line by camera through a full lap (one on a straight and one in a curve).
+![](media/A18.gif)
 
 Tune in this order:
 

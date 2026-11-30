@@ -7,7 +7,7 @@ Resource package: [MicroPython Resources](./MicroPython_Resource.7z)
 After extraction there are two folders:
 
 - `micropython_code/`: the sample programs for the 20 lessons, such as `01_LED_Dot_Matrix.py` and `02_Motor_Driving.py`.
-- `micropython_libraries/`: the board-level libraries; see Section 5.5 for the list and usage.
+- `micropython_libraries/`: the board-level libraries; see the board-level library section below for the list and usage.
 ![](media/P1.png)
 
 
@@ -57,7 +57,7 @@ For macOS choose the matching dmg; the download procedure is the same as on Wind
 
 ## 5.3 Flashing the MicroPython Firmware
 
-> ⚠️ **Before you begin**: The controller board uses an onboard CH340 chip for USB-to-serial communication. Before connecting it to your computer for the first time, install the CH340 driver as described in **Chapter 3: Driver Installation**, otherwise no COM port will appear in the port list below.
+> ⚠️ **Before you begin**: The controller board uses an onboard CH340 chip for USB-to-serial communication. Before connecting it to your computer for the first time, install the CH340 driver as described in the **Driver Installation** chapter, otherwise no COM port will appear in the port list below.
 
 The board ships without MicroPython firmware, so Thonny cannot connect to it until the firmware has been flashed once.
 
@@ -132,15 +132,16 @@ How to copy: in the **Files** panel on the left of Thonny, enter the `lib` direc
 
 **Step 1:**
 
-![Img](./media/img-20261121140049.png)
+![](./media/img-20261121140049.png)
 
 **Step 2:**
 
-![Img](./media/2026-11-21_14-02-16.png)
+![](./media/2026-11-21_14-02-16.png)
 
 After a **successful upload** you will see the uploaded library files on the board under `MicroPython device`.
-**⚠️ Note:** the `ir_rx` file must be uploaded to the board directly by following the steps in the figure. There is no need to expand the `ir_rx` folder and upload the library files inside it individually.
 
-![Img](./media/2026-11-21_14-03-24.png)
+**⚠️ Note:** the `ir_rx` folder must be uploaded to the board directly by following the steps in the figure. There is no need to expand the folder and upload the library files inside it individually.
+
+![](./media/2026-11-21_14-03-24.png)
 
 > The PCF8574 used for line tracking runs on I2C and shares io8/io9 with the dot matrix. The two cannot be used at the same time, and the library already handles this: calling `Line_init()` takes over the bus, and calling `Matrix_init()` releases it.

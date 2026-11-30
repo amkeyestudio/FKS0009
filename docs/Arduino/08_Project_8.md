@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A micro servo and its accessories](media/intro_08.jpg)
+![](media/intro_08.jpg)
 
 In the obstacle-avoidance lesson in Project 4, the car turns its head left and right to take a look — that turn is the work of this small servo: the ultrasonic module sits on a pan-tilt bracket mounted on it, so when the servo turns, the sensor sweeps with it. When the car was assembled you were told to set it to 90° before fixing it, precisely so that the sensor pointing straight ahead would correspond to 90° in the program.
 
@@ -175,12 +175,6 @@ Half a second at each end lets the servo finish its last step and lets the ultra
 
 #### **8. Expected Behavior:**
 
-At power-on the servo gives a **click** as it snaps to 0°, then begins its steady sweep toward 180°, and the Serial Monitor prints:
-
-```text
-Pan-tilt servo started, sweeping back and forth between 0 and 180 degrees...
-```
-
 | Stage | Behavior |
 | --- | --- |
 | At power-on | Snaps to 0° (facing right), settles after a slight jitter |
@@ -189,11 +183,7 @@ Pan-tilt servo started, sweeping back and forth between 0 and 180 degrees...
 | 180° → 0° | Sweeps back in the same 2.7 s |
 | Loop | Repeats continuously |
 
-> [Image to be added] One photo of the servo at each end of its travel.
-
-**Note**: If the servo keeps buzzing at either end, cut the power immediately. Stall current can exceed 700 mA, dragging down the whole car's 5V rail and resetting the controller. Change the 500/2500 in `attach()` to 600/2400 and try again.
-
-See section 2.1 for how to re-center it (needed before mounting or after replacing the servo); you can use `Servo_return_to_center_90.ino` or the corresponding `.py` to hold it at 90°.
+![](media/A8.gif)
 
 #### **9. Troubleshooting:**
 

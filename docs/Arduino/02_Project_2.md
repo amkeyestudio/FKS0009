@@ -2,13 +2,13 @@
 
 #### **1. Introduction:**
 
-![A motor and its gearbox](media/intro_02.jpg)
+![](media/intro_02.jpg)
 
 Last lesson the car was still just a light-up ornament; this lesson it moves on its own for the first time.
 
 Start with a contradiction you cannot go around: a DC motor has only two wires — connect a battery and it spins, swap them and it spins backwards. But this course wants more than just spinning and spinning backwards; it wants spinning slowly. A controller pin can only output HIGH or LOW, with no setting in between, so where does a thirty-percent speed come from?
 
-The trick is to replace "power on all the time" with "on, off, on, off, repeated rapidly". Inside the DRV8835 on the expansion board are two pairs of H-bridge switches that swap the motor's two wires between forward, reverse and disconnected. How fast the motor runs depends on what fraction of each cycle is powered — that fraction is the duty cycle. At thirty percent, the motor gets thirty percent of the average voltage. The switching runs at 1 kHz, a sound too high for human ears to hear, and the motor has no time to stop between pulses, so it feels only one smooth average force.
+The trick is to replace "power on all the time" with "on, off, on, off, repeated rapidly". Inside the DRV8835 on the expansion board are two pairs of H-bridge switches that swap the motor's two wires between forward, reverse and disconnected. How fast the motor runs depends on what fraction of each cycle is powered — that fraction is the duty cycle. At thirty percent, the motor gets thirty percent of the average voltage. The switching runs at 1 kHz, which is within the range human ears can hear, so you may hear a faint whine from the motor when you get close. The motor has no time to stop between pulses, so it feels only one smooth average force.
 
 Speed can therefore be written as a signed number: positive goes forward, negative goes backward, and zero stops — a convention every later lesson reuses. On power-on the car first stands still with a smiley on the dot matrix, then goes forward for two seconds, backward for two seconds, and turns right and left in place for one and a half seconds each, with a half-second stop between segments. In the last segment the duty cycle is ramped up from 0 and back down to 0, so the car speeds up from slow to fast and then slows to a stop, with the heart on the dot matrix scrolling along in sync.
 
@@ -383,7 +383,7 @@ Each function does two things: change the dot matrix pattern, then assign speeds
   ledcAttach(MOTOR_AEN, 1000, 8);
 ```
 
-The second argument is the PWM frequency; 1 kHz sits above the lower limit of human hearing, so the motor makes no audible whine. The third is the resolution: 8-bit gives 256 steps from 0 to 255, which is where the 255 in `constrain(±255)` comes from. You could go to 10-bit (0–1023) for finer control, but then the limit in `driveMotors()` and every speed constant must change as well; this course sticks with 8-bit throughout.
+The second argument is the PWM frequency; 1 kHz falls within the range human ears can hear, so a faint whine from the motor is normal. The third is the resolution: 8-bit gives 256 steps from 0 to 255, which is where the 255 in `constrain(±255)` comes from. You could go to 10-bit (0–1023) for finer control, but then the limit in `driveMotors()` and every speed constant must change as well; this course sticks with 8-bit throughout.
 
 In `setup()`, all four pins are set to `OUTPUT`, including the two speed pins — `ledcAttach()` does not change pin direction for you, so if you omit `pinMode()` the motor will not turn.
 
@@ -433,7 +433,9 @@ After power-on the car stops with a smiley on the display, then enters the loop 
 
 The current action is printed to the serial port at the same time (115200). If the car completes a round of **forward — backward — right turn — left turn — speed sweep** with the dot matrix icon changing to match each action, everything is working.
 
-> [Image to be added] Photos of the four actions: forward, backward, left turn and right turn, each showing both the car and the dot matrix icon.
+![](media/A2.gif)
+
+![](media/C_02.png)
 
 #### **9. Troubleshooting:**
 

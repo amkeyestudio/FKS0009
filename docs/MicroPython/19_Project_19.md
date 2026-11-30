@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A face calibrated by a grid](media/intro_19.jpg)
+![](media/intro_19.jpg)
 
 Stand in front of the car and it turns to look at you; walk to the left and it turns left; step away and it follows. Lesson 5 followed with ultrasound, which only knows whether something is in front and how far away it is; with a camera we also know which side of the picture the person is on.
 
@@ -353,25 +353,7 @@ Lesson 18 has to "search" when the line is lost because a line does not move; Le
 #### **8. Expected Behavior:**
 > The tests for this project used an AI face image
 
-![](media/face.jpg)
-
-The Shell prints:
-
-```text
-Frame center locked:  78
-```
-
-`78` is this particular module's **straight-ahead** coordinate at its current position.
-
-| Your action | Dot matrix | Car |
-| --- | --- | --- |
-| Face the lens and stand for 1 s | Smiley | Stopped (calibration) |
-| Stand straight ahead | Smiley | Drives straight up to you |
-| Move left | Smiley | Left wheel slow, right wheel fast, turns left |
-| Move right | Smiley | Turns right |
-| Step out of the picture | Eyes | Stops after 300 ms |
-
-> [Image to be added] A screenshot of the Shell printing **Frame center locked**.
+![](media/A19.gif)
 
 #### **9. Troubleshooting:**
 

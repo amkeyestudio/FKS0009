@@ -83,14 +83,14 @@ The main controller board uses the ESP32-S3, with an ESP32-S3-WROOM-1 module in 
 
 Let's go over the board's interfaces in the order you'll use them when wiring:
 
-- **Two USB-C ports**: The one labeled `USB PROG` is for uploading programs and viewing the serial port; the other, labeled `OTG`, is for USB host mode and is not used in this kit. The chip next to the programming port is the CH340, which handles USB-to-serial conversion; the driver installed in Chapter 3 is for it.
+- **Two USB-C ports**: The one labeled `USB PROG` is for uploading programs and viewing the serial port; the other, labeled `OTG`, is for USB host mode and is not used in this kit. The chip next to the programming port is the CH340, which handles USB-to-serial conversion; the driver installed in the driver-installation chapter is for it.
 - **DC power jack** (silkscreen `DC 7-12V` nearby): External power enters here; the 6-cell AA battery holder included in the kit connects to this port.
 - **RESET / BOOT buttons**: RESET restarts the board; BOOT combined with reset enters download mode, and you don't need to press it for normal programming.
 - **Header pins on both sides**: Digital, analog, I2C, and serial pins are all broken out separately, marked on the board with `DIGITAL` / `ANALOG` / `POWER` / `I2C BUS` silkscreen groups; see the pin diagram below for numbering.
 
-There are two power paths: the DC jack takes 7–12V, and the USB port takes 5V. The kit uses the 6-cell AA holder (about 9V alkaline, about 7.2V Ni-MH), so the table in 1.3 lists 7–9V; the board itself accepts up to 12V, but the kit doesn't include a supply that high. The no-load current is about 80mA, so it draws power even without running a program—remove the batteries when not in use for long periods.
+There are two power paths: the DC jack takes 7–12V, and the USB port takes 5V. The kit uses the 6-cell AA holder (about 9V alkaline, about 7.2V Ni-MH), so the parameter table lists 7–9V; the board itself accepts up to 12V, but the kit doesn't include a supply that high. The no-load current is about 80mA, so it draws power even without running a program—remove the batteries when not in use for long periods.
 
-See this diagram for the pin definitions; every wiring table in section 2.3 has a corresponding silkscreen label on it:
+See this diagram for the pin definitions; every wiring table that follows has a corresponding silkscreen label on it:
 
 ![](media/ks5034_pin_diagram.jpg)
 

@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![TV remote control](media/intro_10.jpg)
+![](media/intro_10.jpg)
 
 The remotes for the TV, the air conditioner and toys all use infrared. Press a key and what leaves the remote isn't a steady beam — it's a stream of invisible light blinking 38,000 times a second. Your eye sees nothing, but the receiver turns that flicker into a clean sequence of 0s and 1s.
 
@@ -15,7 +15,7 @@ Those values are not universal — the set in the files is only the sample we ha
 #### **2. Parts List:**
 Parts used in this lesson:
 
-| 17-key IR remote control (JMFP-4) ×1 | IR receiver ×1 |
+| 17-key IR remote control ×1 | IR receiver ×1 |
 | :---: | :---: |
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) |
 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
@@ -247,7 +247,7 @@ Protocol: NEC   Key code: 70 (0x46)   Up
 (Long press active, no more per-frame printing)
 ```
 
-> [Image to be added] A screenshot of the complete Serial Monitor output after pressing the five direction keys in succession.
+![](media/C_10.png)
 
 #### **9. Troubleshooting:**
 

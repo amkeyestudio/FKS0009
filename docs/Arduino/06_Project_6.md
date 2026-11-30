@@ -193,7 +193,7 @@ A:1  B:1  C:1  D:1  E:1
 
 With the car on white paper all five read 0; with a finger or a piece of black tape under one sensor that position reads 1; with the whole row over a black line all five read 1.
 
-> [Image to be added] A photo of the whole car sitting on the black line-tracking tape with all five serial readings at 1 (including the Serial Monitor).
+![](media/C_06.png)
 
 #### **9. Troubleshooting:**
 

@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![An LED sign at a station](media/intro_12.jpg)
+![](media/intro_12.jpg)
 
 The dot matrix from Lesson 1 could only loop a few hard-coded patterns; now it becomes a marquee screen: your phone joins the same Wi-Fi as the car, you open the board's address in a browser, type a message, tap send, and it scrolls across the matrix.
 
@@ -431,13 +431,11 @@ while True:
 Every round calls `server.handle()` first, otherwise nobody handles the web requests. `text_width()` works out how many columns the whole message takes: 16 or fewer goes into the static branch, which draws once only when `need_redraw` is true and then clears the switch so the frame is not redrawn every cycle. More than 16 goes into the scrolling branch: `ticks_diff()` provides non-blocking timing, so the loop skips while `SCROLL_MS` (120 ms) has not elapsed and only advances one column when it has. `scroll_pos` wraps with a modulo, and the `+ 16` is there so the message scrolls fully off the screen with a stretch of blank columns before it starts again, instead of the end butting straight against the start. Adjusting `SCROLL_MS` changes the scrolling speed.
 
 #### **8. Expected Behavior:**
-After power-on the Shell prints:
+After power-on the Shell prints: `Marquee display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
 
-```text
-Connecting to YourWiFiName
-.....
-Marquee display ready, open on your phone: http://192.168.1.23
-```
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/P_12.png)
 
 Join the same Wi-Fi on your phone and enter that address in a browser: a dark page appears with an input box, a **Send to matrix** button and two lines of explanation below.
 
@@ -445,9 +443,10 @@ Join the same Wi-Fi on your phone and enter that address in a browser: a dark pa
 | --- | --- |
 | `HI` | Centered and static |
 | `LOVE` | Scrolls from right to left, leaves 16 blank columns, then repeats |
-| `HELLO WORLD` | Scrolls, with even spacing between characters |
 
-> [Image to be added] A photo of the dot matrix at the middle of its scroll after entering `LOVE`.
+![](media/A12.gif)
+**Screenshot of the web page:**
+![](media/A12-1.jpg)
 
 #### **9. Troubleshooting:**
 

@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A bat navigating at night](media/intro_03.jpg)
+![](media/intro_03.jpg)
 
 A bat in a pitch-dark cave shouts and listens for the echo to tell whether a wall is ahead. An ultrasonic module does the same thing, except that it uses a sound too high for human ears to hear: 40 kHz.
 
@@ -36,7 +36,7 @@ The parts used in this lesson:
 | Trig | IO13 |
 | Echo | IO12 |
 
-> **Note**: the components in the wiring diagram serve only to illustrate the connections. In practice you do not need to open up any of the housed components in the parts list.
+> **Note**: the components in the wiring diagram serve only to illustrate the connections. In practice you do not need to open up the ultrasonic module's housing.
 
 ![](media/HC-SR04.png)
 
@@ -96,7 +96,7 @@ void loop() {
 ```
 
 #### **7. Code Explanation:**
-**1. Trigger: a 10 µs HIGH pulse**
+**(1) Trigger: a 10 µs HIGH pulse**
 
 ```cpp
   // Pull low first for a clean start level
@@ -111,7 +111,7 @@ void loop() {
 
 The module recognizes just one signal — HIGH for at least 10 µs — on seeing which it emits eight 40 kHz ultrasonic cycles. The 2 µs pull-low beforehand forces the pin to a definite LOW level: where it ended the previous round is uncertain, and without this pull the module might mistake a leftover level for a trigger.
 
-**2. Reading the echo: `pulseIn()` counts how wide the HIGH pulse is**
+**(2) Reading the echo: `pulseIn()` counts how wide the HIGH pulse is**
 
 ```cpp
   // Echo HIGH pulse width is the round-trip time
@@ -122,14 +122,14 @@ The module recognizes just one signal — HIGH for at least 10 µs — on seeing
 
 This call is **blocking**. With open space ahead and no echo, the function waits out the full second and the main loop stalls along with it. Lesson 13 rewrites it with a 25 ms timeout precisely so that the web page is not held up.
 
-**3. The conversion: why 0.034 and then divide by 2**
+**(3) The conversion: why 0.034 and then divide by 2**
 
 ```cpp
   // Speed of sound 0.034 cm/µs, divide by 2 to remove the return trip
   distance = duration * 0.034 / 2;
 ```
 
-The speed of sound is about 340 m/s, which works out to 0.034 cm/µs. `duration` is the total time from sending to receiving; the sound has travelled **there and back**, so after multiplying you still divide by 2 to get the one-way distance.
+The speed of sound is about 340 m/s, which works out to 0.034 cm/µs. `duration` is the total time from sending to receiving; the sound has travelled **there and back**, so after multiplying you still divide by 2 to get the one-way distance. A few worked values: a 10 cm target gives `duration` ≈ 588 µs; at 1 m ≈ 5882 µs; at 3 m ≈ 17.6 ms. `pulseIn()` times out after 1 s by default; a genuinely lost echo stalls that round for a full second — acceptable in Lesson 3 but something Lesson 4 has to avoid.
 
 The two range-check lines close a loophole:
 
@@ -142,15 +142,16 @@ The two range-check lines close a loophole:
 
 The module is rated for 2–300 cm. Values outside that range — a bogus 170 cm from a missing echo, or 0.5 cm with the sensor pressed against a wall — are not trustworthy and are all treated as 0. This lesson only prints them for you to observe, but in Lesson 4's obstacle avoidance a 0 is taken as "obstacle ahead", so keep that convention in mind.
 
-**4. Why the formula uses 0.034 and /2**
+**(4) What the three kinds of reading mean**
 
-- Speed of sound: 340 m/s = 34,000 cm/s = 0.034 cm/µs.
-- `pulseIn()` measures the **send → hit the object → return** round trip, of which one leg is only half, hence the division by 2.
-- A few worked values: a target at 10 cm gives duration ≈ 588 µs; at 1 m ≈ 5882 µs; at 3 m ≈ 17.6 ms.
-- 300 cm is the practical ceiling of this module; beyond it the echo is too weak and `pulseIn()` may read 0 or noise, so `distance < 2 || distance > 300` forces the result to 0 — better to report "invalid" than a fake number.
-- `pulseIn()` times out after 1 s by default; a genuinely lost echo stalls that round for a full second. That is acceptable in Lesson 3 but something Lesson 4 has to avoid.
+```cpp
+  // Serial output
+  Serial.print("Distance: ");
+  Serial.print(distance);
+  Serial.println(" cm");
+```
 
-**5. What the three kinds of reading mean**
+The printed value falls into three categories:
 
 | Reading | Meaning | Cause |
 | --- | --- | --- |
@@ -165,9 +166,7 @@ With the Serial Monitor open (baud rate 115200), a distance value is printed onc
 - With nothing ahead or a distance beyond 300 cm, it shows **Distance: 0 cm**;
 - With a hand or a book moved in front of the car, the value follows the distance, falling as the object comes closer and rising as it moves away.
 
-> [Image to be added] Screenshot of the Serial Monitor printing distance values, with several lines at different distances.
-
-> [Image to be added] Photo of measuring distance with an object held in front of the ultrasonic module.
+![](media/C_03.png)
 
 #### **9. Troubleshooting:**
 

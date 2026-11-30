@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A self-driving car on the road](media/intro_18.jpg)
+![](media/intro_18.jpg)
 
 In Lesson 7 the car followed a line with five infrared sensors pressed to the floor. Now lift the eyes: a camera aimed at the ground sees the line further ahead than a ground-hugging probe can, so the car can start steering before it is already on top of the line.
 
@@ -469,7 +469,7 @@ It uses "which side the line was on the last time it was seen", not "which side 
 
 `SEARCH_DEAD = 15` is the dead zone: if the last error was within ±15 the car was already straight, and searching either way is only a guess, so it stops and waits for someone to reposition it.
 
-If the line is still not found after `LOST_TIMEOUT 600` ms, give up. That is much shorter than the 1500 ms in Lesson 7 because the camera sees further: five on/off sensors must wait until the nose is over the line to know, while the camera can see it from 30 cm away, so by the time the line is truly lost the car is already beyond the end of it and more turning is useless.
+If the line is still not found after `LOST_TIMEOUT 600` ms, give up. That is much shorter than the 1500 ms in Lesson 7 because the camera sees further: five on/off sensors must wait until the nose is over the line to know, while the camera can see it from about ten centimeters away, so by the time the line is truly lost the car is already beyond the end of it and more turning is useless.
 
 **(10) `delay(5)` sets the control period**
 
@@ -484,16 +484,7 @@ Tuning the coefficients has an order too: start with `KP` alone, raising it from
 
 #### **8. Expected Behavior:**
 
-In `setup()` the Serial Monitor prints the `aiCam` startup message; once running nothing else is printed (there are no print statements in `loop()`).
-
-| State | Dot matrix | Behavior |
-| --- | --- | --- |
-| Standby (just powered on) | Eyes | Waiting for the line to enter view |
-| Line recognized | Smiley | PD line tracking at speed 130 |
-| Searching for a lost line | Wide eyes | Spinning in place in the remembered direction |
-| Search timed out | Frown | Stopped |
-
-> [Image to be added] Photos of the car following a full lap with the camera (one on a straight, one on a bend).
+![](media/A18.gif)
 
 Tune in this order:
 

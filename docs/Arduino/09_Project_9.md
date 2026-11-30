@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![The gripper on the robotic arm](media/intro_09.jpg)
+![](media/intro_09.jpg)
 
 There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G servo. It only has two poses — closed at 90°, open at 140° — and the object grabbing and ball kicking later on both rely on those two angles.
 
@@ -173,12 +173,6 @@ This lesson only verifies the mechanism. Its real use is "grip → lift → rele
 
 #### **8. Expected Behavior:**
 
-At power-on the fingers close to 90°, then the open-close loop begins and the Serial Monitor prints:
-
-```text
-Gripper servo started, opening and closing repeatedly between 90 and 140 degrees...
-```
-
 | Stage | Behavior |
 | --- | --- |
 | At power-on | Closes to 90°, fingers fully together |
@@ -187,7 +181,7 @@ Gripper servo started, opening and closing repeatedly between 90 and 140 degrees
 | 140° → 90° | Closes in about 0.75 s |
 | Loop | Repeats continuously |
 
-> [Image to be added] A photo of the gripper midway through its movement (around 115°).
+![](media/A9.gif)
 
 #### **9. Troubleshooting:**
 

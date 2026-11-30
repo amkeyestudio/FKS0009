@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![Sorting robot arm on a production line](media/intro_17.jpg)
+![](media/intro_17.jpg)
 
 From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the controller to process — it is a small computer in its own right, doing the recognition inside the module and returning a single word to the Shell: RED or YELLOW.
 
@@ -18,10 +18,10 @@ Components used in this lesson:
 | TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical claw (semi-finished) ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
-| Ultrasonic module ×1 | DRV8835 motor expansion board ×1 | 8×16 LED dot matrix display ×1 |
-| ![](../media/kit_05.png) | ![](../media/kit_04.png) | ![](../media/kit_06.png) |
-| ESP32-S3 development board ×1 |  |  |
-| ![](../media/kit_03.png) |  |  |
+| 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
+
+> ⚠️ The red and yellow building blocks used in this course need to be prepared by yourself!
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -41,7 +41,6 @@ Components used in this lesson:
 
 The modules of the last four lessons are all mounted on the pan-tilt and turn with the servo, and only the lens direction changes: Lessons 19 and 20 use mounting method B with the lens facing horizontally forward, while Lessons 17 and 18 use mounting method A with the lens facing the ground. Remount the module as described in 2.2.9 when switching lessons, and the UART wires stay on the pin header on the right side of the expansion board, so they do not need reconnecting when the orientation changes.
 
-> **Note**: the components in the wiring diagram only illustrate the connections; there is no need to take a cased module apart for the actual wiring.
 
 
 | Vision module | Controller | Description |
@@ -73,7 +72,7 @@ The modules of the last four lessons are all mounted on the pan-tilt and turn wi
 
 ![](media/A-6.png)
 
-TX goes to RX and RX to TX. A TX-to-TX connection also links up, but the module never receives the controller's commands and every `setMode()` call is silently lost. Calling `cam.setMode(cam.COLOR)` with no reaction from the module at all is the sign of this mistake.
+TX must cross-connect to RX: a serial link has one side sending and the other receiving, so the transmitting pin (TX) of one end goes to the receiving pin (RX) of the other. Wiring TX-TX puts two transmitters against each other, and RX-RX leaves two inputs floating; neither side receives data and every `setMode()` call is silently lost. Calling `cam.setMode(cam.COLOR)` with no reaction from the module at all is the sign of this mistake.
 
 #### **5. Flowchart:**
 
@@ -401,30 +400,8 @@ Each round calls `cam.read()` to fetch the module's frame and then `cam.color()`
 The whole sequence takes two or three seconds, during which the module keeps streaming data. `cam.flush()` throws away the backlog, otherwise the first frame read afterwards would be a stale picture from mid-motion; then `clearColor()` drops the old color, the standby expression returns and `sleep(2)` cools down, so the car does not pounce on the same block it has just released.
 
 #### **8. Expected Behavior:**
-The Shell prints after power-on:
 
-```text
-Color tracking car ready, place a red or yellow block in front of the car
-```
-
-With a red block 20 cm in front of the car, the following sequence runs:
-
-| Step | Shell output | Action |
-| --- | --- | --- |
-| 1 | Target detected:  RED | Smiley on the matrix, creep forward for 350 ms |
-| 2 | 1 Approaching slowly | Stop |
-| 3 | 2 Grabbing | Claw closes to 90°, heart on the matrix |
-| 4 | 3 Turning by color: red left, yellow right | Turn left for 600 ms |
-| 5 | 4 Delivering | Drive forward for 800 ms |
-| 6 | 5 Opening the claw to unload | Claw opens |
-| 7 | 6 Reversing to the turning point | Reverse for 800 ms |
-| 8 | 7 Straightening up | Turn right for 600 ms |
-| 9 | 8 Reversing to start | Reverse for 350 ms |
-| 10 | Delivery complete, back at start | Smiley on the matrix |
-
-A yellow block goes through the same sequence, except that step 3 turns right.
-
-> [Image to be added] A screenshot of the Shell printing the complete ten-step sequence.
+![](media/A17.gif)
 
 #### **9. Troubleshooting:**
 

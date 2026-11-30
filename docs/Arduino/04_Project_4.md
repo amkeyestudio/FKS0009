@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A robot vacuum cleaner](media/intro_04.jpg)
+![](media/intro_04.jpg)
 
 Ultrasound for eyes, a servo for a neck, motors for legs, and the dot matrix for a face — all four parts take the stage together for the first time: the car reads the road for itself and decides which way to go around.
 
@@ -44,7 +44,7 @@ The parts used in this lesson:
 | Right motor (channel B, BIN/BEN) | Direction / speed | IO40 / IO41 |
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 
-> **Note**: the components in the wiring diagram serve only to illustrate the connections. In practice you do not need to open up any of the housed components in the parts list.
+> **Note**: the components in the wiring diagram serve only to illustrate the connections. In practice you do not need to open up the ultrasonic module's housing.
 
 > **Note**: the ESP32Servo library uses `ESP32PWM::allocateTimer(0)` to allocate a timer dedicated to the servo, avoiding conflicts with the motor PWM.
 
@@ -493,9 +493,9 @@ After power-on, the pan-tilt returns to center, the dot matrix displays a heart 
 
 If the car steers around an obstacle in front instead of pushing against it, and the dot matrix state changes along with the actions, it is running correctly.
 
-> [Image to be added] Photos of the running states — going straight, stopping at an obstacle, measuring to the left, measuring to the right, and turning to go around — one of each.
+![](media/A4.gif)
 
-> [Image to be added] Screenshot of the serial distance output, showing how the values change before and after an obstacle.
+![](media/C_04.png)
 
 #### **9. Troubleshooting:**
 

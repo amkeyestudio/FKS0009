@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A delivery robot following a pedestrian](media/intro_05.jpg)
+![](media/intro_05.jpg)
 
 The car from Lesson 4 goes around obstacles; this lesson does the opposite and makes it actively follow a person: hold your hand 40 cm in front of the car and it follows; move your hand back and it chases forward; bring it within 10 cm and it backs away instead; take your hand away and it stops, with a question mark popping up on the dot matrix.
 
@@ -46,7 +46,7 @@ Components used in this lesson:
 | Right wheel motor | BIN (direction) | IO40 |
 | Right wheel motor | BEN (speed) | IO41 |
 
-> **Note**: the components in the wiring diagram are only there to explain the wiring relationship; when you wire it up, there is no need to take apart a module that has an enclosure.
+> **Note**: the components in the wiring diagram are only there to explain the wiring relationship; when you wire it up, there is no need to take the ultrasonic module's housing apart.
 
 ![](media/PRO5.png)
 
@@ -199,15 +199,6 @@ Closer than 10 cm is too close, so `car.back(150, 105)` drives the two wheels in
 Everything else (farther than 50 cm or an invalid reading) stops the car and shows the question mark. This `else` is the fallback that guarantees every reading has a matching action, so the car never rushes off outside the bands.
 
 #### **8. Expected Behavior:**
-After power-on the dot matrix shows a smiley first, and the Shell prints one line every 100 ms:
-
-```text
-Current distance: 42 cm
-Current distance: 41 cm
-Current distance: 18 cm
-Current distance: 7 cm
-Current distance: 0 cm
-```
 
 Four gestures made in front of the car produce four kinds of feedback:
 
@@ -218,7 +209,7 @@ Four gestures made in front of the car produce four kinds of feedback:
 | Move within 10 cm | Less than 10 | Back up | Down arrow |
 | Take your hand away | 0 or more than 50 | Stop | Question mark |
 
-> [Image to be added] A screenshot of the four distance bands in the Shell below Thonny, showing the switching between following, stopping, and backing up.
+![](media/A5.gif)
 
 If the car rushes forward as you get closer, first check whether the two ultrasonic wires are swapped: swapping Trig and Echo keeps the reading at 0.
 

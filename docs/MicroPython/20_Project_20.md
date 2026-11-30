@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A QR code on a phone screen](media/intro_20.jpg)
+![](media/intro_20.jpg)
 
 Hold a card with a QR code in front of the car, wave it once, and the car takes a look and drives forward for a second; swap the card and it traces an arc to the left. Four cards each hide one command — FORWARD, BACKWARD, LEFT, RIGHT — nothing on the card surface gives it away, only the car knows once it has scanned.
 
@@ -61,8 +61,6 @@ This lesson still uses mounting method B: the module sits on the pan-tilt with t
 ![](media/IMG_9095.jpg)
 
 ![](media/B-3.png)
-
-> [Image to be added] A real photo of a hand holding a card at a distance from the camera, showing how far it can be scanned (about 10 to 25 cm).
 
 #### **5. Flowchart:**
 
@@ -351,22 +349,13 @@ This lesson needs four task cards: print the four below and cut them out (leave 
 
 > Search for "QR code generator" online and you will find plenty of free tools. Use whichever you like to generate the QR images you need (keep each code within about 10 characters).
 
-|     |     |
-| :---: | :---: |
-| ![](media/qr_forward.png)<br><span style="font-size:0.85em">FORWARD</span> | ![](media/qr_backward.png)<br><span style="font-size:0.85em">BACKWARD</span> |
-| ![](media/qr_left.png)<br><span style="font-size:0.85em">LEFT</span> | ![](media/qr_right.png)<br><span style="font-size:0.85em">RIGHT</span> |
+| FORWARD | BACKWARD |
+| --- | --- |
+| ![](media/qr_forward.png) | ![](media/qr_backward.png) |
+| LEFT | RIGHT |
+| ![](media/qr_left.png) | ![](media/qr_right.png) |
 
 After power-on the pan-tilt turns to 90° first, the matrix shows the eyes and the Shell prints `QR task cards ready`.
-
-With a card held 10 to 25 cm in front of the car, the Shell prints:
-
-```text
-QR code scanned:  FORWARD  bytes  7
-(the car drives forward 1 s, matrix shows the smile)
-(take the card away, the matrix goes back to the eyes)
-QR code scanned:  LEFT  bytes  4
-(the car traces an arc to the left for 1 s)
-```
 
 | Card | Bytes | Action |
 | --- | :---: | --- |
@@ -375,7 +364,9 @@ QR code scanned:  LEFT  bytes  4
 | `LEFT` | 4 | Left slow, right fast, arc to the left for 1 s |
 | `RIGHT` | 5 | Left fast, right slow, arc to the right for 1 s |
 
-> [Image to be added] A screenshot of the Shell printing the content and byte count of the four cards in turn.
+![](media/A20-1.gif)
+
+![](media/A20-2.gif)
 
 #### **9. Troubleshooting:**
 

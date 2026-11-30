@@ -2,13 +2,13 @@
 
 #### **1. Introduction:**
 
-![From a distance it looks like a picture; up close, it's all dots](media/intro_01.jpg)
+![](media/intro_01.jpg)
 
 From a distance it is a picture; up close, nothing but dots. The 8×16 panel on the front of the car is how it talks to you — a heart when it sets off, an exclamation mark when something gets in its way, a smiley when it scores. Lesson 1 leaves the motors and sensors alone and simply brings that face to life.
 
 Here is the puzzle: the panel has 128 LEDs in total, far more than the controller has spare pins. The trick is a driver chip hidden behind the panel that looks after the lights for you. The controller sends out just two lines, one clock and one data, feeding the picture in bit by bit; the panel scans itself column by column at high speed, and your eye fuses it into a steady image.
 
-What you actually send is only 16 bytes, called the **font bitmap**: one byte per column, and the 8 bits inside a byte cover the 8 rows of that column, with the top row mapping to the lowest bit. A frame adds up to 18 bytes and 144 clock bits, and pushing the whole thing through takes about 1.3 ms — far shorter than the 40 ms the human eye can resolve, so the screen appears to light up "all at once". This lesson provides two bitmaps, a heart and a smiley, and finally sets the smiley scrolling sideways.
+What you actually send is only 16 bytes, called the **font bitmap**: one byte per column, and the 8 bits inside a byte cover the 8 rows of that column, with the top row mapping to the lowest bit. A frame adds up to 19 bytes and 152 clock bits, and pushing the whole thing through takes about 1.4 ms — far shorter than the 40 ms the human eye can resolve, so the screen appears to light up "all at once". This lesson provides two bitmaps, a heart and a smiley, and finally sets the smiley scrolling sideways.
 
 #### **2. Parts List:**
 The parts used in this lesson:
@@ -316,7 +316,7 @@ Three start-send-stop sequences correspond to three commands: `0x40` switches to
 
 The 16 bytes in the middle are **sent as part of the same transfer as `0xC0`, with no new transmission in between** — the auto-increment address set by `0x40` drops them into the 16 columns. This is the easiest place to go wrong: call `IIC_start()` before every byte and only the first column will light up.
 
-One frame is 18 bytes in all (1 + 1 + 16), or 18 × 8 = 144 clock ticks. Each bit takes three steps in `IIC_send()`, 3 µs per step, so one bit is about 9 µs and one frame about 1.3 ms — much shorter than the 40 ms the human eye can resolve, which is why the whole panel appears to light up at once.
+One frame is 19 bytes in all (1 + 1 + 16 + 1), or 19 × 8 = 152 clock ticks. Each bit takes three steps in `IIC_send()`, 3 µs per step, so one bit is about 9 µs and one frame about 1.4 ms — much shorter than the 40 ms the human eye can resolve, which is why the whole panel appears to light up at once.
 
 Change `0x8A` to `0x8F` and the panel gets noticeably brighter, though the current draw rises as well; `0x88` is the dimmest setting, comfortable to look at at night.
 
@@ -359,7 +359,7 @@ After power-on the panel clears first, then loops through the following rhythm:
 
 If the heart and smiley light up clearly and the scrolling is continuous with no missing columns, the wiring and the font bitmaps are both correct.
 
-> [Image to be added] Photos of the running display: one of the heart, one of the smiley and one of the scrolling effect, with the lit dots clearly visible.
+![](media/A1.gif)
 
 #### **10. Troubleshooting:**
 

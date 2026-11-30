@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![Motor and gearbox](media/intro_02.jpg)
+![](media/intro_02.jpg)
 
 In the previous lesson the car was only a glowing ornament; in this lesson it moves on its own for the first time.
 
@@ -218,7 +218,7 @@ The two parameters of `car.forward(left wheel, right wheel)` are the duty cycles
 After power-on the smiley is displayed and the car stays stopped; one second later the loop starts and executes in order:
 
 1. Forward for 2 seconds (heart on the dot matrix);
-2. Stop for 0.5 seconds (smiley);
+2. Stop for 0.5 seconds (the dot matrix still shows the heart);
 3. Backward for 2 seconds (down arrow on the dot matrix);
 4. Stop for 0.5 seconds;
 5. Turn right in place for 1.5 seconds (left arrow displayed);
@@ -230,7 +230,9 @@ After power-on the smiley is displayed and the car stays stopped; one second lat
 
 The Shell prints the current action at the same time (115200). If the car runs one round of **forward — backward — right turn — left turn — speed control** and the dot matrix icon follows each action, it is working correctly. If a turn goes the opposite way from what you expect, do not rush to change the program: first check channels A/B and the left/right wheels against the wiring table in 2.3.1.
 
-> [Image to be added] Photos of the four actions: one each for forward, backward, left turn, and right turn, with both the car and the dot matrix icon visible.
+![](media/A2.gif)
+
+![](media/P_02.png)
 
 #### **9. Troubleshooting:**
 

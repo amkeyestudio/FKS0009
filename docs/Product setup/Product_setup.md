@@ -1,8 +1,6 @@
 # 2. Product Setup
 
-- Servo centering code:
-   - [Arduino centering code: Servo_return_to_center_90.ino](./Servo_return_to_center_90.7z)
-   - [MicroPython centering code: Servo_return_to_center_90.py](./Servo_return_to_center_90.7z)
+- Servo centering code: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`)
 
 ## 2.1 Before You Start
 
@@ -14,15 +12,15 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/PRO8.png)
 
-> If you are new to Arduino, read 4.2 Installing the Arduino IDE first.
+> If you are new to Arduino, install the Arduino IDE first.
 > Make sure the servos are centered before installing them.
 
 2. **Peel off all protective film**: Remove the film from both sides of the acrylic plates, the surface of the dot matrix display, and the motors and sensors. Left in place, it spoils the look and makes adhesive pads stick poorly.
 
 ![](./media/image-20250709092645945.png)
 
-3. **Check the parts**: Compare what you have against the kit list in 1.4. Sort screws and standoffs by size so you don't mix them up and strip the threads.
-4. **Leave the batteries out**: Do not install batteries during assembly and wiring. Fit them only after everything has been checked. The kit does not include batteries — you need to buy them yourself.
+3. **Check the parts**: Compare what you have against the kit list. Sort screws and standoffs by size so you don't mix them up and strip the threads.
+4. **Leave the batteries out**: Do not install batteries during assembly and wiring. Fit them only after everything has been checked.
 
 > ⚠️ The kit does not include batteries — you need to buy them yourself!
 
@@ -138,13 +136,13 @@ Before assembling, read the following carefully — it will save you rework and 
 
 > Assembling up to here completes Projects 1–15 of the course. The steps below are the additional assembly required by the different projects from 16 to 20.
 
-### STEP 13 Project 16: DIY Soccer Competition Car Assembly
+### STEP 13: Project 16 — DIY Soccer Competition Car Assembly
 
 ![](media/step42_arm_assembly.jpg)
 
 ![](media/step43_arm_done.jpg)
 
-### STEP 14 Method A Assembly for Projects 17 and 18
+### STEP 14: Method A Assembly for Projects 17 and 18
 
 ![](media/step44_full_overview.jpg)
 
@@ -152,7 +150,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step46_screen_semi.jpg)
 
-### STEP 15 Method B Assembly for Projects 19 and 20
+### STEP 15: Method B Assembly for Projects 19 and 20
 
 ![](media/step49_body_side.jpg)
 
@@ -162,78 +160,76 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ## 2.3 Wiring Notes
 
-> Pin assignments follow the silkscreen on the actual boards. Always disconnect power before wiring, and check everything before powering on.
+> Pin assignments follow the silkscreen on the actual boards.
+> Before you start wiring, you can put the batteries you bought into the battery holder and wire everything together, but keep the power switch OFF.
+> Set the power switch to OFF as shown in the figure.
 
-### 2.3.1 Motors
+![](media/2-1.png)
 
-Connect the left and right motors to channels A and B of the expansion board respectively. Each channel has a direction pin and a speed (PWM) pin. Left and right are defined as seen standing behind the car looking forward: left hand is the left wheel, right hand the right wheel; channels A/B follow the expansion board silkscreen (AIN/AEN, BIN/BEN). The mapping:
+### 2.3.1 Physical Wiring
 
-| Motor | Channel (silkscreen) | Direction pin | Speed pin (PWM) |
-| --- | :---: | :---: | :---: |
-| Left motor (physical left wheel) | A (AIN/AEN) | IO38 | IO21 |
-| Right motor (physical right wheel) | B (BIN/BEN) | IO40 | IO41 |
+**Step 1**
 
-> If forward becomes backward or the steering is reversed, check channels A/B and the wheel wiring against the table before changing any names in code. You can flash `00_Motor_Mapping_Test` to drive one channel at a time and see which wheel turns, confirming the mapping.
+![](media/2-2.png)
 
-### 2.3.2 Power
+**Step 2**
 
-Connect the battery holder's red wire (positive) to the expansion board's positive power input and the black wire (negative) to the negative input — never reverse them. The whole robot is powered through the expansion board: motors and servos draw from it directly, while the controller is fed through its regulator.
+![](media/2-3.png)
 
-### 2.3.3 8×16 Dot Matrix
+![](media/2-4.png)
 
-The display needs only two signal lines and uses a two-wire (I2C-like) driver:
+**Step 3**
 
-| Display pin | Controller GPIO |
-| --- | :---: |
-| CLK | IO9 |
-| DIN | IO8 |
+![](media/2-5.png)
 
-### 2.3.4 Line-Tracking Sensor
+![](media/2-6.png)
 
-The five-channel tracking module carries a PCF8574 that packs the five sensor results into one byte, so the controller needs only two signal lines to read them all, over I2C:
+**Step 4**
 
-| Tracking module | Controller GPIO |
-| --- | :---: |
-| SDA | IO8 |
-| SCL | IO9 |
+![](media/2-7.png)
 
-Plug one end of the four-wire cable into the module and the other into the expansion board's right-side `I2C` socket. The silkscreen beside it reads `SDA:IO8` and `SCL:IO9`; match V and G on the plug to V and G on the socket. The plug is keyed — if it won't go in, you have it backwards, so don't force it.
+![](media/2-8.png)
 
-These two pins are shared with the dot matrix; only one of the two can use them at a time (see 1.5).
+**Step 5**
 
-### 2.3.5 Ultrasonic Module
+![](media/2-9.png)
 
-Plug the ultrasonic module into the 4P socket at the top of the expansion board, silkscreened `G` `IO12` `IO13` `V`. The supplied 4P double-ended cable goes from the module to this socket; the plug is keyed, so if it won't fit, reverse it.
+![](media/2-10.png)
 
-| Ultrasonic pin | Controller GPIO |
-| --- | :---: |
-| Trig | IO13 |
-| Echo | IO12 |
+> Whether or not the battery holder already has batteries in it, the power switch must stay OFF. Power on only after all wiring is finished and checked.
 
-### 2.3.6 Pan-Tilt Servo
+**Step 6**
 
-The pan-tilt servo signal wire goes to controller IO42, powered from the expansion board's 5 V. Servos are controlled by 50 Hz PWM, with 0–180° corresponding to roughly 500–2400 µs pulse width. If both servos stall at once, the 5 V rail can sag; avoid starting both servos simultaneously in your program.
+![](media/2-11.png)
 
-### 2.3.7 Gripper Servo
+![](media/2-12.png)
 
-The gripper servo signal wire goes to controller IO11, also powered from the expansion board's 5 V. Motion angles: 90° closed, 140° open, pulse width 500–2500 µs.
+![](media/2-13.png)
 
-### 2.3.8 AI Vision Module (UART)
+**Step 7**
 
-The vision module talks to the controller over hardware serial 2, cross-connected (controller RX to module TX, controller TX to module RX), with a common ground:
+![](media/2-14.png)
 
-| Vision module | Controller GPIO |
-| --- | :---: |
-| TX | RX18 |
-| RX | TX17 |
-| GND | GND (common) |
+![](media/2-15.png)
 
-Serial parameters are 9600 8N1. Hardware serial 2 is used to keep the USB programming port separate, so downloading code doesn't compete with the vision module for the serial port.
+![](media/2-16.png)
 
-## 2.4 Installing the Batteries
+**Step 8**
 
-Use six AA alkaline or Ni-MH rechargeable batteries, inserted according to the polarity marked in the holder. Don't mix old and new cells or different brands, to avoid leakage. Remove the batteries when not in use.
+![](media/2-17.png)
 
-- Six alkaline cells in series give about 9 V, Ni-MH about 7.2 V — both within the expansion board's input range.
-- Don't use carbon-zinc cells: their high internal resistance causes a marked voltage drop when the motors and servos stall together, which can reset the controller from undervoltage.
-- Take the batteries out for long-term storage so they can't leak and corrode the holder's contacts.
+![](media/2-18.png)
+
+![](media/2-19.png)
+
+**Step 9: Cable Management**
+
+> The cable routing shown is only a suggestion — its purpose is to keep the wiring tidy. If you have a better way, route the cables as you see fit.
+
+![](media/2-20.png)
+
+![](media/2-21.png)
+
+**Step 10: Connecting the AI Module**
+
+![](media/2-22.png)

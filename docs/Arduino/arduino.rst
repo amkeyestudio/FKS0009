@@ -2,8 +2,6 @@
 4. Arduino Tutorial
 =============================
 
-Download code file
---------------------
 .. raw:: html
 
    <span style="color:red;font-size:24px;">

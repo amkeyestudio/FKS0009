@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![Car vacuum cleaner](media/intro_04.jpg)
+![](media/intro_04.jpg)
 
 The ultrasonic sensor as eyes, the servo as a neck, the motors as legs, and the dot matrix as a face — for the first time all four components appear together: the car looks at the road itself and decides for itself which way to go around.
 
@@ -45,7 +45,7 @@ Components used in this lesson:
 | Right motor (channel B BIN/BEN) | Direction / speed | IO40 / IO41 |
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 
-> **Note**: the components in the wiring diagram are only there to explain the wiring relationship; when you wire it up, there is no need to take apart a module that has an enclosure.
+> **Note**: the components in the wiring diagram are only there to explain the wiring relationship; when you wire it up, there is no need to take the ultrasonic module's housing apart.
 
 > **Note**: MicroPython's `PWM` uses hardware channels, so the servo and the motors can output at the same time and there is no need to allocate a separate timer as in Arduino; after `car.Servo_init(42)` creates the channel, `car.Servo_set_angle()` can be called directly.
 
@@ -218,9 +218,9 @@ After power-on the pan-tilt returns to center, the dot matrix shows a heart, the
 
 If the car can go around the obstacle ahead and does not keep pushing against it, and the dot matrix state changes with each action, it is working correctly.
 
-> [Image to be added] Photos of the actual running behavior: one each for driving straight, stopping at an obstacle, looking left to measure, looking right to measure, and turning to go around.
+![](media/A4.gif)
 
-> [Image to be added] A screenshot of the distance output in the Shell below Thonny, showing how the value changes before and after encountering an obstacle.
+![](media/P_04.png)
 
 #### **9. Troubleshooting:**
 

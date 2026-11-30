@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![Wireless router](media/intro_13.jpg)
+![](media/intro_13.jpg)
 
 The web page in Project 12 could only push text onto the dot matrix. This time the page reaches out and actually moves hardware: three buttons on the phone turn the pan-tilt, a fourth takes a distance reading, and the value comes straight back to the page — no more squinting at the serial port.
 
@@ -39,7 +39,7 @@ Parts used in this lesson:
 | Ultrasonic Trig | IO13 |
 | Ultrasonic Echo | IO12 |
 
-> **Note**: The components in the wiring diagram are for illustration only; you do not need to disassemble the housed components in the parts list when wiring.
+> **Note**: The components in the wiring diagram are for illustration only; you do not need to disassemble the ultrasonic module's housing when wiring.
 
 ![](media/PRO13.png)
 
@@ -292,15 +292,11 @@ This single line is also the foundation of Projects 14 and 15: those sketches in
 
 #### **8. Expected Behavior:**
 
-After power-on, the serial port prints:
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
 
-```text
-Connecting to Your WiFi name
-.....
-WiFi connected
-Board IP: 192.168.1.23
-Web server started, open the above IP in a phone browser
-```
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_13.png)
 
 With that address opened on the phone, the page shows:
 
@@ -311,7 +307,11 @@ With that address opened on the phone, the page shows:
 | Tap **Right 0°** | Pan-tilt turns right |
 | Tap **Measure distance** | The value changes from `--` to the current distance (cm) |
 
-> [Image to be added] A photo showing the phone page and the actual car together, with the pan-tilt at both ends of its travel.
+![](media/A13.gif)
+
+**Screenshot of the web page:**
+
+![](media/A13-1.jpg)
 
 #### **9. Troubleshooting:**
 

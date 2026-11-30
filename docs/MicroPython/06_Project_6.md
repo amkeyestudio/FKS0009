@@ -118,12 +118,7 @@ A:1  B:1  C:1  D:1  E:1
 
 With the car on white paper all five are 0; put a finger or a strip of black tape under one probe and that position turns 1; press the whole row onto a black line and all five turn 1.
 
-> [Image to be added] A photo of the whole car sitting on the black line with all five Shell digits at 1 (including the Shell window).
-
-Two common phenomena:
-
-- All five numbers stay at 0 even when your finger blocks a probe — first check whether the 4P plug is seated all the way, then check whether SDA and SCL are swapped. Swapping I2C wires will not burn anything, but not a single byte will come back.
-- Readings jump occasionally — the probes are too high off the ground (5–8 mm is normal) or ambient light is too strong. Line-tracking sensors work by reflected light, and direct midday sun makes them read white constantly.
+![](media/P_06.png)
 
 #### **9. Troubleshooting:**
 

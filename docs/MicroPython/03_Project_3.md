@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A bat flying at night](media/intro_03.jpg)
+![](media/intro_03.jpg)
 
 A bat in a pitch-black cave shouts once and listens for the echo to tell whether there is a wall ahead. The ultrasonic module does the same thing, except that the sound is changed to 40 kHz, which human ears cannot hear.
 
@@ -37,7 +37,7 @@ Components used in this lesson:
 | Trig | IO13 |
 | Echo | IO12 |
 
-> **Note**: the components in the wiring diagram are only there to explain the wiring relationship; when you wire it up, there is no need to take apart a module that has an enclosure.
+> **Note**: the components in the wiring diagram are only there to explain the wiring relationship; when you wire it up, there is no need to take the ultrasonic module's housing apart.
 
 ![](media/HC-SR04.png)
 
@@ -100,14 +100,13 @@ car.Ultrasonic_init(13, 12)
 
 `print` sends the result to the Shell, which makes it easy to check whether the reading is accurate. `time.sleep(1)` pauses each round for 1 second, and that is what sets the measurement period; change it to `time.sleep_ms(200)` to measure once every 200 ms. Do not remove the delay, otherwise the loop triggers the ultrasonic module continuously and two consecutive echoes overlap, which makes the readings jump around.
 
-**(5) Why 0.034 and `/ 2` in the formula**
+**(5) What the three readings mean**
 
-- Speed of sound: 340 m/s = 34000 cm/s = 0.034 cm/µs.
-- Internally, `car.Ultrasonic_distance()` measures the HIGH pulse width for the round trip (**emit → hit object → return**). The one-way distance is half of that, so it divides by 2.
-- Sample values: a 10 cm target gives a round-trip time of ~588 µs; 1 m gives ~5882 µs; 3 m gives ~17.6 ms.
-- 300 cm is the practical upper limit of this module. Beyond that, the echo is too weak and may read as 0 or noise, so the library returns 0 for any result `< 2` or `> 300` — better to report "invalid" than a false number.
+```python
+    print("Distance:", distance, "cm")
+```
 
-**(6) What the three readings mean**
+The conversion is hidden inside the library: the speed of sound is 340 m/s = 0.034 cm/µs, and the measured HIGH pulse is the round trip (**emit → hit object → return**), so the one-way distance is half of it — a 10 cm target gives ~588 µs round trip, 1 m gives ~5882 µs and 3 m gives ~17.6 ms. Beyond the practical limit of 300 cm the echo is too weak and may read as 0 or noise, so the library returns 0 for any result `< 2` or `> 300` — better to report "invalid" than a false number. The printed value falls into three categories:
 
 | Reading | Meaning | Cause |
 | --- | --- | --- |
@@ -121,9 +120,7 @@ With the Shell below Thonny open, one distance value is printed every second in 
 - When there is no obstacle directly ahead, or the distance is beyond 300 cm, it shows **Distance: 0 cm**;
 - When you move your hand or a book in front of the car, the value follows the distance: it gets smaller as the object comes closer and larger as it moves away.
 
-> [Image to be added] A screenshot of distance values printed in the Shell below Thonny, showing several lines of data for different distances.
-
-> [Image to be added] A photo of ranging with an obstacle placed in front of the ultrasonic sensor.
+![](media/P_03.png)
 
 #### **9. Troubleshooting:**
 

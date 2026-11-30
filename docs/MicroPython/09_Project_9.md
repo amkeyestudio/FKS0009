@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![The gripper on the robot arm](media/intro_09.jpg)
+![](media/intro_09.jpg)
 
 A gripper is mounted on the front of the car: two 3D-printed jaws driven by a single 9G servo. It has only two postures — closed at 90° and open at 140° — and both the later object-grabbing and ball-kicking tasks rely on these two angles.
 
@@ -150,7 +150,6 @@ while True:
 The step of −1 counts down from 140 to 90 (`CLAW_CLOSE - 1` so that 90 is included). The two loops together make the endless open-and-close cycle. To grip more firmly you can lower `CLAW_CLOSE` to 85, but do not go below the mechanical limit of the servo.
 
 #### **8. Expected Behavior:**
-This lesson's code does not print anything to the Shell. At power-on the jaws close to 90° first, then start the open-and-close cycle; simply observe the gripper motion:
 
 | Stage | Behavior |
 | --- | --- |
@@ -160,7 +159,7 @@ This lesson's code does not print anything to the Shell. At power-on the jaws cl
 | 140° → 90° | Closes, in about 0.75 s |
 | Loop | Opens and closes continuously |
 
-> [Image to be added] A photo of an intermediate frame during the open-and-close motion (around 115°).
+![](media/A9.gif)
 
 #### **9. Troubleshooting:**
 

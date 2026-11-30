@@ -45,7 +45,6 @@ Components used in this lesson:
 | Claw servo | Signal | IO11 |
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 
-This lesson uses no ultrasonic, no line sensor and no pan-tilt, keeping only **drive, claw and display**.
 
 ![](media/PRO16.png)
 
@@ -265,7 +264,7 @@ while True:
         car.stop_motor()
 
     # Return to the standby face 3 seconds after the smile
-    if smile_until != 0 and time.ticks_ms() > smile_until:
+    if smile_until != 0 and time.ticks_diff(time.ticks_ms(), smile_until) > 0:
         smile_until = 0
         show_face(FACE_EYES)
 ```
@@ -293,7 +292,7 @@ FACE_EYES = 0
 FACE_SMILE = 1
 ```
 
-This is the first lesson in which the car joins a network: `network` handles the Wi-Fi connection and `WebServer` comes from another board-level library, `mini_tracked_tank_robot_web`, which takes care of the HTTP requests coming from the browser for us. Both library files must be uploaded to `lib/` on the board. The speeds, claw angles and expression numbers are all pulled out into constants, so changing the feel only means touching these few numbers instead of digging through the command branches below. `STOP_AFTER` is the link-loss protection: one command from the page only moves the car for 1.5 seconds before it stops by itself, so the car will not keep racing forward if the phone disconnects.
+The network part is the same setup used in Lessons 13 and 14: `network` handles the Wi-Fi connection and `WebServer` comes from the board-level library `mini_tracked_tank_robot_web`, which takes care of the HTTP requests coming from the browser for us. Both library files must be uploaded to `lib/` on the board. The speeds, claw angles and expression numbers are all pulled out into constants, so changing the feel only means touching these few numbers instead of digging through the command branches below. `STOP_AFTER` is the link-loss protection: one command from the page only moves the car for 1.5 seconds before it stops by itself, so the car will not keep racing forward if the phone disconnects.
 
 **(2) The two bitmaps**
 
@@ -435,12 +434,12 @@ while True:
         car.stop_motor()
 
     # Return to the standby face 3 seconds after the smile
-    if smile_until != 0 and time.ticks_ms() > smile_until:
+    if smile_until != 0 and time.ticks_diff(time.ticks_ms(), smile_until) > 0:
         smile_until = 0
         show_face(FACE_EYES)
 ```
 
-`server.handle()` must be called every round: it checks for browser requests and dispatches them to the routes, and without it the page is dead. Both jobs afterwards use timestamps instead of delays: the stop check uses `ticks_diff()` to see how long since the last command (`ticks_ms()` with `ticks_diff()` rather than a raw subtraction is also safe across counter overflow), and the smiley expiry works the same way. You cannot use `sleep(3)` to wait out the smiley, because the main loop would be blocked for those 3 seconds and every button on the page would stop responding.
+`server.handle()` must be called every round: it checks for browser requests and dispatches them to the routes, and without it the page is dead. Both jobs afterwards use timestamps instead of delays: the stop check uses `ticks_diff()` to see how long since the last command, and the smiley expiry uses it too to measure how long since `smile_until` (a positive difference means the time is up). Both are safe across counter overflow. You cannot use `sleep(3)` to wait out the smiley, because the main loop would be blocked for those 3 seconds and every button on the page would stop responding.
 
 #### **8. Expected Behavior:**
 The Shell prints `Soccer car ready` and the matrix shows the two square eyes (standby).
@@ -453,7 +452,9 @@ The Shell prints `Soccer car ready` and the matrix shows the two square eyes (st
 | Press **Goal** | Smiley immediately, back to eyes after 3 s | Score +1, shows **Goal!** |
 | Press **Reset** | Unchanged | Score back to 0 |
 
-> [Image to be added] A screenshot of the matrix smiley and the phone score +1 in the same frame at the moment of a goal.
+![](media/A16.gif)
+
+![](media/A16-1.jpg)
 
 How a match is actually played:
 

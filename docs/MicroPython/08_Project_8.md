@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A micro servo and its accessories](media/intro_08.jpg)
+![](media/intro_08.jpg)
 
 In the obstacle avoidance of Lesson 4 the car turns its head left and right to take a look each way — the part doing the turning is this small servo: the ultrasonic module sits on a pan-tilt bracket mounted on top of it, so when the servo turns, the sensor sweeps with it. The assembly instructions asked you to set it to 90° before fixing it in place, precisely so that the sensor pointing straight ahead matches 90° in the program.
 
@@ -144,7 +144,6 @@ while True:
 The third argument of `range(180, -1, -1)` is the step, −1, counting down from 180 to 0, which exactly retraces the previous sweep. The two pieces together make the back-and-forth sweep; if you only want half of it, change 181 to 91.
 
 #### **8. Expected Behavior:**
-This lesson's code does not print anything to the Shell. At power-on the servo first **clicks** over to 0°, then starts sweeping steadily towards 180°; simply observe the pan-tilt motion:
 
 | Stage | Behavior |
 | --- | --- |
@@ -154,11 +153,7 @@ This lesson's code does not print anything to the Shell. At power-on the servo f
 | 180° → 0° | Sweeps back in the same 2.7 s |
 | Loop | Repeats continuously |
 
-> [Image to be added] One photo each of the servo at the two extreme end positions.
-
-**Caution**: if the servo keeps buzzing at either end, cut the power immediately. The stall current can exceed 700 mA, which will drag down the 5V rail of the whole car and reset the controller along with it. In that case change the 500 and 2000 in `Servo_set_angle()` inside `mini_tracked_tank_robot.py` to 600 and 1800 and try again.
-
-How to center the servo (needed before installation or after replacing a servo) is described in Section 2.1; you can use `Servo_return_to_center_90.ino` or the corresponding `.py` to park it at 90°.
+![](media/A8.gif)
 
 #### **9. Troubleshooting:**
 

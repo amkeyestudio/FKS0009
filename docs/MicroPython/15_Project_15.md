@@ -48,7 +48,7 @@ Components used in this lesson:
 | Pan servo | Signal | IO42 |
 | Claw servo | Signal | IO11 |
 
-> **Note**: the components in the wiring diagram only illustrate the connections; there is no need to take a cased module apart for the actual wiring.
+> **Note**: the components in the wiring diagram only illustrate the connections; there is no need to take the ultrasonic module's housing apart for the actual wiring.
 
 Note that **IO8 / IO9 appear twice**, and this is not a typo: the dot matrix is a **fake I2C** with bit-banged timing while the line sensor is real hardware I2C, and the two compete for the same pair of pins, so the code switches between them by time slot.
 
@@ -618,8 +618,8 @@ The three automatic modes run at different cadences:
 
 | Mode | Condition | Period |
 | --- | --- | --- |
-| `run_line()` | `time.ticks_diff(now, last_read) < 5` | 5 ms (200 Hz) |
-| `run_follow()` | `time.ticks_diff(now, last_check) < 100` | 100 ms (10 Hz) |
+| `run_line()` | `time.ticks_diff(now, last_line_read) < 5` | 5 ms (200 Hz) |
+| `run_follow()` | `time.ticks_diff(now, last_follow_check) < 100` | 100 ms (10 Hz) |
 | `run_avoidance()` | Separate `av_time` per state | 300 / 100 / 500 ms |
 
 **(7) on_cmd: telling mode commands from action commands**
@@ -690,12 +690,7 @@ Each round of the main loop handles web requests with `server.handle()` and then
 #### **8. Expected Behavior:**
 The Shell prints:
 
-```text
-Connecting to YourWiFiName
-.....
-Board IP: 192.168.1.23
-Web server started, manual mode by default
-```
+![](media/P_15.png)
 
 The phone page has four mode buttons along the top and the arrow, pan and claw buttons below.
 
@@ -708,7 +703,7 @@ The phone page has four mode buttons along the top and the arrow, pan and claw b
 
 All four modes can be switched at any time, and the car stops briefly at the moment of switching (`car.stop_motor()` inside `set_mode()`), recenters the pan-tilt and then enters the new mode.
 
-> [Image to be added] A composite of four screenshots of the phone page in each mode.
+![](media/A15-1.jpg)
 
 #### **9. Troubleshooting:**
 

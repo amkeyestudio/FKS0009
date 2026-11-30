@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A QR code on a phone screen](media/intro_20.jpg)
+![](media/intro_20.jpg)
 
 Wave a card printed with a QR code in front of the car and one scan sends it forward for one second; show it another and it curves off to the left. Four cards each hide one instruction — FORWARD, BACKWARD, LEFT, RIGHT — and you cannot tell which from the card's surface; only the car's scan reveals it.
 
@@ -59,8 +59,6 @@ This lesson still uses mounting B: the module sits on the pan-tilt with the lens
 ![](media/IMG_9095.jpg)
 
 ![](media/B-3.png)
-
-> [Image to be added] A photo showing the distance between the handheld card and the camera, indicating how close it must be to scan (roughly 10–25 cm).
 
 #### **5. Flowchart:**
 
@@ -462,7 +460,7 @@ The card is still in view and the content has not changed, so skip it. The `dela
   doTask(qr);     // Execute action, blocks internally for 1 s
 ```
 
-What if the order is reversed? Inside `doTask()`, `delay(ACTION_TIME)` stops for a second, and during that second the serial port keeps receiving, filling the buffer with frames of the same card. By the time `doTask` returns and `lastQr` is recorded, several intervening rounds of `loop()` have not reached that line yet, so `qr == lastQr` is false and the action fires again — two or three times in a row.
+What if the order is reversed? Inside `doTask()`, `delay(ACTION_TIME)` stops for a second; during that second `loop()` is stuck inside the call and does not run, but the serial port keeps receiving and buffers frames of the same card. When `doTask()` returns and the next `loop()` reads that buffered old frame, `lastQr` has not been updated yet, so `qr == lastQr` is false and the same card triggers again — two or three times in a row.
 
 Record first, then execute: it is like locking the door as you walk in.
 
@@ -528,22 +526,11 @@ This lesson needs four task cards: print the four below and cut them out (leave 
 
 > Search for "QR code generator" online and a number of free tools are available. Use whichever you prefer to generate the QR images (keep each code within about 10 characters).
 
-|     |     |
-| :---: | :---: |
-| ![](media/qr_forward.png)<br><span style="font-size:0.85em">FORWARD</span> | ![](media/qr_backward.png)<br><span style="font-size:0.85em">BACKWARD</span> |
-| ![](media/qr_left.png)<br><span style="font-size:0.85em">LEFT</span> | ![](media/qr_right.png)<br><span style="font-size:0.85em">RIGHT</span> |
-
-At power-on the pan-tilt first turns to 90°, the dot matrix shows eyes, and the Serial Monitor prints `Vision module serial port started`.
-
-With a card held 10–25 cm in front of the car, aimed at its nose, the Serial Monitor prints:
-
-```text
-QR code scanned: FORWARD  Byte count 7
-(Car moves forward 1 s, dot matrix shows smiley)
-(Remove the card, dot matrix returns to eyes)
-QR code scanned: LEFT  Byte count 4
-(Car arcs to the left for 1 s)
-```
+| FORWARD | BACKWARD |
+| --- | --- |
+| ![](media/qr_forward.png) | ![](media/qr_backward.png) |
+| LEFT | RIGHT |
+| ![](media/qr_left.png) | ![](media/qr_right.png) |
 
 | Card | Byte count | Action |
 | --- | :---: | --- |
@@ -552,7 +539,9 @@ QR code scanned: LEFT  Byte count 4
 | `LEFT` | 4 | Left slow, right fast, arc left for 1 s |
 | `RIGHT` | 5 | Left fast, right slow, arc right for 1 s |
 
-> [Image to be added] A screenshot of the Serial Monitor printing the content and byte count of all four cards in turn.
+![](media/A20-1.gif)
+
+![](media/A20-2.gif)
 
 #### **9. Troubleshooting:**
 

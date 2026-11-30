@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![Sorting robotic arm on a production line](media/intro_17.jpg)
+![](media/intro_17.jpg)
 
 From this lesson on, the car can see colors. The little camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right. Recognition is finished inside the module, and all that comes back over serial is a single word: RED or YELLOW.
 
@@ -18,10 +18,11 @@ Parts used in this lesson:
 | TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical gripper (partially assembled) ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
-| Ultrasonic module ×1 | DRV8835 motor expansion board ×1 | 8×16 LED dot matrix display ×1 |
-| ![](../media/kit_05.png) | ![](../media/kit_04.png) | ![](../media/kit_06.png) |
-| ESP32-S3 development board ×1 |  |  |
-| ![](../media/kit_03.png) |  |  |
+| 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
+
+> ⚠️ The red and yellow building blocks used in this course need to be prepared by yourself!
+
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -38,9 +39,8 @@ Parts used in this lesson:
 
 #### **4. Wiring:**
 
-For the last four lessons the modules all sit on the pan-tilt and turn with the servo; only the lens direction changes. Lessons 19 and 20 use mounting B, lens level and facing forward; Lessons 17 and 18 use mounting A, lens facing the ground. Before each lesson, remount the module as described in 2.2.9 — the UART wires are on the expansion board's right-hand header and need no rewiring when you change the orientation.
+For the last four lessons the modules all sit on the pan-tilt and turn with the servo; only the lens direction changes. Lessons 19 and 20 use mounting B, lens level and facing forward; Lessons 17 and 18 use mounting A, lens facing the ground. Before each lesson, remount the module as described in the assembly chapter — the UART wires are on the expansion board's right-hand header and need no rewiring when you change the orientation.
 
-> **Note**: The components in the wiring diagram are only there to show the connections; you do not need to take the cased parts from the parts list apart when wiring.
 
 | Vision module | Controller | Description |
 | --- | :---: | --- |
@@ -71,7 +71,7 @@ For the last four lessons the modules all sit on the pan-tilt and turn with the 
 
 ![](media/A-6.png)
 
-TX to RX and RX to TX; wiring it as TX-TX also passes data through, but the module cannot receive commands from the controller and every `setMode()` call fails. If the Serial Monitor prints **Send -> MODE:COLOR** and nothing happens, this is the mistake.
+TX must cross-connect to RX: a serial link has one side sending and the other receiving, so the transmitting pin (TX) of one end goes to the receiving pin (RX) of the other. Wiring TX-TX puts two transmitters against each other, and RX-RX leaves two inputs floating; neither side receives data and every `setMode()` call fails. If the Serial Monitor prints **Send -> MODE:COLOR** and nothing happens, this is the mistake.
 
 #### **5. Flowchart:**
 
@@ -558,34 +558,7 @@ This lesson uses `delay()` throughout; during those few seconds the web page, ul
 
 #### **8. Expected Behavior:**
 
-At power-on the Serial Monitor prints:
-
-```text
-Vision module serial port started
-Send -> GET:MODE
-Send -> GET:OUTPUT
-Send -> MODE:COLOR
-Color-tracking car ready, place a red or yellow block in front
-```
-
-With a red block 20 cm in front of the car, the following sequence runs:
-
-| Step | Serial Monitor | Action |
-| --- | --- | --- |
-| 1 | Target recognized: RED | Dot matrix smiley, forward at low speed for 350 ms |
-| 2 | 1 Approaching | Stop |
-| 3 | 2 Gripping | Gripper closes to 90°, dot matrix heart |
-| 4 | 3 Turning to drop zone | Turn left for 600 ms |
-| 5 | 4 Delivering | Forward for 800 ms |
-| 6 | 5 Releasing | Gripper opens |
-| 7 | 6 Backing to turn point | Back up for 800 ms |
-| 8 | 7 Straightening | Turn right for 600 ms |
-| 9 | 8 Backing to start | Back up for 350 ms |
-| 10 | Delivery complete, back at start | Dot matrix smiley |
-
-A yellow block follows the same flow, except step 3 turns right.
-
-> [Image to be added] A screenshot of the Serial Monitor printing the full ten-step sequence.
+![](media/A17.gif)
 
 #### **9. Troubleshooting:**
 

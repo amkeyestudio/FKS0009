@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A face marked with a calibration grid](media/intro_19.jpg)
+![](media/intro_19.jpg)
 
 Stand in front of the car and it turns to look at you; step left and it turns left; walk away and it comes after you. Lesson 5 used ultrasound for following, which only knew whether something was ahead and how far away. With a camera instead, it can tell which side of the frame the person is on.
 
@@ -409,7 +409,7 @@ The grace period matters: the module occasionally misses a frame or two when the
       centerX = (int)(sumX / caliCount);  // Average is the straight-ahead X
 ```
 
-The `x` returned by the module is "the face center's coordinate in the frame", but **there is no unified scale** — some firmware reports 0–100, others 0–320 pixels. Hard-coding `centerX = 160` breaks completely with a different module.
+The `x` returned by the module is "the face center's coordinate in the frame", but **there is no unified scale** — some firmware reports 0–100, others 0–320 pixels. Hard-coding `centerX` to 160 would break completely with a different module.
 
 So instead, at startup the operator stands directly in front of the lens and the average of the first 20 frames becomes the center. Twenty frames is roughly 0.4 seconds — enough to filter single-frame jitter, while not making you stand and wait too long.
 
@@ -470,29 +470,7 @@ Lesson 18 has to "search" when the line is lost because the line does not move; 
 
 > The tests for this project used an AI face image
 
-![](media/face.jpg)
-
-With `DEBUG_OUT` enabled, the Serial Monitor prints:
-
-```text
-Vision module serial port started
-Send -> GET:MODE
-Send -> GET:OUTPUT
-Send -> MODE:FACE
-Frame center locked: 78
-```
-
-`78` is the "straight ahead" coordinate for this particular module in its current position.
-
-| What you do | Dot matrix | Car |
-| --- | --- | --- |
-| Stand in front of the lens for 1 s | Smiley | Stopped (calibration) |
-| Stand straight ahead | Smiley | Drives straight toward you |
-| Move to the left | Smiley | Left wheel slower, right wheel faster, turns left |
-| Move to the right | Smiley | Turns right |
-| Leave the frame | Eyes | Stops after 300 ms |
-
-> [Image to be added] A screenshot of the Serial Monitor printing **Frame center locked**.
+![](media/A19.gif)
 
 #### **9. Troubleshooting:**
 

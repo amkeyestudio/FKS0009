@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![Controlling a car with a phone](media/intro_14.jpg)
+![](media/intro_14.jpg)
 
 Use the phone as a remote — this time to drive the car. A direction pad on the page: hold a key and the car goes, release and it stops. Unlike an IR remote, Wi-Fi has no directionality — it works through a wall or from behind the car, as long as everything is on the same LAN.
 
@@ -278,7 +278,7 @@ The first handles network requests, the second checks the timeout; the two `if`s
 
 The timeout matters more here than with IR: when the phone walks out of Wi-Fi coverage, locks its screen or switches the browser to the background, `fetch` stops being sent — but the car has no idea. All it sees is "no more `/cmd` requests coming in". When 1.5 seconds are up it stops, so it doesn't keep driving into a wall.
 
-At most 1.5 seconds pass between releasing the button and actually stopping; during that window the car is still moving, a prime moment for a rear-end collision, so keep a hand near the power while testing.
+A normal release sends `s` from the page and the car stops at once. The 1.5-second timeout is link-loss protection: it only kicks in when the phone drops off Wi-Fi, locks its screen or moves to the background so `fetch` stops being sent. During that window the car is still moving, a prime moment for a rear-end collision, so keep the phone connected while testing.
 
 On a phone, long-pressing a button brings up the browser's default "select text / copy" menu and is also treated as a page-scroll gesture. `touch-action:none` disables those defaults so `onpointerdown` can reliably keep the command active.
 
@@ -286,15 +286,11 @@ The two `user-select:none` rules serve the same purpose: prevent text selection,
 
 #### **8. Expected Behavior:**
 
-The serial port prints:
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
 
-```text
-Connecting Your WiFi name
-.....
-WiFi connected
-Board IP: 192.168.1.23
-Remote control car ready
-```
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_14.png)
 
 The phone page shows a direction pad; hold a button and the car keeps moving, release and it stops immediately.
 
@@ -307,7 +303,11 @@ The phone page shows a direction pad; hold a button and the car keeps moving, re
 | Release / press stop | Stop | Stops immediately |
 | Force the phone's Wi-Fi off | No output | Stops by itself after 1.5 s |
 
-> [Image to be added] A photo of the direction-pad page on the phone alongside the car actually driving.
+![](media/A14.gif)
+
+**Screenshot of the web page:**
+
+![](media/A14-1.jpg)
 
 #### **9. Troubleshooting:**
 

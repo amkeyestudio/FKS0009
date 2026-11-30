@@ -197,6 +197,6 @@ while True:
         car.stop_motor()
 
     # Return to the standby face 3 seconds after the smile
-    if smile_until != 0 and time.ticks_ms() > smile_until:
+    if smile_until != 0 and time.ticks_diff(time.ticks_ms(), smile_until) > 0:
         smile_until = 0
         show_face(FACE_EYES)

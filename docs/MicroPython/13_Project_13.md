@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A wireless router](media/intro_13.jpg)
+![](media/intro_13.jpg)
 
 The web page in Lesson 12 could only push text to the dot matrix; the page in this lesson really reaches out and moves hardware: three buttons on the phone screen swing the pan-tilt and one button measures distance, and the reading comes straight back to the page so you no longer have to watch the Shell.
 
@@ -40,7 +40,7 @@ Components used in this lesson:
 | Ultrasonic Trig | IO13 |
 | Ultrasonic Echo | IO12 |
 
-> **Note**: the components in the wiring diagram only illustrate the connections; there is no need to take a cased module apart for the actual wiring.
+> **Note**: the components in the wiring diagram only illustrate the connections; there is no need to take the ultrasonic module's housing apart for the actual wiring.
 
 ![](media/PRO13.png)
 
@@ -258,13 +258,7 @@ while True:
 #### **8. Expected Behavior:**
 After power-on the Shell prints:
 
-```text
-Connecting to YourWiFiName
-.....
-WiFi connected
-Board IP: 192.168.1.23
-Web server started
-```
+![](media/P_13.png)
 
 With that address opened on the phone, the page appears:
 
@@ -275,7 +269,9 @@ With that address opened on the phone, the page appears:
 | Tap **Right 0** | The pan-tilt swings right |
 | Tap **Measure distance** | The reading changes from `--` to the current distance (cm) |
 
-> [Image to be added] A photo showing the phone page and the car together with the pan-tilt turned to each end.
+![](media/A13.gif)
+
+![](media/A13-1.jpg)
 
 #### **9. Troubleshooting:**
 

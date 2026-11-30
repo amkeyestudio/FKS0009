@@ -236,7 +236,7 @@ For example, `0b00100` means only the center channel C is on the line (normal st
 #define RECOVER_OUT  125  // Outer wheel forward speed during sharp turns
 ```
 
-`BASE_SPEED 115` is roughly a 45% duty cycle — the normal line-following speed. On a sharp turn the inner wheel gets `-95` (reverse) and the outer `125` (forward); that 30-point gap pulls the nose back. All three numbers were tuned by trial and depend on the car's weight, the floor and the battery level.
+`BASE_SPEED 115` is roughly a 45% duty cycle — the normal line-following speed. On a sharp turn the inner wheel gets `-95` (reverse) and the outer `125` (forward); the 220-point gap between them pulls the nose back. All three numbers were tuned by trial and depend on the car's weight, the floor and the battery level.
 
 **(3) `driveMotors()` takes its arguments in the opposite order from the last lesson**
 
@@ -274,7 +274,7 @@ The other memory variable, `lastDir`, isn't set here; it's assigned at the end o
       break;
 ```
 
-Three "centered" states are merged into one case: only C on the line, B+C on the line, and all five on the line (crossing a wide strip of black tape) are all treated as straight travel.
+Three "centered" states are merged into one case: only C on the line, B+C+D on the line, and all five on the line (crossing a wide strip of black tape) are all treated as straight travel.
 
 When it drifts slightly left (B and C on the line), the left wheel drops from 115 to 85 while the right stays put, so the nose naturally swings back left onto the line. The differential here is only 30 — a gentle correction.
 
@@ -349,7 +349,7 @@ This lesson's code does not print anything to the Serial Monitor while running (
 | Ran off the end of the line | Turns on the spot to search; if it finds the line within 1.5 s it carries on |
 | Completely off the line | Stops after 1.5 s |
 
-> [Image to be added] A photo of the car completing a full lap on the A2 line-tracking track (one shot on a curve and one on a straight would be ideal).
+![](media/A7.gif)
 
 #### **9. Troubleshooting:**
 

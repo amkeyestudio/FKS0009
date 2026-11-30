@@ -7,7 +7,7 @@ Resource pack: [Arduino Resources](./Arduino_Resource.7z)
 Unzip the download and you will find two folders:
 
 - `arduino_code/`: sample programs for all 20 lessons, named by lesson number, such as `01_LED_Dot_Matrix` and `02_Motor_Driving`.
-- `arduino_libraries/`: the third-party libraries the course depends on; see Section 4.4, Installing libraries.
+- `arduino_libraries/`: the third-party libraries the course depends on; see the library installation section below.
 ![](media/a1.png)
 
 ## 4.2 Installing Arduino IDE
@@ -68,7 +68,7 @@ Open the IDE and take a tour of the window first. The 2.x layout is fixed: a row
 | 8 | Verify | Compiles without uploading, so you can catch syntax errors first |
 | 9 | Upload | Compiles and downloads to the board |
 | 10 | Sketchbook | The list of programs saved on this computer |
-| 11 | Boards Manager | Install or remove board support packages; this is what Section 4.3.2 uses |
+| 11 | Boards Manager | Install or remove board support packages; this is what you use when installing a support package |
 | 12 | Library Manager | Search for and install libraries |
 | 13 | Debugger | Step-by-step debugging; not used in this course |
 | 14 | Search | Find keywords in the current program |
@@ -80,7 +80,7 @@ Open the IDE and take a tour of the window first. The 2.x layout is fixed: a row
 
 ### 4.3.1 Installing the CH340 driver
 
-The controller board uses an on-board CH340 chip for USB-to-serial conversion. Install the driver before your first session; the Windows and macOS steps are in **Driver Installation** in Chapter 3.
+The controller board uses an on-board CH340 chip for USB-to-serial conversion. Install the driver before your first session; the Windows and macOS steps are in the **Driver Installation** chapter.
 
 ### 4.3.2 Installing the ESP32 board support package
 
@@ -186,9 +186,9 @@ The course uses the following third-party libraries, all provided in the resourc
 
 | Library file | Purpose | Lessons |
 | --- | --- | --- |
-| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | 4.5.4, 4.5.8, 4.5.9, etc. |
-| `IRremote.zip` | Infrared (IR) receive and decode | 4.5.10, 4.5.11 |
-| `PCF8574_library-master.zip` | I/O expansion, used for line tracking, etc. | 4.5.6, 4.5.7 |
+| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Servo lessons |
+| `IRremote.zip` | Infrared (IR) receive and decode | IR lessons |
+| `PCF8574_library-master.zip` | I/O expansion, used for line tracking, etc. | Line-tracking lessons |
 
 ### 4.4.3 How to install
 

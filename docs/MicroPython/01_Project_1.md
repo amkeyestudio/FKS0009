@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A street-side LED screen is all dots up close](media/intro_01.jpg)
+![](media/intro_01.jpg)
 
 From a distance it is a picture; up close it is nothing but dots. The 8×16 screen on the front of the car is how the car speaks: a heart while it drives, an exclamation mark when it finds an obstacle, a smiley when it scores a goal. This first lesson does not touch the motors or the sensors — it just lights up that face.
 
@@ -176,7 +176,7 @@ After power-on the dot matrix clears first, then cycles through the following rh
 
 If the heart and the smiley are clearly lit and the scrolling is continuous without missing columns, the wiring and the font bitmaps are both correct.
 
-> [Image to be added] Photos of the actual running result: one each for the heart, the smiley, and the scrolling, showing the lit dot matrix clearly.
+![](media/A1.gif)
 
 #### **10. Troubleshooting:**
 

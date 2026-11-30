@@ -2,7 +2,7 @@
 
 The main controller board uses its on-board CH340 chip to convert USB to serial; both program uploads and serial print output go through this path. **Connect the board to the computer with a USB cable before installing the driver.** If you install the driver without the board connected, it may not detect the device.
 
-To check whether the installation worked, there is only one thing to look at: whether a CH340 serial port appears in Device Manager (in Terminal on Mac). This is the port you select in the Arduino IDE in Chapter 4.
+To check whether the installation worked, there is only one thing to look at: whether a CH340 serial port appears in Device Manager (in Terminal on Mac). This is the port you select in the Arduino IDE.
 
 ## 3.1 Windows
 
@@ -47,7 +47,7 @@ Windows 10 and later usually install it automatically. If the driver is missing,
 
    ![](media/a16.png)
 
-5. Return to Device Manager; the device has moved from "Other devices" to "Ports (COM & LPT)" and is renamed `USB-SERIAL CH340 (COMx)`. Note this number down—you will need it to select the port in the Arduino IDE in Chapter 4.
+5. Return to Device Manager; the device has moved from "Other devices" to "Ports (COM & LPT)" and is renamed `USB-SERIAL CH340 (COMx)`. Note this number down—you will need it to select the port in the Arduino IDE.
 
 > If there is still no COM port after installation, first try a different USB cable: many cables that come with phones have only power wires and charging cores, so plugging one in produces no change at all in Device Manager. If a different cable does not help, try a USB port on the back of the computer—the front panel often supplies too little power.
 

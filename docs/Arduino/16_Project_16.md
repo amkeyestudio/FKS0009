@@ -45,7 +45,6 @@ Parts used in this lesson:
 | Gripper servo | Signal | IO11 |
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 
-This lesson uses no ultrasonic module, no line tracking, and no pan-tilt — only **drive + grip + display**.
 
 ![](media/PRO16.png)
 
@@ -506,7 +505,7 @@ void showFace(int face) {
   curFace = face;
 ```
 
-One dot matrix refresh takes more than 20 GPIO toggles plus four segments of I2C timing, tens of microseconds. `loop()` runs thousands of times a second; without de-duplication that is thousands of wasted refreshes, and the web response slows down too.
+One dot matrix refresh sends 19 bytes, three level changes per bit, over four hundred GPIO toggles plus three I²C transactions. `loop()` runs thousands of times a second; without de-duplication that is thousands of wasted refreshes, and the web response slows down too.
 
 `curFace` records "what is on the screen now", with `-1` meaning nothing. The first call always refreshes (`-1` matches no expression); after that, repeated calls with the same expression simply return.
 
@@ -563,7 +562,11 @@ That is also why there is no `delay()` anywhere in the lesson: a blocking call i
 
 #### **8. Expected Behavior:**
 
-The Serial Monitor prints "Soccer car ready" and the dot matrix shows two square eyes (standby).
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
+
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_16.png)
 
 | Action | Dot matrix | Web page |
 | --- | --- | --- |
@@ -573,7 +576,11 @@ The Serial Monitor prints "Soccer car ready" and the dot matrix shows two square
 | Press **Goal** | Instantly shows a smiley, back to eyes after 3 s | Score +1, displays **Goal!** |
 | Press **Reset** | Unchanged | Score returns to 0 |
 
-> [Image to be added] A screenshot showing the dot matrix smiley and the phone score +1 at the moment of a goal.
+![](media/A16.gif)
+
+**Screenshot of the web page:**
+
+![](media/A16-1.jpg)
 
 How the match is actually played:
 

@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![LED sign at a station](media/intro_12.jpg)
+![](media/intro_12.jpg)
 
 Back in Project 1 the dot matrix could only loop through a few patterns baked into the code. Now turn it into a real message board: connect your phone to the same Wi-Fi as the car, open the board's address in a browser, type a sentence, tap send — and the words roll across the dots.
 
@@ -425,7 +425,7 @@ void loop() {
 
 `handleClient()` must be called on every pass or the page won't respond — it only checks "is there a request?", returns immediately when there isn't, and never blocks.
 
-`loop()` runs thousands of times a second. Without the `needRedraw` flag, a static image would be redrawn thousands of times, each redraw costing more than twenty GPIO toggles plus four I²C transactions — burning CPU for nothing and slowing the web page down. With the flag, the same sentence is drawn only once.
+`loop()` runs thousands of times a second. Without the `needRedraw` flag, a static image would be redrawn thousands of times, each redraw sending 19 bytes bit by bit, three level changes per bit — over four hundred GPIO toggles — plus three I²C transactions, burning CPU for nothing and slowing the web page down. With the flag, the same sentence is drawn only once.
 
 That `return` matters too: when the text fits, end the pass right there and skip the scrolling logic.
 
@@ -536,13 +536,11 @@ int charToIndex(char c) {
 
 #### **8. Expected Behavior:**
 
-After power-on, the serial port prints:
+After power-on the serial port prints: `Dot matrix display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
 
-```text
-Connecting Your WiFi name
-.....
-Dot matrix display ready, open on your phone: http://192.168.1.23
-```
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_12.png)
 
 With the phone on the same Wi-Fi and that address opened in a browser, a dark page appears: an input box, a **Send to Dot Matrix** button and two lines of instructions below.
 
@@ -550,9 +548,12 @@ With the phone on the same Wi-Fi and that address opened in a browser, a dark pa
 | --- | --- |
 | `HI` | Centered and held still |
 | `LOVE` | Scrolls right to left, then leaves 16 blank columns before looping |
-| `HELLO WORLD` | Scrolls with even spacing between characters |
 
-> [Image to be added] A photo of the dot matrix at a mid-scroll position after entering `LOVE`.
+![](media/A12.gif)
+
+**Screenshot of the web page:**
+
+![](media/A12-1.jpg)
 
 #### **9. Troubleshooting:**
 

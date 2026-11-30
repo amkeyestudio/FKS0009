@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![RC car clearing an obstacle](media/intro_11.jpg)
+![](media/intro_11.jpg)
 
 Give the car a remote: press a direction key and it moves, release and it stops. But infrared is one-way — the car can't answer back — so how do you know it still hears you? Add a 1.5 s watchdog: every valid key restarts the timer, and if no new command arrives before it runs out, the car stops by itself.
 
@@ -15,7 +15,7 @@ Press up and the car moves forward; let go and about 1.5 s later it stops on its
 #### **2. Parts List:**
 Parts used in this lesson:
 
-| 17-key IR remote control (JMFP-4) ×1 | IR receiver ×1 | DRV8835 motor expansion board ×1 |
+| 17-key IR remote control ×1 | IR receiver ×1 | DRV8835 motor expansion board ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | Mini tracked tank robot bottom assembly ×1 |  |
@@ -313,7 +313,9 @@ After power-on the serial port prints the startup message for the IR remote cont
 
 About 1.5 s after you release the key, the car stops by itself (nothing more is printed, because `stopCar()` is called silently in the timeout branch).
 
-> [Image to be added] Continuous screenshots of the serial output for the five key actions.
+![](media/A11.gif)
+
+![](media/C_11.png)
 
 #### **9. Troubleshooting:**
 

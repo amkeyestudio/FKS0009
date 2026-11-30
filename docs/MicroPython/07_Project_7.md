@@ -242,15 +242,7 @@ The Shell below Thonny prints **Line following started** once at the beginning a
 | Running past the end of the line | Pivots to search for the line, continues if found within 1.5 s |
 | Completely off the line | Stops after 1.5 s |
 
-> [Image to be added] A photo of the car completing a full lap on the A2 line-following track (one shot on a curve and one on a straight is ideal).
-
-Try tuning the car in this order:
-
-1. Run the car on a straight line first; if it weaves left and right, `BASE_SPEED` is too high or the probes are too far off the ground — drop it to 100 and try again.
-2. Next try a gentle curve; if the car cuts the inside and runs off, raise `RECOVER_OUT` from 125 to 135 so the outer wheel spins faster.
-3. Finally try a right-angle corner; if the car pivots in place without making it around, raise `RECOVER_IN` from 95 to 110 so the reversing side pulls harder.
-
-If the car turns the opposite way, motor channels A and B are wired backward: swap the two 2P motor plugs, no code change needed.
+![](media/A7.gif)
 
 #### **9. Troubleshooting:**
 

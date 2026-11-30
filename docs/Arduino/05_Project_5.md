@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![A delivery robot following a person](media/intro_05.jpg)
+![](media/intro_05.jpg)
 
 The car in Lesson 4 goes around an obstacle; this lesson flips that and makes it actively follow a person. Hold your hand 40 cm in front of its nose and it comes after you; pull your hand back and it keeps coming; bring it to within 10 cm and it backs away instead; take the hand away and it stops with a question mark popping up on the dot matrix.
 
@@ -45,7 +45,7 @@ Parts used in this lesson:
 | Right motor | BIN (direction) | IO40 |
 | Right motor | BEN (speed) | IO41 |
 
-> **Note**: The components in the wiring diagram are shown only to illustrate the connections. When wiring the car, you do not need to remove the casings of the components listed above.
+> **Note**: The components in the wiring diagram are shown only to illustrate the connections. When wiring the car, you do not need to remove the ultrasonic module's housing.
 
 ![](media/PRO5.png)
 
@@ -392,17 +392,6 @@ One cycle takes 100 ms, ten measurements per second. If a target approaches at 1
 
 #### **8. Expected Behavior:**
 
-After power-on the dot matrix shows a smiley first, and the Serial Monitor prints a line every 100 ms:
-
-```text
-Ultrasonic following started
-Current distance: 42 cm
-Current distance: 41 cm
-Current distance: 18 cm
-Current distance: 7 cm
-Current distance: 0 cm
-```
-
 Four gestures made in front of the car produce four kinds of feedback:
 
 | Hand movement | Distance reading | Car behavior | Dot matrix |
@@ -412,13 +401,15 @@ Four gestures made in front of the car produce four kinds of feedback:
 | Brought within 10 cm | Less than 10 | Backs up | Down arrow |
 | Hand removed | 0 or above 50 | Stops | Question mark |
 
-> [Image to be added] A screenshot of the four distance readings in the Serial Monitor, showing the switch between following, stopping and backing up.
+![](media/A5.gif)
+
+If the car surges forward as you move closer, first check whether the two ultrasonic wires are swapped: with Trig and Echo reversed, the reading stays at 0.
 
 #### **9. Troubleshooting:**
 
 (1) The closer your hand gets, the more the car lunges forward: Trig and Echo are reversed, so the reading is always 0. Swap the two signal wires in the 4P connector according to the wiring table.
 
-(2) Your hand hovers around 30 cm and the car jerks between forward and stop: the thresholds are packed too tightly. Leave enough margin between `safeDistance` and `maxDistance`.
+(2) Your hand hovers around 30 cm and the car jerks between forward and stop: 30 cm is exactly the `safeDistance` boundary, so a reading that jitters around it switches the car between "follow" and "stop". Hold your hand steady, or filter the readings more heavily.
 
 (3) The car keeps showing a question mark and won't move: the distance in the Serial Monitor is 0 or above 50 cm, and both fall into the final `else`. Put your hand between 10 and 50 cm and try again; to follow from further away, raise `maxDistance` to 60.
 

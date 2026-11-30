@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-![Controlling a car with a phone](media/intro_14.jpg)
+![](media/intro_14.jpg)
 
 Your phone becomes the remote, and this time it is driving the car. A set of direction buttons on the page: hold one and the car moves, let go and it stops. The advantage over an infrared remote is that Wi-Fi has no directionality — you can control it through a wall or with your back to the car, as long as you are on the same local network.
 
@@ -252,12 +252,7 @@ while True:
 #### **8. Expected Behavior:**
 The Shell prints:
 
-```text
-Connecting to YourWiFiName
-.....
-Board IP: 192.168.1.23
-Remote car ready
-```
+![](media/P_14.png)
 
 The phone page shows a set of direction buttons; hold one down and the car keeps moving, let go and it stops at once (the command callback does not print to the Shell, so just watch the car):
 
@@ -270,7 +265,9 @@ The phone page shows a set of direction buttons; hold one down and the car keeps
 | Release / press stop | Stops immediately |
 | Turn the phone's Wi-Fi off | Stops itself after 1.5 s |
 
-> [Image to be added] A photo showing the phone's direction-button page and the car driving together.
+![](media/A14.gif)
+
+![](media/A14-1.jpg)
 
 #### **9. Troubleshooting:**
 
