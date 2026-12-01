@@ -4,13 +4,8 @@
 
 ![](media/IMG_9128.jpg)
 
-One car, one 3D-printed ball and one goal make a match. If you and a friend each have a car, you can play it as a real competition — because what you build here is not a car that merely drives, but a car that plays: a score on the screen, a smiley on the dot matrix when you score, back to standby three seconds later, and a reset whenever you want to start over.
+One car, one 3D-printed ball and one goal make a match. What you build here is not a car that merely drives but a car that plays: a score on the screen, a smiley on the dot matrix when you score, back to standby three seconds later, and a reset whenever you want to start over.
 
-The gripper is used differently here than in Lesson 9. There, opening and closing was a pose to show off; here, opening to 140° arranges the two jaws into a forward-facing pocket that holds the ball while the car carries it, and closing to 90° draws the jaws inward to squeeze the ball out of the pocket.
-
-The score and the expression are both computed and stored on the car; the web page only displays and sends commands — if the router drops, the car still drives and scores, you just cannot see the score on your phone.
-
-Press Carry to open the gripper, bring the ball up to the goal line, press Shoot to close the gripper and push the ball out, then press Goal: the dot matrix turns into a smiley at once, goes back to two square eyes three seconds later, and the score on the page goes up by one.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -364,7 +359,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 ```
 
 #### **7. Code Explanation:**
-**(1) Pins, speed, and gripper angles**
+**(1) Pins, speed and gripper angles**
 
 ```cpp
 // ===== Motor pins =====
@@ -389,11 +384,11 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define CLAW_CLOSE   90  // Closed
 ```
 
-The four motor pins are the same as in Lessons 2 and 11, and the gripper was verified in Lesson 9, so this lesson simply carries them over. The speed of 180 also matches the remote-control car in Lesson 11 — a soccer match wants quick reactions, not the delicate corrections of line tracking.
+- Motor pins same as Lessons 2 and 11; gripper verified in Lesson 9 — carried over.
+- Speed 180 matches Lesson 11's remote car: a soccer match wants quick reactions, not line tracking's delicate corrections.
+- `CLAW_OPEN 140` / `CLAW_CLOSE 90` are Lesson 9's two angles: fully open / fully closed.
 
-`CLAW_OPEN 140` / `CLAW_CLOSE 90` are the two angles from Lesson 9: one fully open, the other fully closed.
-
-**(2) Expression constants, two font bitmaps, and five global variables**
+**(2) Expression constants and state**
 
 ```cpp
 #define FACE_EYES  0  // Standby: eyes
@@ -407,11 +402,10 @@ unsigned long smileUntil = 0;       // Time when the smile ends
 int curFace = -1;                   // Current expression, -1 means not shown
 ```
 
-The four state variables each handle one thing: `score` is the score, `lastCmdTime` is the moment used for the timeout check, `smileUntil` is when the smiley should end, and `curFace` is "what expression is on the screen now", with `-1` meaning none has been shown yet.
+- `score` = score; `lastCmdTime` = timeout moment; `smileUntil` = when the smiley ends; `curFace` = "what is on screen now", `-1` = none shown yet.
+- `eyes[]` and `smile[]` are 16 bytes in Lesson 1's format: one byte per column, bit 0 at the top.
 
-Both font bitmaps, `eyes[]` and `smile[]`, are 16 bytes in the same format as Lesson 1: one byte per column, with bit 0 at the top.
-
-**(3) `setup()`: show the standby expression at power-on**
+**(3) `setup()`: standby expression**
 
 ```cpp
   pinMode(CLK_Pin, OUTPUT);
@@ -421,20 +415,20 @@ Both font bitmaps, `eyes[]` and `smile[]`, are 16 bytes in the same format as Le
   showFace(FACE_EYES);  // Show standby expression on power on
 ```
 
-The two lines are pulled HIGH to idle the bus, then the eyes are drawn immediately. This uses `showFace()` rather than `matrix_display()` — `showFace()` also records `curFace` as `FACE_EYES`, so later calls do not refresh the display again.
+- Both lines pulled HIGH to idle the bus, then eyes drawn immediately.
+- Uses `showFace()`, not `matrix_display()`: it also records `curFace = FACE_EYES`, so later calls don't refresh the display again.
 
-**(4) `setup()`: open the gripper, then connect to Wi-Fi**
+**(4) `setup()`: open gripper, then Wi-Fi**
 
 ```cpp
   clawServo.write(CLAW_OPEN);  // Open on power on
   delay(300);
 ```
 
-The gripper opens at power-on, ready to receive the ball. `delay(300)` gives the servo time to reach position; because it is in `setup()` and the web server has not started, this blocking wait has no side effects.
+- Gripper opens at power-on, ready for the ball; `delay(300)` lets the servo reach position — in `setup()` before the web server starts, so this blocking wait has no side effects.
+- The Wi-Fi `while` loop is the same as Lessons 13 and 14; once connected it prints the IP for the phone.
 
-The `while` loop that follows for Wi-Fi is the same as in Lessons 13 and 14; once connected it prints the IP for the phone to visit.
-
-**(5) Two routes: `/cmd` and `/score`**
+**(5) Two routes: `/cmd`, `/score`**
 
 ```cpp
   server.on("/cmd", []() {
@@ -447,28 +441,25 @@ The `while` loop that follows for Wi-Fi is the same as in Lessons 13 and 14; onc
   });
 ```
 
-`/cmd` accepts actions while `/score` only reports status and carries no action. Keeping the two routes separate lets several phones watch the same score: if phone A scores, phone B picks up the new number on its next poll, at most a second later.
+- `/cmd` accepts actions; `/score` only reports status. Separate routes let several phones watch the same score: phone A scores, phone B picks it up on its next poll, at most a second later.
+- The score must live on the board: in the page it resets on every refresh; on the board, a phone and a computer see the same number. Any state "multiple devices must agree on" belongs on the board.
 
-The score must be kept on the board. Kept in the web page, it resets on every refresh; kept on the server, a phone and a computer opening two pages see the same number. Any state that "multiple devices must agree on" belongs on the board.
-
-**(6) `runCmd()`: execute and report back**
+**(6) `runCmd()`: execute and report**
 
 ```cpp
 String runCmd(String d) {
   lastCmdTime = millis();  // Refresh the timeout timer
 ```
 
-`runCmd()` does not return `void` but `String`, and its last statement is:
-
 ```cpp
   return String(score) + "," + faceName();
 ```
 
-When the page sends "shoot", the same response carries the latest score and expression state back — no second request asking "what is the score now". That saves a round trip and makes the scoreboard feel more responsive on the phone.
+- `runCmd()` returns `String`, not `void`; its last statement is `return String(score) + "," + faceName();`.
+- When the page sends "shoot", the same response carries the latest score and expression state — no second "what is the score now" request, saving a round trip and making the scoreboard feel more responsive.
+- `lastCmdTime` is still updated first, so any command means "the car is still reachable".
 
-`lastCmdTime` is still updated first, so any command means "the car is still reachable".
-
-**(7) The eight branches of `runCmd()`**
+**(7) Eight branches of `runCmd()`**
 
 ```cpp
   if (d == "f") {
@@ -493,9 +484,9 @@ When the page sends "shoot", the same response carries the latest score and expr
   }
 ```
 
-The first four are driving, the middle two are the gripper, the last two handle scoring, and the final `else` falls back to stopping.
-
-`carry` and `shoot` only write servo angles and give the motors no PWM at all. Scoring is done by the mechanical sequence "open to pocket the ball → drive over → close to squeeze it out", no sprinting required. If you want "a little nudge forward at the moment of shooting", add a `goForward()` plus a timed stop inside `shoot`, but be careful not to push the ball out of bounds.
+- First four branches drive, middle two gripper, last two scoring, final `else` stops.
+- `carry` / `shoot` only write servo angles — no motor PWM; scoring is the mechanical sequence "open to pocket → drive over → close to squeeze out", no sprint needed.
+- For "a little nudge forward at shooting", add `goForward()` plus a timed stop inside `shoot` — careful not to push the ball out of bounds.
 
 **(8) De-duplication in `showFace()`**
 
@@ -505,11 +496,10 @@ void showFace(int face) {
   curFace = face;
 ```
 
-One dot matrix refresh sends 19 bytes, three level changes per bit, over four hundred GPIO toggles plus three I²C transactions. `loop()` runs thousands of times a second; without de-duplication that is thousands of wasted refreshes, and the web response slows down too.
+- One refresh sends 19 bytes, three level changes per bit, over 400 GPIO toggles plus three I²C transactions; `loop()` runs thousands of times a second, so without de-duplication thousands of refreshes are wasted and the web response slows.
+- `curFace` records "what is on screen", `-1` = nothing; the first call always refreshes (no expression matches `-1`), later calls with the same expression just return.
 
-`curFace` records "what is on the screen now", with `-1` meaning nothing. The first call always refreshes (`-1` matches no expression); after that, repeated calls with the same expression simply return.
-
-**(9) `faceName()`: translating the expression for the page**
+**(9) `faceName()`: expression → page text**
 
 ```cpp
 String faceName() {
@@ -518,9 +508,8 @@ String faceName() {
 }
 ```
 
-The status line on the page comes from here. `curFace` is "what expression is on the screen now"; `faceName()` turns it into words: a smiley means "Goal!", everything else means "Standing by".
-
-Only the smiley is checked because the whole lesson has just two expressions. It does not look at `smileUntil` — when three seconds are up `loop()` calls `showFace(FACE_EYES)`, `curFace` changes with it, and this function naturally returns to "Standing by" without needing a second time check.
+- The page's status line comes from here: `curFace` = "what expression is on screen"; `faceName()` turns it into words — smiley = "Goal!", everything else = "Standing by".
+- Only the smiley is checked (just two expressions). It ignores `smileUntil`: after 3 s `loop()` calls `showFace(FACE_EYES)`, `curFace` changes, and this function naturally returns to "Standing by" without a second time check.
 
 **(10) `celebrate()` and `smileUntil`**
 
@@ -531,8 +520,6 @@ void celebrate() {
 }
 ```
 
-Checked in `loop()`:
-
 ```cpp
   if (smileUntil != 0 && millis() > smileUntil) {
     smileUntil = 0;
@@ -540,11 +527,10 @@ Checked in `loop()`:
   }
 ```
 
-If the celebration used `delay(3000)`, `handleClient()` would not run once during those three seconds, the phone page would freeze, and a teammate pressing shoot again would get no response. Recording a "due time" and checking it in the main loop is the standard way this tutorial handles every "wait a while" — the lost-line timer in Lesson 7 and the obstacle-avoidance state machine in Lesson 15 both use the same pattern.
+- `delay(3000)` would freeze `handleClient()` for 3 s: the phone page stalls and a teammate pressing shoot again gets no response. Recording a "due time" and checking it in `loop()` is this tutorial's standard "wait a while" pattern — Lesson 7's lost-line timer and Lesson 15's avoidance state machine use it too.
+- `smileUntil = 0` is the reset flag ("no celebration pending"), so the next round does not test for expiry again.
 
-`smileUntil = 0` is the reset flag, meaning "no celebration pending", so the next round does not test for expiry again.
-
-**(11) `loop()`: two timed tasks**
+**(11) `loop()`: timed tasks**
 
 ```cpp
 void loop() {
@@ -556,9 +542,9 @@ void loop() {
   }
 ```
 
-`STOP_AFTER 1500` follows the same rule as Lessons 11 and 14: stop if no command arrives within 1.5 seconds. Three tasks sit at the same level in `loop()` — handle requests, check the timeout, check the smiley expiry — and none blocks another.
-
-That is also why there is no `delay()` anywhere in the lesson: a blocking call in any one place drags the other two tasks down with it.
+- `STOP_AFTER 1500` follows Lessons 11 and 14: stop if no command within 1.5 s.
+- Three tasks sit at the same level in `loop()` — handle requests, check timeout, check smiley expiry — none blocks another.
+- Hence no `delay()` anywhere: a blocking call in any one place drags the other two down with it.
 
 #### **8. Expected Behavior:**
 

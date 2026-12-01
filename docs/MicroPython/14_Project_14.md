@@ -4,13 +4,8 @@
 
 ![](media/intro_14.jpg)
 
-Your phone becomes the remote, and this time it is driving the car. A set of direction buttons on the page: hold one and the car moves, let go and it stops. The advantage over an infrared remote is that Wi-Fi has no directionality — you can control it through a wall or with your back to the car, as long as you are on the same local network.
+Your phone becomes the remote, and this time it is driving the car. A set of direction buttons on the page: hold one and the car moves, let go and it stops. Wi-Fi has no directionality, so it works through a wall or with your back to the car; the price is variable latency, so the same 1.5 s stop-if-silent rule applies.
 
-The price is variable latency: a command has to make a round trip through the router, twenty-odd milliseconds at best, over a hundred when the network is busy, and packets can be dropped. So the rule is the same as for the infrared car: if no new command arrives for 1.5 seconds, stop automatically.
-
-The button behavior is different too. An infrared press sends one frame, whereas a web button sends once on press and once on release, so forward and stop are two separate commands and the browser always sends a stop when you let go.
-
-Hold up and both wheels drive forward at the same speed; press left and the two wheels turn opposite ways to pivot on the spot; let go and it stops immediately. Turn off the phone's Wi-Fi and the car stops by itself 1.5 seconds later.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -158,7 +153,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the speed parameters**
+
+**(1) Libraries and speed parameters**
 
 ```python
 import network
@@ -167,9 +163,11 @@ from mini_tracked_tank_robot import MiniTrackedTankRobot
 from mini_tracked_tank_robot_web import WebServer
 ```
 
-Again `network` is used for Wi-Fi and `WebServer` for the web service, with the motor driver inside `MiniTrackedTankRobot`. The three speed and timeout constants are grouped at the top: both straight-line and pivot speeds are 180, and `STOP_AFTER = 1500` is the command timeout in milliseconds. If the car is too fast or too slow, change these numbers.
+- Again `network` is used for Wi-Fi and `WebServer` for the web service, with the motor driver inside `MiniTrackedTankRobot`.
+- The three speed and timeout constants are grouped at the top: both straight-line and pivot speeds are 180, and `STOP_AFTER = 1500` is the command timeout in milliseconds.
+- If the car is too fast or too slow, change these numbers.
 
-**(2) Initializing the motors and the timing reference**
+**(2) Motor init and timing reference**
 
 ```python
 car = MiniTrackedTankRobot()
@@ -179,9 +177,11 @@ car.stop_motor()
 last_cmd = time.ticks_ms()
 ```
 
-`car.Motor_init()` initializes the motor pins and `car.stop_motor()` stops the car as soon as it powers up, so the motors do not twitch during reset. `last_cmd` records when the last command arrived, taken in milliseconds with `ticks_ms()` — the **stop after 1.5 s without a command** relies entirely on it.
+- `car.Motor_init()` initializes the motor pins and `car.stop_motor()` stops the car as soon as it powers up, so the motors do not twitch during reset.
+- `last_cmd` records when the last command arrived, in milliseconds from `ticks_ms()`.
+- The **stop after 1.5 s without a command** relies entirely on it.
 
-**(3) Web callbacks: home page and commands**
+**(3) Home page and command callbacks**
 
 ```python
 def on_index(params):
@@ -206,17 +206,22 @@ def on_cmd(params):
     return 'OK'
 ```
 
-`on_index()` returns the home page HTML. `on_cmd()` handles `/cmd?d=X`: every command first refreshes `last_cmd` to the current time (which tells the main loop "a command has just arrived"), then dispatches on `d` — `f/b/l/r` call `car.forward/back/left/right` respectively, and anything else (including the `s` the page sends on release) calls `car.stop_motor()`. The default `'s'` guarantees the car is stopped when the parameter is missing.
+- `on_index()` returns the home page HTML; `on_cmd()` handles `/cmd?d=X`.
+- Every command first refreshes `last_cmd` to the current time (telling the main loop "a command has just arrived"), then dispatches on `d`.
+- `f/b/l/r` call `car.forward/back/left/right` respectively; anything else, including the `s` the page sends on release, calls `car.stop_motor()`.
+- The default `'s'` guarantees the car is stopped when the parameter is missing.
 
-**(4) Web buttons: press to drive, release to stop**
+**(4) Press to drive, release to stop**
 
 ```javascript
 function go(d){ fetch('/cmd?d='+d).catch(function(){}); }
 ```
 
-Every direction button on the page is bound to `onpointerdown` and `onpointerup`: holding it sends `go('f')` to drive forward, and releasing (or cancelling, or sliding the finger off) sends `go('s')` to stop. `go()` simply builds a request such as `/cmd?d=f` and sends it to the board. The `.catch()` swallows network errors — losing the release packet does not upset the page. This feels much more like a real remote than **tap once, move one step**.
+- Every direction button is bound to `onpointerdown` and `onpointerup`: holding it sends `go('f')` to drive forward, and releasing (or cancelling, or sliding the finger off) sends `go('s')` to stop.
+- `go()` simply builds a request such as `/cmd?d=f` and sends it to the board; `.catch()` swallows network errors, so losing the release packet does not upset the page.
+- This feels much more like a real remote than **tap once, move one step**.
 
-**(5) Connecting to Wi-Fi and registering the routes**
+**(5) Wi-Fi and route registration**
 
 ```python
 wlan = network.WLAN(network.STA_IF)
@@ -234,9 +239,10 @@ server.route('/', on_index)
 server.route('/cmd', on_cmd)
 ```
 
-The same networking block as the previous three lessons: `STA_IF` client mode joins a 2.4 GHz router, the loop prints dots while it waits for `isconnected()`, and `ifconfig()[0]` fetches the IP to print. Then `WebServer(80)` serves on port 80, with `route('/')` returning the page and `route('/cmd')` receiving the driving commands.
+- The same networking block as the previous three lessons: `STA_IF` client mode joins a 2.4 GHz router, the loop prints dots while it waits for `isconnected()`, and `ifconfig()[0]` fetches the IP to print.
+- Then `WebServer(80)` serves on port 80, with `route('/')` returning the page and `route('/cmd')` receiving the driving commands.
 
-**(6) The main loop and the timeout protection**
+**(6) Main loop and timeout protection**
 
 ```python
 while True:
@@ -247,7 +253,10 @@ while True:
         car.stop_motor()
 ```
 
-`server.handle()` keeps polling for web requests. The second statement is the safety net: `ticks_diff()` works out **how long it has been since the last command**, and past `STOP_AFTER` (1500 ms) it calls `car.stop_motor()`. Wi-Fi drops packets, phones lock their screens and people walk out of range, and in any of those cases the stop command sent on **release** may never reach the board; with the timeout the car drives for 1.5 seconds at most and then stops itself instead of racing off. Changing `STOP_AFTER` changes how sensitive this protection is.
+- `server.handle()` keeps polling for web requests.
+- The second statement is the safety net: `ticks_diff()` measures **how long it has been since the last command**, and past `STOP_AFTER` (1500 ms) it calls `car.stop_motor()`.
+- Wi-Fi drops packets, phones lock their screens and people walk out of range, so the stop command sent on **release** may never reach the board; with the timeout the car drives for at most 1.5 seconds and then stops itself.
+- Changing `STOP_AFTER` changes how sensitive this protection is.
 
 #### **8. Expected Behavior:**
 The Shell prints:

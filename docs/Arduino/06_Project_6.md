@@ -2,13 +2,8 @@
 
 #### **1. Introduction:**
 
-Turn the Mini Tracked Tank V4.0 over and you'll find five small black blocks along the side that faces the ground. Each one hides a pair of infrared tubes: one shines down, the other watches the light that bounces back. A white surface reflects; a black line swallows the light. The receiver turns that difference into a clean HIGH or LOW.
+Turn the Mini Tracked Tank V4.0 over and you'll find five small black blocks along the side that faces the ground, each hiding a pair of infrared tubes: one shines down, the other watches the light that bounces back — white reflects, black swallows it. No driving yet: just print the five channels to the serial port and watch black and white become 0s and 1s.
 
-Giving each of those five sensors its own pin would eat up the controller board's spare pins, so they all hang off a single PCF8574 and send their readings back over just two wires (IO8, IO9). Those five channels are really five bits inside one byte, and put together they make a single number from 0 to 31.
-
-Before letting the car run, just print the five channels to the serial port, one line every 200 ms. Put the car on white paper and all five read 0; cover one sensor with a finger or a strip of black tape and that bit becomes 1; lay the whole row across a black line and all five become 1.
-
-Those five 0s and 1s, laid out from left to right, are the car's entire knowledge of the floor beneath it — and the next lesson will drive using nothing else.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -93,7 +88,8 @@ void loop() {
 ```
 
 #### **7. Code Explanation:**
-**(1) Two header files and one chip object**
+
+**(1) Two headers and one PCF8574 object**
 
 ```cpp
 #include <Wire.h>
@@ -102,9 +98,10 @@ void loop() {
 PCF8574 pcf8574(0x20);
 ```
 
-The five infrared pairs of the line-tracking sensor don't connect to the controller directly; they all go to a single PCF8574. That chip is an 8-bit I2C-to-parallel port, and `0x20` is its slave address — there are jumpers on the board to change it, so change this number too if you move them. With just the SDA/SCL two wires, the controller can read all eight pins at once.
+- The five infrared pairs of the line-tracking sensor don't connect to the controller directly; they all go to a single PCF8574, an 8-bit I2C-to-parallel port. `0x20` is its slave address — there are jumpers on the board to change it, so change this number too if you move them.
+- With just the SDA/SCL two wires, the controller can read all eight pins at once.
 
-**(2) The five pin numbers are not in sequential order**
+**(2) The five pins are not in sequential order**
 
 ```cpp
 #define OUTA P4  // Far left
@@ -114,20 +111,20 @@ The five infrared pairs of the line-tracking sensor don't connect to the control
 #define OUTE P3  // Far right
 ```
 
-The far-left channel is **P4**; the other four are P0 to P3. That's fixed by the expansion board's wiring and can't be changed. If you map P0–P4 to "left to right" in order, every position will be off by one and the line tracking in Lesson 7 will immediately run off the track.
+- The far-left channel is **P4**; the other four are P0 to P3, fixed by the expansion board's wiring and unchangeable.
+- Mapping P0–P4 to "left to right" in order puts every position off by one, and Lesson 7's line tracking will immediately run off the track.
 
-**(3) Raising I2C to 400 kHz**
+**(3) Raise I2C to 400 kHz**
 
 ```cpp
   Wire.begin();
   Wire.setClock(400000);
 ```
 
-These lines are in `setup()` and run only once at power-on. With no arguments, `Wire.begin()` uses the default pins IO8/IO9 — exactly the ones shared with the dot matrix. That's fine when the lessons are run separately; in Lesson 15 both have to live in one program, so `Wire.end()` is used to hand the bus back and forth.
+- These lines are in `setup()` and run once at power-on. With no arguments `Wire.begin()` uses the default pins IO8/IO9 — exactly those shared with the dot matrix. Fine when lessons run separately; in Lesson 15 `Wire.end()` hands the bus back and forth.
+- `setClock(400000)` raises I2C to 400 kHz fast mode, the PCF8574's upper limit. At the default 100 kHz a read takes 0.9 ms against a 5 ms line-tracking cycle; after the speed-up one byte takes only about 45 µs.
 
-`setClock(400000)` raises I2C to 400 kHz (fast mode), the PCF8574's upper limit. At the default 100 kHz a read takes 0.9 ms while line tracking needs a 5 ms cycle; after the speed-up, one byte takes only about 45 µs.
-
-**(4) Declare them as inputs before reading**
+**(4) Declare the pins as inputs before reading**
 
 ```cpp
   pcf8574.begin();
@@ -138,19 +135,17 @@ These lines are in `setup()` and run only once at power-on. With no arguments, `
   pcf8574.pinMode(OUTE, INPUT);
 ```
 
-These six lines are also in `setup()`, right after `Wire.begin()`. PCF8574 pins are quasi-bidirectional: they drive strongly as outputs, but as inputs you must first write a 1 to put them in a high-impedance state so an external circuit can pull the line low. The library's `pinMode(pin, INPUT)` writes that 1 for you.
+- These six lines are also in `setup()`, right after `Wire.begin()`. PCF8574 pins are quasi-bidirectional: strong as outputs, but as inputs you must first write a 1 for a high-impedance state so an external circuit can pull the line low — `pinMode(pin, INPUT)` writes that 1 for you.
+- **Skip this and every reading comes back 0**, as if all five sensors were on the line, when in fact the pins are holding themselves down. None of the five lines can be omitted.
 
-**Skip this and every reading comes back 0**. It looks as if all five sensors are on the line, when in fact the pins are holding themselves down. None of the five lines can be omitted.
-
-**(5) Read all 8 bits in one go, not five separate reads**
+**(5) Read all 8 bits in one I2C transaction**
 
 ```cpp
   PCF8574::DigitalInput val = pcf8574.digitalReadAll();
 ```
 
-`digitalReadAll()` issues one I2C read and returns all eight pins packed into a struct, with each pin as one bit (`val.p0` … `val.p7`). Calling `digitalRead()` bit by bit also works, but that's five I2C transactions and five times slower.
-
-P5 to P7 are unused; their readings are meaningless, so ignore them.
+- `digitalReadAll()` issues one I2C read and returns all eight pins packed into a struct, one bit per pin (`val.p0` … `val.p7`). Bit-by-bit `digitalRead()` also works, but that is five I2C transactions and five times slower.
+- P5 to P7 are unused; their readings are meaningless, so ignore them.
 
 **(6) Every channel needs a `!`**
 
@@ -162,7 +157,8 @@ P5 to P7 are unused; their readings are meaningless, so ignore them.
   int E = !val.p3; // Far right
 ```
 
-When an infrared pair is over a black line the reflection is weak and the module reads it as LOW — **seeing a line returns 0**. If you fed 0 straight into your logic, everything downstream would be inverted, so all five are negated here to make "1 = line detected".
+- When an infrared pair is over a black line the reflection is weak and the module reads it as LOW — **seeing a line returns 0**.
+- Feeding 0 straight into your logic would invert everything downstream, so all five are negated here to make "1 = line detected".
 
 **(7) `printf` prints the five values**
 
@@ -170,7 +166,8 @@ When an infrared pair is over a black line the reflection is weak and the module
   Serial.printf("A:%d  B:%d  C:%d  D:%d  E:%d\n", A, B, C, D, E);
 ```
 
-`printf` is C's formatted output; `%d` is the placeholder for an integer, and the five `%d`s match the five variables that follow in order. The two spaces in between keep the numbers aligned in the Serial Monitor so you can see at a glance which channel changed.
+- `printf` is C's formatted output; `%d` is the placeholder for an integer.
+- The five `%d`s match the five variables that follow in order, and the two spaces between them keep the numbers aligned in the Serial Monitor so you can see at a glance which channel changed.
 
 **(8) One read every 200 ms**
 
@@ -178,7 +175,8 @@ When an infrared pair is over a black line the reflection is weak and the module
   delay(200);
 ```
 
-Five lines per second make it easy to see which channel changes first as you draw a line. Remove the delay and the Serial Monitor scrolls too fast to read, which makes judgement harder, not easier.
+- Five lines per second make it easy to see which channel changes first as you draw a line.
+- Remove the delay and the Serial Monitor scrolls too fast to read, which makes judgement harder, not easier.
 
 #### **8. Expected Behavior:**
 

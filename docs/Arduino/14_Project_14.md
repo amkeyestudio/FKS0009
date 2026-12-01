@@ -4,13 +4,8 @@
 
 ![](media/intro_14.jpg)
 
-Use the phone as a remote — this time to drive the car. A direction pad on the page: hold a key and the car goes, release and it stops. Unlike an IR remote, Wi-Fi has no directionality — it works through a wall or from behind the car, as long as everything is on the same LAN.
+Use the phone as a remote — this time to drive the car. A direction pad on the page: hold a key and the car goes, release and it stops. Wi-Fi has no directionality, so it works through a wall or from behind the car; the price is a variable delay, so the same 1.5 s stop-if-silent rule applies.
 
-The price is a variable delay. A command makes a round trip through the router — a few tens of milliseconds when things are quiet, over a hundred when the network is busy, and sometimes the packet is simply lost. So use the same rule as the IR remote control car: stop automatically if no new command arrives within 1.5 s.
-
-The buttons behave differently too. An IR remote sends one frame per press; a web button fires once on press and once on release, so forward and stop are two separate commands — and the browser always sends the stop on release.
-
-Hold up and both tracks run at the same speed forward; press left and the two sides run in opposite directions to spin left in place; release and the car stops at once. Turn off the phone's Wi-Fi and the car will stop by itself 1.5 s later.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -196,11 +191,10 @@ void stopCar()             { driveMotors(0, 0); }
   });
 ```
 
-Instead of opening a separate path for every direction, everything goes through `/cmd`, with the parameter `d` telling them apart: `f` forward, `b` backward, `l` turn left, `r` turn right, `s` stop (and any undefined letter is also treated as stop).
+- One path `/cmd` for all actions; parameter `d` distinguishes them: `f` forward, `b` backward, `l` left, `r` right, `s` stop (undefined letters also stop).
+- Project 13 used one path per feature (`/pan`, `/distance`); here many actions of a line or two each make a single entry point simpler.
 
-Project 13 used "one path per feature" (`/pan`, `/distance`); here there are many actions and each is only a line or two, so a single entry point is simpler.
-
-**(2) Just one line on the web side**
+**(2) One line on the web side**
 
 ```javascript
 function go(d){
@@ -208,13 +202,11 @@ function go(d){
 }
 ```
 
-`fetch` sends a GET request with the parameters appended directly to the URL. `.catch(e=>{})` swallows all errors — if the phone loses its connection or the board reboots the request fails; without the catch the console turns red, but the car keeps doing whatever it was doing.
+- `fetch` sends GET with parameters appended to the URL; `.catch(e=>{})` swallows errors (lost connection or board reboot) — without it the console turns red but the car keeps doing whatever it was doing.
+- The request is asynchronous (`fetch` doesn't wait for a response), so holding a button doesn't stutter waiting for the previous one.
+- GET over POST: parameters sit in the URL and one line of `server.arg()` retrieves them, no request-body parsing; the cost is parameters in history and logs — control commands aren't sensitive, so GET is the easy choice.
 
-The request is asynchronous (`fetch` doesn't wait for the response), so holding a button doesn't stutter while waiting for the previous one to come back.
-
-GET rather than POST because GET parameters sit right in the URL and a single line of `server.arg()` retrieves them, saving the code needed to parse a request body. The cost is that the parameters appear in browsing history and logs — control commands aren't sensitive, so GET is the easy choice.
-
-**(3) `lastCmdTime` must be refreshed before the branches**
+**(3) Refresh `lastCmdTime` before branches**
 
 ```cpp
 void runCmd(String d) {
@@ -223,11 +215,9 @@ void runCmd(String d) {
   if (d == "f") {
 ```
 
-Notice this line sits before the first `if`, not inside each branch. Putting it up front means **any** `d` counts as "the car is still reachable", including stop and those undefined letters.
-
-Put it inside a branch and you get a problem: sending `s` to stop wouldn't refresh the timer, so 1.5 seconds later the timeout would call `stopCar()` again — the result is the same, but the meaning gets muddled.
-
-This is the opposite of the IR car in Project 11. There only **known keys** refreshed the timer, because hitting a number key on the remote is an accidental touch and shouldn't keep the car alive; on the web page the buttons are fixed, so being able to send a request at all means the phone is still connected.
+- The line sits before the first `if`, not inside branches: **any** `d` counts as "car still reachable", including stop and undefined letters.
+- Inside a branch, `s` wouldn't refresh the timer and the 1.5 s timeout would call `stopCar()` again — same result, muddled meaning.
+- Opposite of Project 11's IR car: there only **known keys** refreshed the timer (a number key is an accidental touch); here the buttons are fixed, so any request means the phone is still connected.
 
 **(4) The `if` chain for five actions**
 
@@ -246,7 +236,8 @@ This is the opposite of the IR car in Project 11. There only **known keys** refr
     spinRight(SPEED_TURN);
 ```
 
-Four directions each get a branch, chained with `else if`. The parameter is a `String`, so comparisons use the double-quoted string `"f"`, not the character `'f'` — single quotes would make C++ report a type mismatch.
+- Four directions each get a branch, chained with `else if`.
+- `d` is a `String`, so compare with `"f"` (double quotes), not `'f'` — single quotes cause a C++ type mismatch.
 
 **(5) `s` falls into `else`**
 
@@ -257,11 +248,10 @@ Four directions each get a branch, chained with `else if`. The parameter is a `S
   }
 ```
 
-There is no `if (d == "s")` branch in `runCmd()`. Every button on the page sends `s` on `onpointerup` (release), and it falls all the way through to the final `else` to stop.
+- No `if (d == "s")` branch: every button sends `s` on `onpointerup` (release), which falls through to the final `else` and stops.
+- Any mistyped letter also stops — **the default fails safe**.
 
-The upside is that any mistyped letter is treated as stop as well — **the default fails safe**.
-
-**(6) Two things in `loop()`, the same structure as the IR lesson**
+**(6) `loop()`: same two tasks as IR lesson**
 
 ```cpp
 void loop() {
@@ -274,15 +264,10 @@ void loop() {
 }
 ```
 
-The first handles network requests, the second checks the timeout; the two `if`s are siblings. `STOP_AFTER` is also 1500 ms, just like in the IR lesson.
-
-The timeout matters more here than with IR: when the phone walks out of Wi-Fi coverage, locks its screen or switches the browser to the background, `fetch` stops being sent — but the car has no idea. All it sees is "no more `/cmd` requests coming in". When 1.5 seconds are up it stops, so it doesn't keep driving into a wall.
-
-A normal release sends `s` from the page and the car stops at once. The 1.5-second timeout is link-loss protection: it only kicks in when the phone drops off Wi-Fi, locks its screen or moves to the background so `fetch` stops being sent. During that window the car is still moving, a prime moment for a rear-end collision, so keep the phone connected while testing.
-
-On a phone, long-pressing a button brings up the browser's default "select text / copy" menu and is also treated as a page-scroll gesture. `touch-action:none` disables those defaults so `onpointerdown` can reliably keep the command active.
-
-The two `user-select:none` rules serve the same purpose: prevent text selection, otherwise a long press would select the label on the button.
+- First handles network requests, second checks the timeout; two sibling `if`s; `STOP_AFTER` = 1500 ms as in the IR lesson.
+- Timeout matters more than with IR: leaving Wi-Fi coverage, locking the screen or backgrounding the browser stops `fetch`, and the car only sees "no more `/cmd` requests" — after 1.5 s it stops instead of driving into a wall.
+- Normal release sends `s` and stops at once; the timeout is link-loss protection for that 1.5 s window while the car is still moving — a prime rear-end moment, so keep the phone connected while testing.
+- On a phone, long press triggers the browser's "select text / copy" menu and a page-scroll gesture; `touch-action:none` disables those so `onpointerdown` keeps the command active, and the two `user-select:none` rules stop a long press from selecting the button label.
 
 #### **8. Expected Behavior:**
 

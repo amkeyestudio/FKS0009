@@ -4,13 +4,8 @@
 
 ![](media/intro_09.jpg)
 
-There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G servo. It only has two poses — closed at 90°, open at 140° — and the object grabbing and ball kicking later on both rely on those two angles.
+There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G servo, with only two poses — closed at 90°, open at 140° — and the object grabbing and ball kicking later on both rely on those two angles. Run it open and closed a few times with nothing in the jaws, see what opening each angle gives, then try holding something.
 
-It's the same model as the one on the pan-tilt, but only 90° to 140° of its travel is used — 50° in all. At 90° the two fingers are pressed together; at 140° they open more than twenty millimetres, just enough for an eraser or a paper ball.
-
-Run it open and closed a few times with nothing in the jaws, until you can see what opening each angle gives, then put something in and try what it can hold.
-
-At power-on the fingers first close to 90°, then open and close, taking about 0.75 s each way and pausing half a second at each end; the serial port prints one startup line.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -96,6 +91,7 @@ void loop() {
 ```
 
 #### **7. Code Explanation:**
+
 **(1) Two constants**
 
 ```cpp
@@ -103,7 +99,8 @@ const int CLAW_SERVO_PIN = 11; // Gripper servo signal
 const int STEP_DELAY     = 15; // Delay per degree (ms), smaller is faster
 ```
 
-Compared with the pan-tilt servo in Lesson 8, only the pin changes: 42 for the pan-tilt, 11 for the gripper. `STEP_DELAY` is still 15, so the degree-by-degree speed is unchanged.
+- Compared with Lesson 8's pan-tilt servo, only the pin changes: 42 for the pan-tilt, 11 for the gripper.
+- `STEP_DELAY` is still 15, so the degree-by-degree speed is unchanged.
 
 **(2) All four timers go to the servos**
 
@@ -114,7 +111,8 @@ Compared with the pan-tilt servo in Lesson 8, only the pin changes: 42 for the p
   ESP32PWM::allocateTimer(3);
 ```
 
-These four lines are in `setup()`. The ESP32-S3 has four hardware timers in total; assign all of them to the servo library before `attach()` so they don't compete with the motors' LEDC. Attach without allocating and the servo may jitter or simply not move.
+- These four lines are in `setup()`. The ESP32-S3 has four hardware timers in total; assign all of them to the servo library before `attach()` so they don't compete with the motors' LEDC.
+- Attach without allocating and the servo may jitter or simply not move.
 
 **(3) 50 Hz and 500–2500 µs**
 
@@ -123,7 +121,8 @@ These four lines are in `setup()`. The ESP32-S3 has four hardware timers in tota
   clawServo.attach(CLAW_SERVO_PIN, 500, 2500);
 ```
 
-50 Hz is the standard servo period: one 20 ms frame, with the HIGH width deciding the angle. The three arguments of `attach()` are the pin, the minimum pulse width and the maximum. The pan-tilt in Lesson 4 uses 500–2400; Lesson 8 and this lesson go up to 2500 — the same 9G servo, but a slightly higher ceiling gains a few more degrees, useful or not depending on the mechanical travel.
+- 50 Hz is the standard servo period: one 20 ms frame, with the HIGH width deciding the angle. The three arguments of `attach()` are the pin, the minimum pulse width and the maximum.
+- Lesson 4's pan-tilt uses 500–2400; Lesson 8 and this lesson go up to 2500 — the same 9G servo, with a slightly higher ceiling that gains a few more degrees, useful or not depending on the mechanical travel.
 
 **(4) Write 90° at power-on**
 
@@ -131,9 +130,8 @@ These four lines are in `setup()`. The ESP32-S3 has four hardware timers in tota
   clawServo.write(90);
 ```
 
-The gripper's mechanics decide it: **at 90° the two fingers are closest, at 140° they are widest open**. So 90° is the gripping position, not 0°.
-
-We write 90° rather than 0° at power-on because 0° pushes the fingers onto a dead point, leaving the gears straining and eventually stripping them. For the same reason, never force the fingers by hand while powered — the gears are under load and teeth can break. To check the mechanical travel, cut the power first: with no torque you can move the fingers freely.
+- The gripper's mechanics decide it: **at 90° the two fingers are closest, at 140° they are widest open**. So 90° is the gripping position, not 0°.
+- Power-on writes 90° rather than 0° because 0° pushes the fingers onto a dead point, leaving the gears straining and eventually stripping them. For the same reason, never force the fingers by hand while powered — the gears are under load and teeth can break. To check mechanical travel, cut the power first: with no torque you can move the fingers freely.
 
 **(5) 90° → 140°: opening one degree at a time**
 
@@ -144,9 +142,8 @@ We write 90° rather than 0° at power-on because 0° pushes the fingers onto a 
   }
 ```
 
-Add 1° each time and pause 15 ms after each write; 50 steps take about 0.75 seconds. The pan-tilt moves slowly to avoid wobbling; the gripper opens slowly to **give the ball time to roll into the fingers** — a direct `write(140)` snaps the jaws open with a "pop", and the movement stops before the ball has arrived.
-
-`delay(15)` isn't "waiting for the servo to arrive" — the servo moves itself. It puts a gap between each degree's PWM update; issue commands too fast and the servo jitters.
+- Add 1° each round and pause 15 ms after each write; 50 steps take about 0.75 seconds. The pan-tilt moves slowly to avoid wobbling; the gripper opens slowly to **give the ball time to roll into the fingers** — a direct `write(140)` snaps the jaws open with a "pop" and stops before the ball has arrived.
+- `delay(15)` isn't "waiting for the servo to arrive" — the servo moves itself. It puts a gap between each degree's PWM update; issue commands too fast and the servo jitters.
 
 **(6) 140° → 90°: closing one degree at a time**
 
@@ -157,9 +154,9 @@ Add 1° each time and pause 15 ms after each write; 50 steps take about 0.75 sec
   }
 ```
 
-The return is exactly symmetrical, only reversed. Closing slowly also gives the ball time to settle — close quickly and it gets flicked away or you clamp on empty air.
-
-Gripping force comes from the servo's stall torque, not from the angle: once the ball is held, writing 90° and writing 85° apply the same force — both end in a stall. So don't lower the angle to "grip tighter"; push it too far and all you get is stripped gears.
+- The return is exactly symmetrical, only reversed: `pos` steps from 140 down to 90 with the same `write()` and `delay(STEP_DELAY)` each round.
+- Closing slowly also gives the ball time to settle — close quickly and it gets flicked away, or you clamp on empty air.
+- Gripping force comes from the servo's stall torque, not the angle: once the ball is held, writing 90° and writing 85° apply the same force — both end in a stall. Don't lower the angle to "grip tighter"; push it too far and all you get is stripped gears.
 
 **(7) Two 500 ms pauses**
 
@@ -167,9 +164,9 @@ Gripping force comes from the servo's stall torque, not from the angle: once the
   delay(500); // Pause 0.5 s
 ```
 
-Half a second at full open and another at full close make the movement easy to follow. One cycle = 750 + 500 + 750 + 500 = 2.5 seconds, or 24 open-close cycles a minute.
-
-This lesson only verifies the mechanism. Its real use is "grip → lift → release"; Lessons 16 and 17 will bring the gripper into the actual tasks — once it has grabbed something it moves on to the next step instead of swinging back and forth.
+- Half a second at full open and another at full close make the movement easy to follow.
+- One cycle = 750 + 500 + 750 + 500 = 2.5 seconds, or 24 open-close cycles a minute.
+- This lesson only verifies the mechanism; its real use is "grip → lift → release". Lessons 16 and 17 bring the gripper into actual tasks — once it has grabbed something it moves on to the next step instead of swinging back and forth.
 
 #### **8. Expected Behavior:**
 

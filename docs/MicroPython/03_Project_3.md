@@ -4,11 +4,8 @@
 
 ![](media/intro_03.jpg)
 
-A bat in a pitch-black cave shouts once and listens for the echo to tell whether there is a wall ahead. The ultrasonic module does the same thing, except that the sound is changed to 40 kHz, which human ears cannot hear.
+A bat in a pitch-black cave shouts once and listens for the echo to tell whether there is a wall ahead. The ultrasonic module does the same thing with a 40 kHz sound human ears cannot hear. This lesson does no judging and no obstacle avoidance — it simply reads the distance steadily and prints a line to the Shell every second.
 
-There are two barrels on the front of the module: one does the shouting and one does the listening. The controller sends a 10-microsecond pulse, the shouting barrel emits eight cycles of ultrasonic waves, and when the sound wave hits an obstacle and bounces back, the listening barrel receives it and immediately turns the time **from the shout to the hearing** into a period of high level. How wide that high level is tells you how far the sound travelled on its round trip.
-
-The distance therefore comes down to a single formula: `time × speed of sound ÷ 2`. The speed of sound is taken as 0.034 cm per microsecond, and dividing by 2 is because the sound has to travel there and back. This lesson does not make decisions or avoid obstacles; it only reads the distance steadily and prints one line to the Shell every second: bring your hand closer and the value gets smaller, move it away and it gets larger; when there is nothing directly ahead, the printed value is 0, meaning that no distance was measured in this round — it does not mean the front of the car is against a wall.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -64,7 +61,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the board-level library and creating the object**
+**(1) Import the library, create the object**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -73,46 +70,47 @@ import time
 car = MiniTrackedTankRobot()
 ```
 
-Take the `MiniTrackedTankRobot` class from the board-level library and create the `car` object; the drivers for the ultrasonic sensor, motors, and so on are all wrapped in this class. The library file must be uploaded to the `lib/` directory on the board first, otherwise the import raises an error. `time` handles delays.
+- Take the `MiniTrackedTankRobot` class from the board-level library and create the `car` object; the ultrasonic sensor, motors and other drivers are all wrapped in this class.
+- The library file must be uploaded to the board's `lib/` directory first, otherwise the import raises an error; `time` handles delays.
 
-**(2) Initializing the ultrasonic module**
+**(2) Init the ultrasonic module**
 
 ```python
 car.Ultrasonic_init(13, 12)
 ```
 
-`car.Ultrasonic_init(trigger pin, echo pin)` tells the library that Trig is connected to IO13 and Echo to IO12, and internally the library configures Trig as an output and Echo as an input. If you change the wiring, change these two numbers; the order is Trig first and Echo second. Without initialization the echo cannot be read.
+- `car.Ultrasonic_init(trigger pin, echo pin)` sets Trig on IO13 and Echo on IO12; internally Trig is an output and Echo an input.
+- The order is Trig first, Echo second; change both numbers if rewired. Without initialization the echo cannot be read.
 
-**(3) Reading the distance**
+**(3) Read the distance**
 
 ```python
     distance = car.Ultrasonic_distance()
 ```
 
-`car.Ultrasonic_distance()` sends one ultrasonic burst, measures the width of the Echo high level, works out the value in centimetres using **time × speed of sound ÷ 2**, and returns it. The return value is stored in `distance` for later use; when the distance is out of range (beyond 300 cm) it returns 0. The whole sequence of sending the pulse, timing, and converting is wrapped in the library and cannot be seen in the program.
+- `car.Ultrasonic_distance()` sends one burst, measures the width of the Echo HIGH level, works out centimetres from **time × speed of sound ÷ 2**, and returns it.
+- The result is stored in `distance`; out of range (>300 cm) it returns 0. Sending, timing and conversion are all wrapped inside the library and invisible in the program.
 
-**(4) Printing and the measurement period**
+**(4) Print to the Shell, set the period**
 
 ```python
     print('Distance: ', distance, 'cm')
     time.sleep(1)           # One measurement per second
 ```
 
-`print` sends the result to the Shell, which makes it easy to check whether the reading is accurate. `time.sleep(1)` pauses each round for 1 second, and that is what sets the measurement period; change it to `time.sleep_ms(200)` to measure once every 200 ms. Do not remove the delay, otherwise the loop triggers the ultrasonic module continuously and two consecutive echoes overlap, which makes the readings jump around.
+- `print` sends the result to the Shell so the reading can be checked for accuracy.
+- `time.sleep(1)` sets a 1 s measurement period; change to `time.sleep_ms(200)` for one reading every 200 ms.
+- Do not remove the delay: continuous triggering overlaps consecutive echoes and makes the readings jump around.
 
-**(5) What the three readings mean**
+**(5) The three kinds of readings**
 
 ```python
     print("Distance:", distance, "cm")
 ```
 
-The conversion is hidden inside the library: the speed of sound is 340 m/s = 0.034 cm/µs, and the measured HIGH pulse is the round trip (**emit → hit object → return**), so the one-way distance is half of it — a 10 cm target gives ~588 µs round trip, 1 m gives ~5882 µs and 3 m gives ~17.6 ms. Beyond the practical limit of 300 cm the echo is too weak and may read as 0 or noise, so the library returns 0 for any result `< 2` or `> 300` — better to report "invalid" than a false number. The printed value falls into three categories:
-
-| Reading | Meaning | Cause |
-| --- | --- | --- |
-| 0 | Invalid | Out of range, no echo, or object too close absorbing the wave |
-| 2–300 | Valid | Normal range |
-| Jumping up and down | Interference | Tilted target surface, soft clothing absorbing sound, or another ultrasonic sensor pinging nearby |
+- Conversion is hidden in the library: speed of sound 340 m/s = 0.034 cm/µs, and the HIGH pulse is the round trip (**emit → hit object → return**), so one-way distance is half — 10 cm gives ~588 µs, 1 m ~5882 µs, 3 m ~17.6 ms.
+- Beyond the 300 cm practical limit the echo is too weak; the library returns 0 for any result `< 2` or `> 300` — better to report 'invalid' than a false number.
+- `0` = invalid (out of range, no echo, or object too close absorbing the wave); `2–300` = valid normal range; jumping values = interference (tilted target surface, soft clothing absorbing sound, or another sensor pinging nearby).
 
 #### **8. Expected Behavior:**
 With the Shell below Thonny open, one distance value is printed every second in the format **Distance: XX cm**:

@@ -8,12 +8,11 @@ Before assembling, read the following carefully — it will save you rework and 
 
 1. **Center the servos first**: Power the pan-tilt and gripper servos and return them to the middle position (90°) before fitting the horns and linkages. If you install them while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind.
 
-> If you are an experienced Arduino user, you can download the servo centering code directly, connect it following the wiring diagram, and upload the code.
+- If you have used Arduino before, you can download the servo centering code directly, connect it following the wiring diagram, and upload the code.
+- If you are new to Arduino, install the Arduino IDE first, then download the servo centering code, connect it following the wiring diagram, and upload the code.
+- ⚠️ Make sure the servos are centered before installing them.
 
 ![](media/PRO8.png)
-
-> If you are new to Arduino, install the Arduino IDE first.
-> Make sure the servos are centered before installing them.
 
 2. **Peel off all protective film**: Remove the film from both sides of the acrylic plates, the surface of the dot matrix display, and the motors and sensors. Left in place, it spoils the look and makes adhesive pads stick poorly.
 

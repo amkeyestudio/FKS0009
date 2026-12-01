@@ -4,11 +4,8 @@
 
 ![](media/intro_03.jpg)
 
-A bat in a pitch-dark cave shouts and listens for the echo to tell whether a wall is ahead. An ultrasonic module does the same thing, except that it uses a sound too high for human ears to hear: 40 kHz.
+A bat in a pitch-dark cave shouts and listens for the echo to tell whether a wall is ahead. An ultrasonic module does the same thing with a sound too high for human ears to hear: 40 kHz. This lesson does no judging and no obstacle avoidance — it simply reads the distance steadily and prints a line to the serial port every second.
 
-On the front of the module are two tubes: one does the shouting, the other the listening. The controller sends a 10-microsecond pulse, and the sending tube emits eight cycles of ultrasound. The sound bounces off an obstacle and comes back to the listening tube, which turns the time from shout to echo into a HIGH pulse. The width of that HIGH pulse is exactly the time the sound spent on its round trip.
-
-The distance is then just one formula: time × speed of sound ÷ 2. The speed of sound is taken as 0.034 cm/µs, and you divide by 2 because the sound goes out and comes back. This lesson does no judging and no obstacle avoidance — it simply reads the distance steadily and prints a line to the serial port every second: bring your hand closer and the number falls, move it away and the number rises. With nothing straight ahead, it prints 0, meaning no distance was measured this round — not that the car's nose is against a wall.
 
 #### **2. Parts List:**
 The parts used in this lesson:
@@ -96,6 +93,7 @@ void loop() {
 ```
 
 #### **7. Code Explanation:**
+
 **(1) Trigger: a 10 µs HIGH pulse**
 
 ```cpp
@@ -109,29 +107,25 @@ void loop() {
   digitalWrite(trigPin, LOW);
 ```
 
-The module recognizes just one signal — HIGH for at least 10 µs — on seeing which it emits eight 40 kHz ultrasonic cycles. The 2 µs pull-low beforehand forces the pin to a definite LOW level: where it ended the previous round is uncertain, and without this pull the module might mistake a leftover level for a trigger.
+- The module recognizes just one signal — HIGH for at least 10 µs — on seeing which it emits eight 40 kHz ultrasonic cycles.
+- The 2 µs pull-low beforehand forces the pin to a definite LOW: where it ended the previous round is uncertain, and without this pull the module might mistake a leftover level for a trigger.
 
-**(2) Reading the echo: `pulseIn()` counts how wide the HIGH pulse is**
+**(2) Reading the echo: `pulseIn()` counts the HIGH width**
 
 ```cpp
   // Echo HIGH pulse width is the round-trip time
   duration = pulseIn(echoPin, HIGH);
 ```
 
-`pulseIn()` simply waits: first for Echo to go HIGH (the echo starting), then it counts how many microseconds the HIGH level lasts (the echo ending) and returns that number. The default timeout is 1 second; if nothing arrives it returns 0.
+- `pulseIn()` waits for Echo to go HIGH, then counts how many microseconds the HIGH level lasts and returns that number. The default timeout is 1 second; if nothing arrives it returns 0.
+- The call is **blocking**: with open space ahead and no echo it waits out the full second and the main loop stalls. Lesson 13 rewrites it with a 25 ms timeout precisely so the web page is not held up.
 
-This call is **blocking**. With open space ahead and no echo, the function waits out the full second and the main loop stalls along with it. Lesson 13 rewrites it with a 25 ms timeout precisely so that the web page is not held up.
-
-**(3) The conversion: why 0.034 and then divide by 2**
+**(3) The conversion: 0.034, then divide by 2**
 
 ```cpp
   // Speed of sound 0.034 cm/µs, divide by 2 to remove the return trip
   distance = duration * 0.034 / 2;
 ```
-
-The speed of sound is about 340 m/s, which works out to 0.034 cm/µs. `duration` is the total time from sending to receiving; the sound has travelled **there and back**, so after multiplying you still divide by 2 to get the one-way distance. A few worked values: a 10 cm target gives `duration` ≈ 588 µs; at 1 m ≈ 5882 µs; at 3 m ≈ 17.6 ms. `pulseIn()` times out after 1 s by default; a genuinely lost echo stalls that round for a full second — acceptable in Lesson 3 but something Lesson 4 has to avoid.
-
-The two range-check lines close a loophole:
 
 ```cpp
   // Measuring range 2~300 cm, set 0 if out of range
@@ -140,7 +134,8 @@ The two range-check lines close a loophole:
   }
 ```
 
-The module is rated for 2–300 cm. Values outside that range — a bogus 170 cm from a missing echo, or 0.5 cm with the sensor pressed against a wall — are not trustworthy and are all treated as 0. This lesson only prints them for you to observe, but in Lesson 4's obstacle avoidance a 0 is taken as "obstacle ahead", so keep that convention in mind.
+- The speed of sound is about 340 m/s = 0.034 cm/µs. `duration` is the round-trip time, so after multiplying you still divide by 2 for the one-way distance. Worked values: 10 cm ≈ 588 µs; 1 m ≈ 5882 µs; 3 m ≈ 17.6 ms. `pulseIn()` times out after 1 s by default, so a genuinely lost echo stalls that round for a full second — acceptable in Lesson 3, but Lesson 4 has to avoid it.
+- The module is rated for 2–300 cm. Values outside that range — a bogus 170 cm from a missing echo, or 0.5 cm with the sensor against a wall — are untrustworthy and all become 0. Lesson 3 only prints them; Lesson 4's obstacle avoidance takes 0 as "obstacle ahead", so keep that convention in mind.
 
 **(4) What the three kinds of reading mean**
 
@@ -151,13 +146,9 @@ The module is rated for 2–300 cm. Values outside that range — a bogus 170 cm
   Serial.println(" cm");
 ```
 
-The printed value falls into three categories:
-
-| Reading | Meaning | Cause |
-| --- | --- | --- |
-| 0 | Invalid | Out of range, no echo, or an object so close it absorbs the sound |
-| 2–300 | Valid | Normal range |
-| Jumping up and down | Interference | A slanted target surface, soft fabric absorbing the sound, or another ultrasonic module emitting nearby |
+- `0` means invalid: out of range, no echo, or an object so close it absorbs the sound.
+- `2–300` is the valid, normal range.
+- Jumping up and down means interference: a slanted target surface, soft fabric absorbing the sound, or another ultrasonic module emitting nearby.
 
 #### **8. Expected Behavior:**
 

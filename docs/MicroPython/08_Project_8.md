@@ -4,13 +4,8 @@
 
 ![](media/intro_08.jpg)
 
-In the obstacle avoidance of Lesson 4 the car turns its head left and right to take a look each way — the part doing the turning is this small servo: the ultrasonic module sits on a pan-tilt bracket mounted on top of it, so when the servo turns, the sensor sweeps with it. The assembly instructions asked you to set it to 90° before fixing it in place, precisely so that the sensor pointing straight ahead matches 90° in the program.
+In the obstacle avoidance of Lesson 4 the car turned its head left and right to take a look — the part doing the turning was this small servo, with the ultrasonic module on a pan-tilt bracket so the sensor swept along with it. This lesson sweeps it on its own from 0° to 180° and back, so you can see how the angle matches the pulse width.
 
-A servo is not the same kind of thing as an ordinary motor. A motor spins as soon as it is powered and stops when the power is cut; a servo has a potentiometer inside to measure the angle and a control board to compare, and what it receives is one pulse every 20 milliseconds, where the width of the pulse says which angle to go to: 0.5 ms for 0°, 1.5 ms for 90°, and 2.5 ms for 180°.
-
-Once it reaches the position it locks there; try to twist it by hand and you feel clear resistance, and it springs back when you let go. This lesson sweeps it from 0° to 180° and back, pausing 15 milliseconds per degree, so a full sweep takes about 2.7 seconds.
-
-At power-on the servo first clicks over to 0° (facing right), then sweeps steadily to the other end, pauses half a second at the limit and sweeps back, going back and forth continuously; the Shell prints one start-up line.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -84,7 +79,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the library, creating the object, setting the step**
+**(1) Import library, set STEP_MS**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -95,9 +90,10 @@ STEP_MS = 15               # Delay for each degree of rotation, smaller is faste
 car = MiniTrackedTankRobot()
 ```
 
-The `MiniTrackedTankRobot` class already wraps the PWM drive for the pan-tilt servo, so you do not have to work out pulse widths yourself. `STEP_MS` is how many milliseconds to pause for every degree of travel, and changing it changes the sweep speed: smaller sweeps faster, larger sweeps slower.
+- `MiniTrackedTankRobot` already wraps the PWM drive for the pan-tilt servo, so no manual pulse-width calculation.
+- `STEP_MS` is the pause per degree of travel: smaller sweeps faster, larger sweeps slower.
 
-**(2) Giving the other three channels a fixed level**
+**(2) Hold motors and claw at fixed levels**
 
 ```python
 # This lesson only moves the pan-tilt servo, but the motors and the claw still need fixed levels:
@@ -108,9 +104,11 @@ car.Claw_init(11)
 car.Claw_set_angle(90)
 ```
 
-This lesson only turns the pan-tilt, but the motors and gripper cannot be ignored. `car.Motor_init()` followed by `car.stop_motor()` brakes the motors, otherwise the B-channel wheels spin on their own while the driver inputs float. `car.Claw_init(11)` plus `car.Claw_set_angle(90)` holds the gripper signal at 90°, so a floating gripper signal does not get dragged around by the pan-tilt PWM and jitter. This initialization block is not the star of the lesson, but it is the precondition for the car not driving off by itself.
+- Only the pan-tilt turns here, but motors and gripper cannot be ignored: floating driver inputs make the B-channel wheels creep, and a floating claw signal picks up interference from the pan-tilt PWM.
+- `car.Motor_init()` plus `car.stop_motor()` brakes the motors; `car.Claw_init(11)` plus `car.Claw_set_angle(90)` holds the gripper at 90°.
+- Not the star of the lesson, but the precondition for the car not driving off by itself.
 
-**(3) Initializing the pan-tilt and homing it**
+**(3) Init pan-tilt, home to 0°**
 
 ```python
 car.Servo_init(42)
@@ -118,9 +116,10 @@ car.Servo_set_angle(0)
 time.sleep(1)
 ```
 
-`car.Servo_init(42)` sets the pan-tilt servo signal pin to IO42, `car.Servo_set_angle(0)` turns it to 0° first, and `sleep(1)` holds for one second so the starting point is easy to see. To use a different signal pin, change the 42.
+- `car.Servo_init(42)` sets the pan-tilt signal pin to IO42, `car.Servo_set_angle(0)` turns to 0° first, and `sleep(1)` holds one second so the start point is easy to see.
+- To use a different signal pin, change the 42.
 
-**(4) Sweeping from 0° to 180°**
+**(4) Sweep 0° to 180°**
 
 ```python
 while True:
@@ -130,9 +129,10 @@ while True:
     time.sleep_ms(500)
 ```
 
-`range(0, 181)` counts from 0 to 180 (181 is not included), calling `car.Servo_set_angle(angle)` once per degree, with `sleep_ms(STEP_MS)` in between to give the servo time to get there and to make the motion visible. At the end of the sweep `sleep_ms(500)` pauses half a second. `while True` is the main loop, and whatever is indented inside it is one complete cycle of motion.
+- `range(0, 181)` counts 0 to 180 (181 excluded), calling `car.Servo_set_angle(angle)` once per degree with `sleep_ms(STEP_MS)` to let the servo arrive and make the motion visible.
+- `sleep_ms(500)` pauses half a second at the end; `while True` is the main loop and indented lines form one complete motion cycle.
 
-**(5) Sweeping back from 180° to 0°**
+**(5) Sweep 180° back to 0°**
 
 ```python
     for angle in range(180, -1, -1):   # 180 deg -> 0 deg
@@ -141,7 +141,8 @@ while True:
     time.sleep_ms(500)
 ```
 
-The third argument of `range(180, -1, -1)` is the step, −1, counting down from 180 to 0, which exactly retraces the previous sweep. The two pieces together make the back-and-forth sweep; if you only want half of it, change 181 to 91.
+- `range(180, -1, -1)` uses step −1 to count 180 down to 0, exactly retracing the previous sweep.
+- The two loops make the back-and-forth sweep; change 181 to 91 if you only want half of it.
 
 #### **8. Expected Behavior:**
 

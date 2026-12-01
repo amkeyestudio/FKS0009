@@ -2,13 +2,8 @@
 
 #### **1. Introduction:**
 
-The code of the previous fourteen lessons is combined into one program here: manual remote control, line following, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing its expression along with them, and the pan-tilt and claw adjustable at any time. More than three hundred lines — the longest program in the book.
+The code of the previous fourteen lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and claw adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
 
-Each of the four functions works fine on its own, and the first problem when they are combined is pin contention: the dot matrix occupies IO8 and IO9, and the line sensor's bus uses the same two pins. So they are given time slots by mode instead — while following a line the pins belong to the sensor and the matrix steps aside, and in the other modes it is the other way round.
-
-The second problem is waiting. Obstacle avoidance has to turn the servo, wait 300 milliseconds and then measure, and the page freezes during that time; so avoidance is split into five steps that each do one thing and advance on timers, and nothing has to wait for anything else. Each mode switch also has its own clean-up: stop the car, center the pan-tilt, clear the previous stage's memory, then enter the new mode.
-
-The phone page has four mode buttons along the top. Manual mode shows a smiley on the matrix, line following blanks the screen, avoidance shows an exclamation mark and following shows a heart; the moment you switch, the car stops briefly and the pan-tilt recenters, then it moves according to the new mode.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -427,7 +422,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the state-machine constants**
+
+**(1) Libraries and state-machine constants**
 
 ```python
 import network
@@ -436,16 +432,19 @@ from mini_tracked_tank_robot import MiniTrackedTankRobot
 from mini_tracked_tank_robot_web import WebServer
 ```
 
-`network` handles Wi-Fi, `WebServer` serves the pages and `MiniTrackedTankRobot` wraps every driver — motors, line sensor, ultrasonic, pan-tilt, claw and dot matrix — in a single class, so all six modules share one `car` object. Both library files have to be uploaded to `lib/` on the board first.
+- `network` handles Wi-Fi, `WebServer` serves the pages and `MiniTrackedTankRobot` wraps every driver — motors, line sensor, ultrasonic, pan-tilt, claw and dot matrix — in a single class, so all six modules share one `car` object.
+- Both library files have to be uploaded to `lib/` on the board first.
 
 ```python
 # Avoidance state machine, so a delay does not stall the web page
 AV_GO, AV_LEFT, AV_RIGHT, AV_TURN, AV_TURNING = 0, 1, 2, 3, 4
 ```
 
-Obstacle avoidance is split into five steps numbered by five constants, with `av_step` holding the current one. The reason for not using **turn the servo, delay, measure** is that the delay would block the whole program, web responses included, for hundreds of milliseconds; here each step does exactly one thing and timestamps decide when to move to the next.
+- Obstacle avoidance is split into five steps numbered by five constants, with `av_step` holding the current one.
+- The reason for not using **turn the servo, delay, measure** is that the delay would block the whole program, web responses included, for hundreds of milliseconds.
+- Here each step does exactly one thing and timestamps decide when to move to the next.
 
-**(2) Initializing every module and the state variables**
+**(2) Init and global state**
 
 ```python
 car = MiniTrackedTankRobot()
@@ -459,7 +458,9 @@ car.Matrix_display(smile)
 car.stop_motor()
 ```
 
-The peripherals from four lessons are all brought up here in one go: motors, ultrasonic, pan-tilt, claw and dot matrix are each initialized. At power-on the claw closes to 90°, the matrix shows a smiley and the motors stop, giving manual mode its starting state. Note that `car.Matrix_init(9, 8)` uses IO9/IO8, which — as the next section shows — competes with the line sensor for the same pair of pins.
+- The peripherals from four lessons are all brought up here in one go: motors, ultrasonic, pan-tilt, claw and dot matrix are each initialized.
+- At power-on the claw closes to 90°, the matrix shows a smiley and the motors stop, giving manual mode its starting state.
+- Note that `car.Matrix_init(9, 8)` uses IO9/IO8, which — as the next section shows — competes with the line sensor for the same pair of pins.
 
 ```python
 mode = 'manual'
@@ -475,9 +476,10 @@ last_line_read = 0
 last_follow_check = 0
 ```
 
-These globals are shared between the mode functions and the web callbacks: `mode` decides which logic runs, `last_cmd` handles the manual timeout, and the rest are the internal memory of line following and avoidance. They have to be reset together on a mode switch, otherwise the previous mode's turning memory leaks into the new one.
+- These globals are shared between the mode functions and the web callbacks: `mode` decides which logic runs, `last_cmd` handles the manual timeout, and the rest are the internal memory of line following and avoidance.
+- They have to be reset together on a mode switch, otherwise the previous mode's turning memory leaks into the new one.
 
-**(3) The expression bitmaps and the I2C time-sharing**
+**(3) Bitmaps and I2C time-sharing**
 
 ```python
 alert = bytes([
@@ -486,7 +488,8 @@ alert = bytes([
 ])
 ```
 
-The three 16-byte bitmaps are for manual (a smiley), avoidance (an exclamation mark) and following (a heart), in the same format as Lesson 1: one byte per column, bit0 the top row. The two `0x5F` values in the middle of `alert` are the vertical bar of the exclamation mark.
+- The three 16-byte bitmaps are for manual (a smiley), avoidance (an exclamation mark) and following (a heart), in the same format as Lesson 1: one byte per column, bit0 the top row.
+- The two `0x5F` values in the middle of `alert` are the vertical bar of the exclamation mark.
 
 ```python
 def show_mode_icon():
@@ -506,9 +509,12 @@ def show_mode_icon():
         car.Matrix_display(heart)
 ```
 
-This is the most important block in the whole lesson, because the dot matrix and the line sensor share IO8 and IO9. Entering line mode calls `car.Matrix_off()` to blank the screen and then `car.Line_init()` to hand both pins to I2C, so the matrix shows nothing; going back to another mode does the reverse, with `car.Matrix_init()` releasing I2C internally to take the pins back and then drawing the matching expression. The order cannot be reversed, or you get either a garbled display or no line data at all.
+- This is the most important block in the lesson, because the dot matrix and the line sensor share IO8 and IO9.
+- Entering line mode calls `car.Matrix_off()` to blank the screen and then `car.Line_init()` to hand both pins to I2C, so the matrix shows nothing.
+- Going back to another mode does the reverse: `car.Matrix_init()` releases I2C internally to take the pins back and then draws the matching expression.
+- The order cannot be reversed, or you get either a garbled display or no line data at all.
 
-**(4) set_mode: reset first, then switch**
+**(4) set_mode: reset first**
 
 ```python
 def set_mode(m):
@@ -529,9 +535,11 @@ def set_mode(m):
         show_mode_icon()
 ```
 
-The mode name is validated against a tuple first and illegal values are simply ignored. The switch performs four resets every time: stop the car, zero the avoidance state machine, clear the line-lost timer and recenter the pan-tilt — so a leftover turn or timer from the previous mode cannot contaminate the new one. `changed` records whether the mode actually changed, and only then is `show_mode_icon()` called to swap the expression and the pin ownership, so tapping the same button twice does not keep churning the I2C.
+- The mode name is validated against a tuple first and illegal values are ignored.
+- The switch performs four resets every time: stop the car, zero the avoidance state machine, clear the line-lost timer and recenter the pan-tilt — so a leftover turn or timer from the previous mode cannot contaminate the new one.
+- `changed` records whether the mode actually changed, and only then is `show_mode_icon()` called to swap the expression and the pin ownership, so tapping the same button twice does not keep churning I2C.
 
-**(5) run_line: following the line and finding it again**
+**(5) run_line: follow and re-find**
 
 ```python
 def run_line():
@@ -545,7 +553,9 @@ def run_line():
     state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E
 ```
 
-`car.Line_get()` reads back the five sensors, each occupying one bit, and after shifting they are packed into a 5-bit binary number: `0b00100` means the middle sensor is on the line, `0b01100` is slightly left, `0b00011` is far right, and so on. The `ticks_diff()` guard at the top limits reading to once every 5 ms, since reading more often is pointless and only costs CPU. The long `if/elif` chain afterwards is a lookup table: driving straight, turning gently, and turning sharply by speeding the outer wheel up, with the most extreme case reversing the inner wheel (`INNER_SPEED` with a minus sign) to pivot on the spot.
+- `car.Line_get()` reads back the five sensors, each occupying one bit; after shifting they are packed into a 5-bit binary number: `0b00100` means the middle sensor is on the line, `0b01100` is slightly left, `0b00011` is far right.
+- The `ticks_diff()` guard at the top limits reading to once every 5 ms, since reading more often only costs CPU.
+- The long `if/elif` chain is a lookup table: driving straight, turning gently, and turning sharply by speeding the outer wheel up, with the most extreme case reversing the inner wheel (`INNER_SPEED` with a minus sign) to pivot on the spot.
 
 ```python
     elif state == 0b00000:
@@ -563,9 +573,11 @@ def run_line():
             car.stop_motor()
 ```
 
-All five sensors dark means the line is completely lost: the car keeps pivoting in the direction remembered in `last_dir` to look for it, and stops if 1.5 seconds (1500 ms) pass without finding it. `last_dir` is set to 0/1/2 in the straight, left-turn and right-turn branches, which is where the remembered direction comes from. Changing `SPIN_SPEED` and `INNER_SPEED` adjusts how hard the car swings.
+- All five sensors dark means the line is completely lost: the car keeps pivoting in the direction remembered in `last_dir` to look for it, and stops if 1.5 seconds (1500 ms) pass without finding it.
+- `last_dir` is set to 0/1/2 in the straight, left-turn and right-turn branches — that is where the remembered direction comes from.
+- Changing `SPIN_SPEED` and `INNER_SPEED` adjusts how hard the car swings.
 
-**(6) run_follow for following and run_avoidance for avoidance**
+**(6) Following and avoidance**
 
 ```python
 def run_follow():
@@ -584,7 +596,8 @@ def run_follow():
         car.stop_motor()
 ```
 
-Following is a three-stage affair: 30–50 cm forward, back off once closer than 10 cm (so it does not run into your hand), and stop in between. The distance is measured every 100 ms. The thresholds are all defined at the top of the file, so change those constants to change the following distance.
+- Following is a three-stage affair: 30–50 cm forward, back off once closer than 10 cm (so it does not run into your hand), and stop in between.
+- The distance is measured every 100 ms; the thresholds are all defined at the top of the file, so change those constants to change the following distance.
 
 ```python
 def run_avoidance():
@@ -612,9 +625,10 @@ def run_avoidance():
             av_step = AV_RIGHT
 ```
 
-Avoidance is a five-step state machine: `AV_GO` drives forward, and once an obstacle is within 15 cm it stops and swings the pan-tilt left into `AV_LEFT`, where it measures the left distance after 300 ms for the servo to arrive; then it swings right and measures again (`AV_RIGHT`), `AV_TURN` compares the two sides and turns towards the emptier one, and after 500 ms in `AV_TURNING` it returns to `AV_GO`. Each step times itself with `av_time` and `ticks_diff()` and nothing blocks, so the web page keeps responding throughout.
-
-The three automatic modes run at different cadences:
+- Avoidance is a five-step state machine: `AV_GO` drives forward, and once an obstacle is within 15 cm it stops and swings the pan-tilt left into `AV_LEFT`, measuring the left distance after 300 ms for the servo to arrive.
+- It then swings right and measures again (`AV_RIGHT`), `AV_TURN` compares the two sides and turns towards the emptier one, and after 500 ms in `AV_TURNING` it returns to `AV_GO`.
+- Each step times itself with `av_time` and `ticks_diff()` and nothing blocks, so the web page keeps responding throughout.
+- The three automatic modes run at different cadences:
 
 | Mode | Condition | Period |
 | --- | --- | --- |
@@ -622,7 +636,7 @@ The three automatic modes run at different cadences:
 | `run_follow()` | `time.ticks_diff(now, last_follow_check) < 100` | 100 ms (10 Hz) |
 | `run_avoidance()` | Separate `av_time` per state | 300 / 100 / 500 ms |
 
-**(7) on_cmd: telling mode commands from action commands**
+**(7) Mode commands vs action commands**
 
 ```python
 def on_cmd(params):
@@ -635,7 +649,7 @@ def on_cmd(params):
     move = params.get('move', '')
 ```
 
-If the URL carries a `mode` parameter it switches mode and returns immediately; otherwise it reads the `move` parameter to see which action is wanted.
+- If the URL carries a `mode` parameter it switches mode and returns immediately; otherwise it reads the `move` parameter to see which action is wanted.
 
 ```python
     # Pan-tilt and claw: available in every mode
@@ -658,9 +672,11 @@ If the URL carries a `mode` parameter it switches mode and returns immediately; 
             car.forward(180, 180)
 ```
 
-The pan and claw commands come first so they work in any mode — `min`/`max` clamp the angle to 0–180 and each press moves by `SERVO_STEP` (15°), one step per tap. Driving commands fall into the `else` branch, which first checks whether the mode is manual: if not it calls `set_mode('manual')` to take back control, so touching an arrow while an automatic mode is running immediately hands control to you instead of fighting the line following or avoidance. Changing `SERVO_STEP` changes the angle per press.
+- The pan and claw commands come first so they work in any mode — `min`/`max` clamp the angle to 0–180 and each press moves by `SERVO_STEP` (15°), one step per tap.
+- Driving commands fall into the `else` branch, which first checks whether the mode is manual: if not, `set_mode('manual')` takes back control, so touching an arrow during an automatic mode hands control straight to you instead of fighting the line following or avoidance.
+- Changing `SERVO_STEP` changes the angle per press.
 
-**(8) Connecting to Wi-Fi, the routes and the main-loop dispatch**
+**(8) Wi-Fi, routes and dispatch**
 
 ```python
 server = WebServer(80)
@@ -669,7 +685,7 @@ server.route('/cmd', on_cmd)
 server.route('/distance', on_distance)
 ```
 
-The networking part is the same as the previous three lessons. `WebServer(80)` registers three routes: `/` returns the page, `/cmd` receives modes and actions, and `/distance` lets the page poll the distance once a second for display.
+- The networking part is the same as the previous three lessons. `WebServer(80)` registers three routes: `/` returns the page, `/cmd` receives modes and actions, and `/distance` lets the page poll the distance once a second for display.
 
 ```python
 while True:
@@ -685,7 +701,9 @@ while True:
         car.stop_motor()
 ```
 
-Each round of the main loop handles web requests with `server.handle()` and then dispatches on `mode` — the four branches are mutually exclusive, so only one mode runs at any moment. Manual mode has no function of its own and relies on the final timeout branch: no command for 1.5 s means stop, the same idea as the remote car in Lesson 14. After a mode switch, or after `on_cmd` changes `mode`, the next round naturally runs the other set of logic.
+- Each round of the main loop handles web requests with `server.handle()` and then dispatches on `mode`; the four branches are mutually exclusive, so only one mode runs at any moment.
+- Manual mode has no function of its own and relies on the final timeout branch: no command for 1.5 s means stop, the same idea as the remote car in Lesson 14.
+- After a mode switch, or after `on_cmd` changes `mode`, the next round naturally runs the other set of logic.
 
 #### **8. Expected Behavior:**
 The Shell prints:

@@ -2,13 +2,8 @@
 
 #### **1. Introduction:**
 
-The code from the first fourteen lessons comes together here in one sketch: manual remote control, line tracking, obstacle avoidance and following, four modes switched on the same web page, with the dot matrix changing its expression to match and the pan-tilt and gripper always at your command. At more than six hundred lines, it is the longest program in the book.
+The code from the first fourteen lessons comes together here in one sketch: manual remote control, line tracking, obstacle avoidance and following, four modes switched on the same web page, with the dot matrix changing expression to match and the pan-tilt and gripper always at your command. The longest program in the book — the hard part is getting the four modes to coexist.
 
-All four functions work fine on their own, but put them together and the first thing you hit is a fight over the same lines: the dot matrix holds IO8 and IO9, and the line-tracking sensor's bus uses those same two pins. The fix is to claim the lines by mode with time-division multiplexing — while tracking, hand them to the sensor and let the dot matrix step aside; in every other mode, reverse the arrangement.
-
-The second problem is waiting. Obstacle avoidance turns a servo, pauses for 300 ms, then measures a distance, and during that wait the web page freezes. The fix is to break avoidance into five steps, each doing just one thing and advancing on a timer, so nothing has to wait for anything else. Every mode switch also gets its own cleanup: stop the car, recenter the pan-tilt, clear the previous mode's memory, and only then enter the new mode.
-
-Four mode buttons sit at the top of the phone page. Manual mode shows a smiley on the dot matrix, line tracking blanks the screen, obstacle avoidance shows an exclamation mark, and following shows a heart. The moment you switch, the car stops briefly and the pan-tilt returns to center before it starts moving in the new mode.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -689,18 +684,17 @@ void loop() {
 ```
 
 #### **7. Code Explanation:**
-**(1) The trickiest part of the lesson: time-division multiplexing IO8 / IO9**
-
-The dot matrix runs a software-emulated I2C on IO8 (DIN) and IO9 (CLK); the line-tracking sensor uses hardware I2C on IO8 (SDA) and IO9 (SCL) as well. Two protocols, one pin pair — **they cannot both be active at once**.
+**(1) Time-division multiplexing IO8 / IO9**
 
 ```cpp
 #define CLK_Pin 9   // Clock, connect to dot matrix CLK
 #define DIN_Pin 8   // Data, connect to dot matrix DIN
 ```
 
-These two macros are the same as in Lesson 1, but here they fight `Wire` for the same pins. That is what makes every later `Wire.end()` / `Wire.begin()` meaningful — it is not a "re-initialization", but **taking the pins back from hardware I2C to use as plain GPIO, then handing them back when finished**.
+- Dot matrix uses software I2C on IO8 (DIN) / IO9 (CLK); line tracking uses hardware I2C on IO8 (SDA) / IO9 (SCL) — two protocols on one pin pair, **they cannot both be active at once**.
+- The macros are the same as Lesson 1 but now fight `Wire` for the pins: every later `Wire.end()` / `Wire.begin()` is not a "re-initialization" but **taking the pins back from hardware I2C as plain GPIO, then handing them back when done**.
 
-**(2) `matrix_show()`: shut down hardware I2C before refreshing the display**
+**(2) `matrix_show()`: stop I2C first**
 
 ```cpp
 void matrix_show(unsigned char matrix_value[]) {
@@ -714,13 +708,11 @@ void matrix_show(unsigned char matrix_value[]) {
 }
 ```
 
-`Wire.end()` turns off the hardware I2C peripheral, returning the pins to plain GPIO; they are then reconfigured as outputs and pulled HIGH, bringing the bus back to idle, before the dot matrix's own software timing takes over.
+- `Wire.end()` disables the hardware I2C peripheral, returning pins to plain GPIO; they are reconfigured as outputs and pulled HIGH to idle the bus before the dot matrix's software timing takes over.
+- Without `Wire.end()`, `digitalWrite` changes levels but the I2C peripheral still pulls them back — garbage on the display or no display at all.
+- The function does not hand I2C back at the end: after refresh the pins still belong to the dot matrix and are returned only just before the next line-tracking read.
 
-Without `Wire.end()`, `digitalWrite` changes the pin levels but the I2C peripheral is still attached to those two lines and pulls them back, leaving garbage on the display or no display at all.
-
-Note that the function does not hand I2C back at the end — after the refresh the pins still belong to the dot matrix and are only returned just before the next line-tracking read (see the next section).
-
-**(3) `showModeIcon()`: blank the display and return the bus in line-tracking mode**
+**(3) `showModeIcon()`: blank and return bus**
 
 ```cpp
 void showModeIcon() {
@@ -737,11 +729,10 @@ void showModeIcon() {
   }
 ```
 
-Blanking the display itself needs the dot matrix's software timing, so I2C is stopped first; the moment that is done, `Wire.begin()` hands the pins back to line tracking, the bus is reset to 400 kHz and the PCF8574 re-initialized, and then the function `return`s — line-tracking mode shows no pattern at all.
+- Blanking needs the dot matrix's software timing, so I2C is stopped first; then `Wire.begin()` hands pins back to line tracking, the bus resets to 400 kHz, the PCF8574 is re-initialized, and the function `return`s — line-tracking mode shows no pattern.
+- `0x88` (in `matrix_off()`) = "display off": content stays in the buffer, just not lit; switching to another mode uses `0x8F` to turn it back on immediately.
 
-`0x88` is the "display off" command (in `matrix_off()`): the content stays in the display buffer, it is simply not lit. Switch back to another mode and `0x8F` turns it on again immediately.
-
-**(4) `setMode()`: clear leftovers before changing mode**
+**(4) `setMode()`: clear leftovers**
 
 ```cpp
 void setMode(String m) {
@@ -756,13 +747,11 @@ void setMode(String m) {
     lastCmdTime = millis();
 ```
 
-The first line checks whether `m` is one of the four valid modes; an invalid string is simply discarded, so `carMode` never gets set to nonsense.
+- First line checks `m` against the four valid modes; invalid strings are discarded, so `carMode` is never nonsense.
+- The old mode could be mid-action (still driving, pan-tilt at 180°, lost-line timer already 1 s in): stop the motors, reset the avoidance state machine to its first step, clear the lost-line timer, recenter the pan-tilt.
+- `lastCmdTime = millis()` is there too: without it the timeout check right after a switch would stop the car immediately in manual mode — "the button did nothing".
 
-When switching, the old mode could be in any intermediate state: still driving forward, the pan-tilt stuck at 180°, or a lost-line timer already one second in. So four things happen together — stop the motors, reset the obstacle-avoidance state machine to its first step, clear the line-tracking lost-line timer, and recenter the pan-tilt.
-
-`lastCmdTime = millis()` is in there too: without it, the timeout check right after a switch would stop the car immediately in manual mode, looking like "the button did nothing".
-
-**(5) `changed` prevents repeated display refreshes**
+**(5) `changed` avoids repeated refreshes**
 
 ```cpp
     if (changed) showModeIcon();
@@ -770,9 +759,10 @@ When switching, the old mode could be in any intermediate state: still driving f
 }
 ```
 
-Every mode request from the page calls `setMode()`, even if you tapped the current mode again. Without the `changed` check, tapping "line tracking" ten times refreshes the display ten times, each round thrashing the I2C bus with `Wire.end()` / `Wire.begin()`; line-tracking samples are interrupted and the car jitters in place.
+- Every mode request calls `setMode()`, even when tapping the current mode.
+- Without `changed`, ten taps on "line tracking" refresh ten times, each thrashing I2C with `Wire.end()` / `Wire.begin()`; samples are interrupted and the car jitters in place.
 
-**(6) Four modes share one `loop()`: timing with `static` instead of `delay`**
+**(6) Four modes share `loop()`: `static` timing**
 
 ```cpp
 void runLine() {
@@ -781,25 +771,12 @@ void runLine() {
   lastRead = millis();
 ```
 
-`static` lets `lastRead` keep its value between calls — an ordinary local variable is re-initialized to 0 on every entry, so it cannot "remember when it last ran".
+- `static` keeps `lastRead` between calls; a normal local resets to 0 each entry and cannot "remember when it last ran".
+- These two lines throttle all four modes: check elapsed time on entry, `return` without reading any I2C byte if too soon.
+- Not `delay(5)` as in Lesson 7: `loop()` also calls `server.handleClient()`; a `delay()` stall leaves the page unresponsive and a delay in any mode function drags the other three and page handling down with it.
+- Rhythms: `runLine()` 5 ms (200 Hz, must be fast or it runs off the line); `runFollow()` 100 ms (10 Hz, same as face following); `runAvoidance()` 300/100/500 ms (slowest, waits for the servo). They coexist because each entrant checks its own clock and leaves if too soon — nobody sleeps.
 
-These two lines are the throttle shared by all four modes: on entry, check whether enough time has passed since the last run; if not, just `return` without reading a single byte over I2C.
-
-Why not write `delay(5)` as in Lesson 7? `loop()` also calls `server.handleClient()`, and a `delay()` stall leaves the web page unresponsive. The four mode functions are called in turn; a `delay()` in any one of them drags down the other three and the page handling along with it.
-
-The three modes run at different rhythms, each written into the first two lines of its own function:
-
-| Mode | Criterion | Period |
-| --- | --- | --- |
-| `runLine()` | `millis() - lastRead < 5` | 5 ms (200 Hz) |
-| `runFollow()` | `millis() - lastCheck < 100` | 100 ms (10 Hz) |
-| `runAvoidance()` | Each state carries its own `avTime` | 300 / 100 / 500 ms |
-
-Line tracking must be fast or the car runs off the line; following is fine at 10 Hz, same as face following; obstacle avoidance is slowest because it waits for the servo to reach position. All three rhythms coexist because "whoever enters checks its own clock and leaves if there is not enough time" — not because any function goes to sleep.
-
-**(7) Obstacle avoidance changes from "waiting" to a state machine**
-
-In Lesson 4, obstacle avoidance was a chain of `delay(300)` calls that left the program doing nothing for over a second. With web requests to serve at the same time, that will no longer do:
+**(7) Avoidance: waiting → state machine**
 
 ```cpp
     case AV_LEFT:
@@ -813,9 +790,10 @@ In Lesson 4, obstacle avoidance was a chain of `delay(300)` calls that left the 
       break;
 ```
 
-Each state does one thing and returns immediately; it only advances when its time is up. In between, `loop()` has spun hundreds of times and `handleClient()` has kept running.
+- Lesson 4 used a chain of `delay(300)` calls that did nothing for over a second — no longer acceptable with web requests to serve.
+- Each state does one thing and returns immediately, advancing only when its time is up; in between `loop()` spins hundreds of times and `handleClient()` keeps running.
 
-**(8) Five states make up one cycle**
+**(8) Five states per cycle**
 
 ```cpp
     case AV_TURN:
@@ -828,11 +806,10 @@ Each state does one thing and returns immediately; it only advances when its tim
       break;
 ```
 
-`AV_GO` (move forward + measure ahead) → `AV_LEFT` (turn head 180°, wait 300 ms, take a reading) → `AV_RIGHT` (turn head 0°, wait 300 ms, take a reading) → `AV_TURN` (recenter, wait 100 ms, pick a side) → `AV_TURNING` (turn for 500 ms, then stop).
+- `AV_GO` (forward + measure ahead) → `AV_LEFT` (head 180°, wait 300 ms, read) → `AV_RIGHT` (head 0°, wait 300 ms, read) → `AV_TURN` (recenter, wait 100 ms, pick side) → `AV_TURNING` (turn 500 ms, stop).
+- One full cycle ≈ 1.2 s, sliced into five segments with `loop()` free to handle web requests between them — the page never stalls. That is the entire payoff of replacing `delay` with a state machine.
 
-One full cycle of the five states takes about 1.2 seconds, sliced into five segments, with `loop()` free to handle web requests between every one — so the page never stalls. That is the entire payoff of replacing `delay` with a state machine.
-
-**(9) Driving commands must switch back to manual first, and the order cannot be reversed**
+**(9) Switch to manual before driving**
 
 ```cpp
     if (carMode != "manual") {
@@ -843,13 +820,11 @@ One full cycle of the five states takes about 1.2 seconds, sliced into five segm
     if (moveCommand == "forward")       forward(180, 180);
 ```
 
-To press "forward" while in line-tracking mode, you must leave tracking first; otherwise `runLine()` claims every pass of `loop()` and your manual command is overwritten on the next round.
+- Pressing "forward" while line tracking requires leaving tracking first, or `runLine()` claims every pass of `loop()` and overwrites the manual command.
+- **Switch mode first, then send the action** — order cannot flip: `setMode()` calls `stopMotor()`, so `forward()` before `setMode()` makes the car stop the instant it moves — "pressing forward only makes it twitch".
+- The four pan-tilt and gripper branches come first and do not touch the mode — tracking or avoiding, you can always turn the head and open/close the gripper.
 
-**Switch mode first, then send the action** — the order cannot be flipped. `setMode()` contains a `stopMotor()` call; if you `forward()` before `setMode()`, the car is stopped the instant it starts moving, so "pressing forward only makes it twitch".
-
-The four pan-tilt and gripper branches come first and do not touch the mode — whether you are tracking or avoiding obstacles, you can always turn the head and open or close the gripper.
-
-**(10) `loop()`: one entry point, four branches**
+**(10) `loop()`: one entry, four branches**
 
 ```cpp
 void loop() {
@@ -870,13 +845,11 @@ void loop() {
 }
 ```
 
-`handleClient()` always comes first, so the page responds in every mode. Only one of the four branches runs; `carMode` is the single switch.
+- `handleClient()` always first, so the page responds in every mode; only one of four branches runs, with `carMode` as the single switch.
+- Tempos differ: manual has no period, driven by page commands, stops if none within `MANUAL_TIMEOUT` (1500 ms); line tracking every 5 ms (200 Hz, must be fast); following every 100 ms (10 Hz, same as Lesson 5); avoidance segmented by `avTime`, slowest at ≈ 1.2 s per cycle.
+- No `delay()` anywhere — not for lack of wanting, but because it is forbidden: it stalls the whole `loop()`, and with four modes sharing that loop a long delay in any branch freezes the web response too.
 
-The four modes run at very different tempos: manual has no period at all and is driven entirely by page commands, stopping if no new command arrives within `MANUAL_TIMEOUT` (1500 ms); line tracking runs every 5 ms (200 Hz) and must be fast; following runs every 100 ms (10 Hz), same as Lesson 5; obstacle avoidance is segmented by `avTime` and is the slowest, about 1.2 seconds per cycle.
-
-There is not a single `delay()` anywhere in the lesson — not for lack of wanting, but because it is forbidden. `delay()` stalls the whole `loop()`; with all four modes sharing that one loop, a long `delay()` in any branch would freeze the web response along with it.
-
-**(11) Two sets of motor functions: `driveLine()` and `setMotor()`**
+**(11) Two motor sets: `driveLine()` / `setMotor()`**
 
 ```cpp
 void setMotor(int leftSpeed, int rightSpeed) {
@@ -884,10 +857,6 @@ void setMotor(int leftSpeed, int rightSpeed) {
   ledcWrite(MOTOR_BEN, rightSpeed);   // Channel B: right wheel
 }
 ```
-
-`setMotor()` only writes two PWM values and never touches the direction pins, so its arguments must be positive. Direction is decided upstream: `forward()` pulls both direction pins HIGH, `back()` LOW, and `left()` / `right()` set one HIGH and the other LOW. This is the approach from Lesson 5.
-
-Line-tracking mode uses a different set:
 
 ```cpp
 void driveLine(int leftSpeed, int rightSpeed) {
@@ -903,11 +872,10 @@ void driveLine(int leftSpeed, int rightSpeed) {
   }
 ```
 
-The arguments are signed, and the function reads the sign and drives the direction pins itself — the approach from Lesson 7.
-
-Keeping both sets is not leftover mess but a difference in needs: line tracking needs "reverse one side to spin in place" (`driveLine(-INNER_SPEED, SPIN_SPEED)`), so it must accept negative numbers; manual mode has only four fixed directions, where `setMotor` plus the `forward`-style wrappers is more straightforward.
-
-The cost is that the argument order is easy to mix up: both sets put the left wheel first, but `setMotor` accepts only positive values while `driveLine` reads the sign. Check which one you are calling before editing.
+- `setMotor()` writes two PWM values, never touches direction pins, so arguments must be positive; direction is upstream: `forward()` both HIGH, `back()` both LOW, `left()`/`right()` one HIGH one LOW — Lesson 5's approach.
+- `driveLine()` takes signed arguments and reads the sign to drive direction pins itself — Lesson 7's approach.
+- Both sets are kept by need, not mess: line tracking needs "reverse one side to spin" (`driveLine(-INNER_SPEED, SPIN_SPEED)`), so negatives are required; manual has four fixed directions where `setMotor` plus `forward`-style wrappers is simpler.
+- Cost: argument order is easy to mix up — both put the left wheel first, but `setMotor` is positive-only while `driveLine` reads the sign; check which one you call before editing.
 
 #### **8. Expected Behavior:**
 

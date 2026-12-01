@@ -4,13 +4,8 @@
 
 ![](media/intro_18.jpg)
 
-Lesson 7 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera looks at the line instead. With the lens facing the ground it sees the line a dozen centimetres ahead of the car, further than probes mounted down low, so it can start steering earlier.
+Lesson 7 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera aimed at the ground sees the line a dozen centimetres ahead, further than probes mounted down low, so the car can start steering earlier. This lesson keeps the line steady by working from the offset the camera reports.
 
-What the module returns is not an image but three numbers: offset, angle and a valid flag. The offset says how far the line is from the center of the picture, the angle says how much the line is skewed and a valid flag of 5 means this frame really did see the line. With those two quantities we can work out how much the wheel speeds have to differ.
-
-The correction is proportional plus derivative: a large offset means steering harder, a small offset means a gentle nudge; one more term looks at how fast the offset is changing and damps it early, so the body does not overshoot the center line and swing back and forth. The straight-line base speed is 130 and the correction is capped at ±90.
-
-After power-on the matrix shows a pair of eyes and only turns into a smiley and starts following once the line enters the view; when the line leaves the picture it searches in place in the remembered direction, carries on if it finds the line again, and otherwise stops and switches to a sad face.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -204,7 +199,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the PD parameters**
+
+**(1) Libraries and PD parameters**
 
 ```python
 import time
@@ -226,7 +222,10 @@ LINE_OK = 5                # A value of 5 in the module's third field means the 
 DEBUG = False              # Debug switch: set to True to print the line data reported by the vision module
 ```
 
-`KP` converts "how far off" into steering strength, and `KD` looks at the trend of the offset and is there specifically to suppress overshooting when the car comes back to the line. The two `*_MAX` values are the safety net: however large the correction, one wheel must not be pushed to its limit, or the tracks spin in place and the line is lost instead. `LINE_OK = 5` is the "line recognized" state agreed with the vision module, not an ordinary true/false. Tune `KP` first and `KD` afterwards; setting `DEBUG` to `True` prints the raw data from the module, so remember to set it back to `False` when you are done.
+- `KP` converts "how far off" into steering strength, and `KD` looks at the trend of the offset and is there specifically to suppress overshooting when the car comes back to the line.
+- The two `*_MAX` values are the safety net: however large the correction, one wheel must not be pushed to its limit, or the tracks spin in place and the line is lost instead.
+- `LINE_OK = 5` is the "line recognized" state agreed with the vision module, not an ordinary true/false.
+- Tune `KP` first and `KD` afterwards; `DEBUG = True` prints the raw data from the module, so remember to set it back to `False`.
 
 **(2) Four expression bitmaps**
 
@@ -249,9 +248,10 @@ sad = bytes([
 ])
 ```
 
-Same bitmap format as Lesson 1. Four expressions report the car's own judgement here: smiley = following the line steadily, surprise = line lost and searching, sad = search timed out and stopped, eyes = standby after power-on.
+- The same bitmap format as Lesson 1.
+- The four expressions report the car's own judgement here: smiley = following the line steadily, surprise = line lost and searching, sad = search timed out and stopped, eyes = standby after power-on.
 
-**(3) Initialization and state variables**
+**(3) Init and state variables**
 
 ```python
 car = MiniTrackedTankRobot()
@@ -270,9 +270,11 @@ lost_start = 0
 dbg_prev = None            # Last printed line data, printed once per new sample
 ```
 
-The vision module is switched to `LINE` (line following) mode, with the same serial pins as in the previous lesson. `last_error` and `has_last` hold the "previous frame offset" needed by the derivative term — there is no derivative on the first frame because there is no previous frame; `lost_start` records when the line was lost; `dbg_prev` makes the debug print appear once per new frame instead of flooding the Shell.
+- The vision module is switched to `LINE` (line following) mode, with the same serial pins as in the previous lesson.
+- `last_error` and `has_last` hold the "previous frame offset" needed by the derivative term — there is no derivative on the first frame because there is no previous frame.
+- `lost_start` records when the line was lost; `dbg_prev` makes the debug print appear once per new frame instead of flooding the Shell.
 
-**(4) Reading the line data returned by the module**
+**(4) Reading the line data**
 
 ```python
 while True:
@@ -288,9 +290,11 @@ while True:
             dbg_prev = cur
 ```
 
-`offset` is the lateral distance between the line and the center of the picture, negative on the left and positive on the right; `valid` says whether this frame saw the line reliably, and only the value `LINE_OK` counts. `lineAngle()` is used only for the debug print here — only `offset` takes part in the control, so there is no need to worry about the angle while tuning `KP/KD`.
+- `offset` is the lateral distance between the line and the center of the picture, negative on the left and positive on the right.
+- `valid` says whether this frame saw the line reliably, and only the value `LINE_OK` counts.
+- `lineAngle()` is used only for the debug print here — only `offset` takes part in the control, so there is no need to worry about the angle while tuning `KP/KD`.
 
-**(5) Turning PD into a wheel speed difference**
+**(5) PD into a speed difference**
 
 ```python
     if valid == LINE_OK:
@@ -321,9 +325,12 @@ while True:
         has_last = True
 ```
 
-Seeing the line clears `lost_start` first (the line is not lost any more). The P term `error * KP`: if the line is to the right, the left wheel speeds up and the right wheel slows down and the car corrects to the right; the D term `d_error * KD` is how much the offset changed between this frame and the last, so as the offset shrinks quickly it counters part of the correction and stops the car from swinging back and forth after crossing the line, while `D_MAX` stops a single noisy frame from blowing the D term up. `correction` is then limited by `TURN_MAX`, and `car.drive(BASE + correction, BASE - correction)` applies the speed difference — the sum of the two wheel speeds stays constant and only the difference changes, which is what makes the car turn along a smooth arc instead of jerking between fast and slow. The last two lines store this frame's error for the next frame's derivative.
+- Seeing the line clears `lost_start` first (the line is not lost any more).
+- The P term `error * KP`: if the line is to the right, the left wheel speeds up and the right wheel slows down and the car corrects to the right.
+- The D term `d_error * KD` is how much the offset changed between this frame and the last, so as the offset shrinks quickly it counters part of the correction and stops the car from swinging back and forth after crossing the line; `D_MAX` stops a single noisy frame from blowing the D term up.
+- `correction` is then limited by `TURN_MAX`, and `car.drive(BASE + correction, BASE - correction)` applies the speed difference — the sum of the two wheel speeds stays constant and only the difference changes, so the car turns along a smooth arc instead of jerking between fast and slow; the last two lines store this frame's error for the next frame's derivative.
 
-**(6) Line lost: search in the remembered direction, stop on timeout**
+**(6) Lost line: search, then stop**
 
 ```python
     else:
@@ -346,7 +353,10 @@ Seeing the line clears `lost_start` first (the line is not lost any more). The P
     time.sleep_ms(5)
 ```
 
-Losing the line does not mean stopping at once: `last_error` remembers which side the line was on, so the car pivots in place towards that side (the two wheels in opposite directions) and looks for up to `LOST_TIMEOUT` (600 ms). `SEARCH_DEAD` is a dead zone: an offset that small means the direction is unknown, and turning anyway would just make a mess, so the car stays put. If the line has still not been found after 600 ms the car stops for good and shows the sad face. The closing `sleep_ms(5)` sets the main loop rhythm: too long and it cannot keep up with the line, too short and it burns CPU for nothing.
+- Losing the line does not mean stopping at once: `last_error` remembers which side the line was on, so the car pivots in place towards that side (the two wheels in opposite directions) and looks for up to `LOST_TIMEOUT` (600 ms).
+- `SEARCH_DEAD` is a dead zone: an offset that small means the direction is unknown, and turning anyway would just make a mess, so the car stays put.
+- If the line has still not been found after 600 ms the car stops for good and shows the sad face.
+- The closing `sleep_ms(5)` sets the main loop rhythm: too long and it cannot keep up with the line, too short and it burns CPU for nothing.
 
 #### **8. Expected Behavior:**
 ![](media/A18.gif)

@@ -4,13 +4,8 @@
 
 ![](media/intro_19.jpg)
 
-Stand in front of the car and it turns to look at you; step left and it turns left; walk away and it comes after you. Lesson 5 used ultrasound for following, which only knew whether something was ahead and how far away. With a camera instead, it can tell which side of the frame the person is on.
+Stand in front of the car and it turns to look at you; step left and it turns left; walk away and it comes after you. Lesson 5 followed with ultrasound, which only knew the distance; with a camera it also knows which side of the frame you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
-Face mode reports one more thing than color mode: coordinates. The module gives the horizontal position of the face center in the frame, so it is immediately clear whether the person is off to the left or the right, and the differential speed of the left and right wheels is calculated from that offset.
-
-The trouble is the scale. Different firmware reports coordinates over different ranges — some up to 100, others up to 320 pixels — so a hard-coded center works for one module and misses with the next. The fix is to stand directly in front of the lens for one second after power-on: the car averages the horizontal coordinates of the first twenty frames, treats that average as "straight ahead", and computes all later offsets relative to it.
-
-Stand straight ahead and the car drives toward you; move left and the left wheel slows while the right speeds up, turning the car with you; step out of frame and after 300 ms it stops, the dot matrix changing from a smiley back to eyes.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -342,7 +337,9 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define LOST_STOP     300  // Loss timeout (ms)
 ```
 
-`FOLLOW_SPEED 100` is slower than the 180 of earlier lessons — following a person does not need speed. `KP 0.5` has only a proportional term, no derivative — following a person is simpler than line tracking because the error itself is continuous, so there is no overshoot to suppress. The remaining four are safeguards and calibration, explained one by one below.
+- `FOLLOW_SPEED 100` is slower than earlier lessons' 180 — following a person needs no speed.
+- `KP 0.5` has only a proportional term, no derivative: the error is continuous, so there is no overshoot to suppress — simpler than line tracking.
+- The remaining four are safeguards and calibration, explained one by one below.
 
 **(2) Five global states**
 
@@ -354,9 +351,11 @@ unsigned long lastSeen = 0;   // Last time a person was detected
 int curFace = -1;             // Current expression, -1 means not shown
 ```
 
-The initial `centerX = -1` doubles as the "not calibrated yet" flag — which is why the test is `centerX < 0`, not a specific value. `sumX` and `caliCount` are used only during calibration and ignored afterwards. `lastSeen` is the timing origin for the lost-target grace period.
+- `centerX = -1` doubles as the "not calibrated yet" flag, so the test is `centerX < 0`, not a specific value.
+- `sumX` and `caliCount` are used only during calibration and ignored afterwards.
+- `lastSeen` is the timing origin for the lost-target grace period; `curFace = -1` means no expression shown.
 
-**(3) At the top of `loop()`: handle "no face seen" first**
+**(3) `loop()`: no face first**
 
 ```cpp
   if (!aiCam.isFaceValid()) {
@@ -370,11 +369,10 @@ The initial `centerX = -1` doubles as the "not calibrated yet" flag — which is
   }
 ```
 
-When no face is detected it does **not** stop immediately — instead it checks how long it has been since the last sighting. The `return` ends the round right there, without touching the calibration or following logic below.
+- With no face detected it does **not** stop immediately — it checks how long since the last sighting; `return` ends the round without touching calibration or following logic.
+- `showFace(FACE_EYES)` sits inside the no-face test but outside the timeout check, so the expression changes as soon as the face is lost, without waiting for the timeout.
 
-`showFace(FACE_EYES)` sits inside that test but outside the timeout check, so the expression changes as soon as the face is lost, without waiting for the timeout.
-
-**(4) A 300 ms grace period: a hand wave should not stop the car**
+**(4) 300 ms grace period**
 
 ```cpp
     if (millis() - lastSeen > LOST_STOP) {
@@ -382,11 +380,10 @@ When no face is detected it does **not** stop immediately — instead it checks 
     }
 ```
 
-During those 300 ms it keeps moving at the previous round's speed (no command is issued this round, so the motors simply hold their state), and only then stops.
+- During those 300 ms it keeps moving at the previous round's speed — no command is issued, so the motors hold their state — then stops.
+- The module occasionally misses a frame or two when the head turns or lighting changes; instant stopping would make the car jerk in stops and starts. 300 ms ≈ 15 frames, enough to filter almost all momentary misses.
 
-The grace period matters: the module occasionally misses a frame or two when the head turns slightly or the lighting changes. Stopping instantly would make the car jerk forward in stops and starts. 300 ms is about 15 frames, enough to filter out almost all momentary misses.
-
-**(5) Refresh the timestamp whenever a face is seen**
+**(5) Refresh `lastSeen` on sighting**
 
 ```cpp
   lastSeen = millis();   // Refresh detection time
@@ -395,9 +392,10 @@ The grace period matters: the module occasionally misses a frame or two when the
   int x = aiCam.getFaceX();  // Face center X
 ```
 
-`lastSeen` is refreshed on every sighting, so the 300 ms means "how long since the face was last seen", not "how long since it was first lost". This line comes after the validity check and runs only when a face really is visible in this frame.
+- `lastSeen` is refreshed on every sighting: 300 ms means "how long since the face was last seen", not "since it was first lost".
+- The line comes after the validity check and runs only when a face is really visible in this frame; `showFace(FACE_SMILE)` shows the smiley and `x = aiCam.getFaceX()` reads the face center.
 
-**(6) Calibration: average the first 20 frames**
+**(6) Calibration: average 20 frames**
 
 ```cpp
   if (centerX < 0) {
@@ -409,15 +407,12 @@ The grace period matters: the module occasionally misses a frame or two when the
       centerX = (int)(sumX / caliCount);  // Average is the straight-ahead X
 ```
 
-The `x` returned by the module is "the face center's coordinate in the frame", but **there is no unified scale** — some firmware reports 0–100, others 0–320 pixels. Hard-coding `centerX` to 160 would break completely with a different module.
+- `x` is the face center's coordinate in the frame, but **there is no unified scale** — some firmware reports 0–100, others 0–320 pixels; hard-coding `centerX = 160` breaks with a different module.
+- At startup the operator stands in front of the lens and the average of the first 20 frames becomes the center — about 0.4 s, enough to filter single-frame jitter without a long wait.
+- `stopCar()` and `return` are inside the calibration branch: the car stays still and the rest of the following logic is skipped this round.
+- Cannot skip it: the camera sits on the pan-tilt, 90° is not necessarily frame center, and lens distortion puts the "centered" face several pixels from 160 — hard-coding 160 makes the car drift to one side even with a person straight ahead.
 
-So instead, at startup the operator stands directly in front of the lens and the average of the first 20 frames becomes the center. Twenty frames is roughly 0.4 seconds — enough to filter single-frame jitter, while not making you stand and wait too long.
-
-Both `stopCar()` and `return` are inside the calibration branch, so the car stays still during calibration and the rest of the following logic is skipped this round.
-
-Why can't this step be skipped? The camera sits on the pan-tilt, and 90° is not necessarily the middle of the frame; add lens distortion and the "centered" position of a face is often several pixels away from 160. Hard-coding 160 means that even with a person standing straight ahead, the car keeps drifting to one side.
-
-**(7) Dead zone: once aligned, stop correcting**
+**(7) Dead zone: stop correcting**
 
 ```cpp
   // Follow
@@ -428,9 +423,8 @@ Why can't this step be skipped? The camera sits on the pan-tilt, and 90° is not
     goForward(FOLLOW_SPEED);
 ```
 
-`DEAD_ZONE = 8`: an error within ±8 counts as aligned, so the car just drives forward.
-
-What happens without a dead zone? Face coordinates jump every frame — even with a person standing still, `x` fluctuates by ±3. The car would keep nudging left and right, rocking in place instead of moving. The dead zone absorbs those few pixels of noise.
+- `DEAD_ZONE = 8`: error within ±8 counts as aligned, so the car just drives forward.
+- Without it, face coordinates jump every frame — even with a person still, `x` fluctuates by ±3 — and the car keeps nudging left and right, rocking in place. The dead zone absorbs those few pixels of noise.
 
 **(8) Differential speed and limits**
 
@@ -443,32 +437,24 @@ What happens without a dead zone? Face coordinates jump every frame — even wit
   }
 ```
 
-A person on the right of the frame (`err` positive) means the nose is pointing left, so turn right — speed up the left wheel, slow the right; `+correction` to the left wheel is exactly that direction.
+- Person on the right (`err` positive) means the nose points left → turn right: speed up left, slow right; `+correction` to the left wheel is exactly that direction.
+- `TURN_MAX = 80` follows the previous lesson's ±90 reasoning: `FOLLOW_SPEED` is 100, so a correction of 100 would give a negative speed and one wheel reversing. Limiting to 80 leaves 20 margin, keeping both wheels forward — "corners" rather than "spins in place".
 
-`TURN_MAX = 80` follows the same reasoning as the ±90 in the previous lesson: `FOLLOW_SPEED` is 100, so a correction reaching 100 would produce a negative speed and one wheel reversing. Limiting to 80 leaves 20 of margin, keeping both wheels turning forward — the car "corners" rather than "spins in place".
-
-**(9) `delay(20)`: 50 Hz**
+**(9) `delay(20)` = 50 Hz**
 
 ```cpp
   delay(20);  // 20 ms per cycle
 }
 ```
 
-Twenty milliseconds per round is 50 Hz, close to the actual frame rate of face detection. Going faster only re-reads the same frame and wastes CPU; going slower cannot keep up with the person, and the car chases in jerks.
-
-The skeleton of this lesson is almost the same as Lesson 18's line tracking: `readSerial()` → check validity → compute the error → differential speed → `delay()`. The differences are in three places:
-
-| | Lesson 18 line tracking | Lesson 19 following |
-| --- | --- | --- |
-| Valid flag | `valid == 5` | `isFaceValid()` |
-| Center value | Module gives the offset directly | Calibrate 20 frames at startup and average |
-| Lost target | Search in the remembered direction, 600 ms | Keep going straight for 300 ms, then stop |
-
-Lesson 18 has to "search" when the line is lost because the line does not move; Lesson 19 has to "stop" when the person is lost because you cannot catch someone who has walked away — chasing them would be dangerous.
+- 20 ms per round = 50 Hz, close to face detection's frame rate; faster only re-reads the same frame and wastes CPU, slower cannot keep up and the car chases in jerks.
+- Skeleton matches Lesson 18: `readSerial()` → check validity → compute error → differential speed → `delay()`.
+- Differences: valid flag `valid == 5` vs `isFaceValid()`; center value module offset vs calibrating 20 frames and averaging; lost target search in remembered direction for 600 ms vs go straight 300 ms then stop.
+- Lesson 18 "searches" because the line does not move; Lesson 19 "stops" because you cannot catch someone who walked away — chasing would be dangerous.
 
 #### **8. Expected Behavior:**
 
-> The tests for this project used an AI face image
+> The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
 
 ![](media/A19.gif)
 

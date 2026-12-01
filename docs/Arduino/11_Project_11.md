@@ -4,13 +4,8 @@
 
 ![](media/intro_11.jpg)
 
-Give the car a remote: press a direction key and it moves, release and it stops. But infrared is one-way — the car can't answer back — so how do you know it still hears you? Add a 1.5 s watchdog: every valid key restarts the timer, and if no new command arrives before it runs out, the car stops by itself.
+Give the car a remote: press a direction key and it moves, release and it stops. Infrared is one-way, so a 1.5 s watchdog keeps watch — every valid key restarts the timer, and if no new command arrives before it runs out the car stops by itself. This lesson hooks the four direction keys up to four actions.
 
-Hold a key down and the remote doesn't send fresh commands. It sends short repeat markers that only say "still this key", with no hint of how long you've held it. The car uses those markers for one thing only — refreshing the timer — and never repeats the action.
-
-The four direction keys map to four motions: up and down drive both tracks at the same speed forward or backward; left and right drive the two sides in opposite directions to spin in place; OK stops immediately.
-
-Press up and the car moves forward; let go and about 1.5 s later it stops on its own, and the serial output goes quiet too.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -203,11 +198,10 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define KEY_STOP  64
 ```
 
-A value of 180 is roughly a 71% duty cycle — higher than the 115 used for line tracking, because remote control wants "move the instant you press" rather than the fine corrective margin line tracking needs.
+- `180` is roughly a 71% duty cycle — higher than the `115` used for line tracking: remote control wants "move the instant you press", not line tracking's fine corrective margin.
+- The five key codes match Project 10 exactly, copied from that lesson's serial output; change the remote and you must copy them again.
 
-The five key codes are exactly the same as in Project 10; they were copied from that lesson's serial output. Change the remote and you'll have to copy them again.
-
-**(2) Two independent things in `loop()`**
+**(2) Two independent `if`s in `loop()`**
 
 ```cpp
 void loop() {
@@ -233,11 +227,10 @@ void loop() {
 }
 ```
 
-The two `if` statements are siblings, not nested. When no IR arrives the first `if` is simply skipped and the second still runs — that's what "non-blocking" means.
+- The two `if`s are siblings, not nested: with no IR the first is skipped and the timeout still runs — that is "non-blocking".
+- Moving the timeout check inside `if (decode())` means it never runs when no key is pressed, so the car keeps charging ahead with its last command — structurally the most important point in the lesson.
 
-If you moved the timeout check inside `if (decode())`, it would never run whenever no key is pressed and the car would keep charging ahead with its last command. Structurally, this is the most important point in the lesson.
-
-**(3) A long press only refreshes the timer, never repeats the action**
+**(3) A long press only refreshes the timer**
 
 ```cpp
     if (holding) {
@@ -249,11 +242,10 @@ If you moved the timeout check inside `if (decode())`, it would never run whenev
     }
 ```
 
-While you hold a direction key, the remote sends a repeat frame every 108 ms. Calling `handleKey()` for every frame would re-issue "forward" nine times a second, flooding the serial output and resetting the motor command over and over.
+- Holding a key sends a repeat frame every 108 ms; calling `handleKey()` on every frame would re-issue "forward" nine times a second, flood the serial output and reset the motor command repeatedly.
+- A long press only pushes `lastKeyTime` forward so the timeout doesn't fire — the action already ran on the frame when the key went down.
 
-Here a long press does exactly one thing: push `lastKeyTime` forward so the timeout doesn't fire. The action itself was already executed on the frame when the key went down.
-
-**(4) Why `isKnownKey()` is its own function**
+**(4) Why `isKnownKey()` exists**
 
 ```cpp
 bool isKnownKey(uint8_t cmd) {
@@ -262,11 +254,10 @@ bool isKnownKey(uint8_t cmd) {
 }
 ```
 
-The remote also has number keys, volume keys and a bunch of undefined buttons. Pressing those makes `handleKey()` fall through to `default: break;` and do nothing — but they **should not keep the car alive**.
+- Number keys, volume keys and undefined buttons make `handleKey()` fall to `default: break;` — they **should not keep the car alive**.
+- The timestamp is refreshed only when `isKnownKey()` is true: a useless key still lets the car stop after 1.5 s — a safety design, not a redundant check.
 
-That's why the timestamp is refreshed only when `isKnownKey()` is true: press a useless key and the car still stops after 1.5 seconds. This is a safety design, not a redundant check.
-
-**(5) The five `case`s in `handleKey()`**
+**(5) Five `case`s in `handleKey()`**
 
 ```cpp
 void handleKey(uint8_t cmd) {
@@ -277,27 +268,23 @@ void handleKey(uint8_t cmd) {
       break;
 ```
 
-One key maps to one action, and every `case` ends with `break`. Forget the `break` and execution "falls through" into the next `case` — press forward and you'd end up running the backward code.
+- One key maps to one action and every `case` ends with `break`: without it, execution falls through — press forward and the backward code runs.
+- `default: break;` catches undefined codes — a second layer of protection after `isKnownKey()` has filtered them.
 
-`default: break;` catches every undefined code — a second layer of protection, since `isKnownKey()` has already filtered those keys out.
-
-**(6) `lastKeyTime` and the 1.5 seconds**
+**(6) `lastKeyTime` and 1.5 s**
 
 ```cpp
 unsigned long lastKeyTime = 0;  // Timestamp of the last valid key press
 ```
 
-`millis()` returns milliseconds since power on as an `unsigned long`, so this variable must use the same type; an `int` would overflow into negatives in roughly 24 days.
-
 ```cpp
 #define STOP_AFTER 1500
 ```
 
-IR is one-way communication: the remote sends and that's the end of it, so the car has no idea whether the key arrived. Releasing the button, a dead remote, walking out of range and strong sunlight interference all look identical from the car — no more frames.
-
-1.5 seconds is a compromise between "a delay a person can feel" and "the car won't run too far". A real car could shorten it to 300 ms to be safer, but you'd feel a stutter when changing direction.
-
-Holding a direction key works for the same reason: each frame restarts the timer, frames arrive every 108 ms so the counter can never reach 1500 ms; once you let go there are no more frames, the timer fills up and the car stops.
+- `millis()` returns an `unsigned long` of milliseconds since power-on, so the variable must match; an `int` overflows into negatives in roughly 24 days.
+- IR is one-way: the car cannot know if a key arrived. Release, dead remote, out of range and strong sunlight all look the same — no more frames.
+- 1.5 s balances "a delay a person can feel" against "the car won't run too far"; a real car could use 300 ms but direction changes would stutter.
+- Holding a key restarts the timer on every 108 ms frame, so it never reaches 1500 ms; let go and the timer fills up and the car stops.
 
 #### **8. Expected Behavior:**
 

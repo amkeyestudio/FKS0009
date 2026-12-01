@@ -4,13 +4,8 @@
 
 ![](media/intro_20.jpg)
 
-Wave a card printed with a QR code in front of the car and one scan sends it forward for one second; show it another and it curves off to the left. Four cards each hide one instruction — FORWARD, BACKWARD, LEFT, RIGHT — and you cannot tell which from the card's surface; only the car's scan reveals it.
+Wave a card printed with a QR code in front of the car and one scan sends it forward for one second; show another and it curves off to the left. Four cards each hide one instruction — FORWARD, BACKWARD, LEFT, RIGHT. This lesson teaches the car to remember the card it just read and accept the next one only after that card is taken away.
 
-The interesting part is that the car gets into trouble by being too obedient. The camera returns a dozen or so frames per second, so one card held in view is read dozens of times in a row. If it obeyed every one, the car would keep charging forward and never stop. The real job is to make it remember the card it just read and accept the next instruction only after that card is taken away.
-
-The instruction in the QR code is an English word with no spaces and no line breaks — what the module reads back must match, character for character, what was written into it.
-
-On power-on the pan-tilt turns to 90° and the dot matrix shows a pair of eyes. Hold a card 10 to 25 cm in front of the car's nose: the dot matrix becomes a smiley and the car carries out that card's instruction for one second; take the card away and the eyes return, waiting for the next one.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -379,7 +374,9 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define ACTION_TIME   1000  // Auto-stop when time is up
 ```
 
-`SPEED_MOVE 150` is a little slower than the 180 of remote control, so you can see which way the car goes after a scan. The 150 / 50 difference between the outer and inner wheels is what produces the "arc". `ACTION_TIME 1000` is the fixed duration of every action, with an automatic stop when time is up so no single instruction can drive the car forever.
+- `SPEED_MOVE 150` is a little slower than remote control's 180, so you can see which way the car goes after a scan.
+- The 150 / 50 outer-vs-inner wheel difference produces the "arc".
+- `ACTION_TIME 1000` is the fixed duration of every action, with an automatic stop so no instruction drives the car forever.
 
 **(2) Two global states**
 
@@ -391,9 +388,10 @@ String lastQr = "";
 int curFace = -1;
 ```
 
-`lastQr` remembers "which card was executed last"; an empty initial string means "nothing scanned yet". `curFace` handles expression de-duplication as in earlier lessons, with `-1` meaning nothing has been displayed yet.
+- `lastQr` remembers "which card was executed last"; an empty initial string means "nothing scanned yet".
+- `curFace` handles expression de-duplication as in earlier lessons, with `-1` meaning nothing displayed yet.
 
-**(3) `loop()`: read the serial port, then take the content**
+**(3) `loop()`: read serial, get content**
 
 ```cpp
   aiCam.readSerial();  // Read the serial port and update the buffer
@@ -401,9 +399,10 @@ int curFace = -1;
   String qr = aiCam.getQrCode();  // Current QR code content, empty means no card
 ```
 
-`getQrCode()` returning an empty string means no card was scanned; a non-empty return is the string decoded from this frame. The empty string is an explicit "no card" signal, so every later check can use `length() == 0`.
+- `aiCam.readSerial()` updates the buffer; `getQrCode()` returns an empty string when no card was scanned, or the string decoded from this frame.
+- The empty string is an explicit "no card" signal, so every later check uses `length() == 0`.
 
-**(4) Debug print: raw text and byte count together**
+**(4) Debug print: text + byte count**
 
 ```cpp
 #if DEBUG_OUT
@@ -420,11 +419,9 @@ int curFace = -1;
 #endif
 ```
 
-`#if DEBUG_OUT` is a compile switch: set `DEBUG_OUT` to 0 and this whole block is excluded from compilation and takes no space.
-
-`static String lastPrinted` uses `static` again: it keeps the last printed content across rounds so the same card is not printed over and over.
-
-The byte count distinguishes two cases that "look the same": correct content with an extra newline at the end (one more byte) versus content that is genuinely wrong. Without that number, the raw print alone makes a hidden trailing `\r` very hard to spot.
+- `#if DEBUG_OUT` is a compile switch: set `DEBUG_OUT` to 0 and the whole block is excluded, taking no space. The four cards are 7 / 8 / 4 / 5 bytes.
+- `static String lastPrinted` keeps the last printed content across rounds so the same card isn't printed repeatedly.
+- The byte count distinguishes "correct content with an extra newline" (one more byte) from "genuinely wrong content"; without it a hidden trailing `\r` is very hard to spot.
 
 **(5) No card: unlock**
 
@@ -438,9 +435,9 @@ The byte count distinguishes two cases that "look the same": correct content wit
   }
 ```
 
-The camera can scan over a dozen times a second, so one card held in view is read repeatedly. `lastQr` remembers "which card was executed last" and skips matching content — so an action runs only once.
-
-**When the card is taken away, `lastQr` must be cleared**, otherwise putting the same card back still yields the same string and never triggers again. That is what `lastQr = ""` does: no card = unlocked.
+- The camera scans over a dozen times a second, so a held card is read repeatedly; `lastQr` skips matching content so an action runs only once.
+- **When the card is taken away, `lastQr` must be cleared**, or putting the same card back yields the same string and never triggers again — `lastQr = ""` means no card = unlocked.
+- `stopCar()` stops the car, `showFace(FACE_EYES)` shows standby, `delay(20)` and `return` end the cycle.
 
 **(6) Same card: skip**
 
@@ -451,7 +448,8 @@ The camera can scan over a dozen times a second, so one card held in view is rea
   }
 ```
 
-The card is still in view and the content has not changed, so skip it. The `delay(20)` cannot be removed — without a delay before `return`, `loop()` spins at tens of kilohertz and eats the whole CPU.
+- Card still in view and content unchanged → skip it.
+- `delay(20)` cannot be removed: without a delay before `return`, `loop()` spins at tens of kilohertz and eats the whole CPU.
 
 **(7) Record first, then execute**
 
@@ -460,11 +458,11 @@ The card is still in view and the content has not changed, so skip it. The `dela
   doTask(qr);     // Execute action, blocks internally for 1 s
 ```
 
-What if the order is reversed? Inside `doTask()`, `delay(ACTION_TIME)` stops for a second; during that second `loop()` is stuck inside the call and does not run, but the serial port keeps receiving and buffers frames of the same card. When `doTask()` returns and the next `loop()` reads that buffered old frame, `lastQr` has not been updated yet, so `qr == lastQr` is false and the same card triggers again — two or three times in a row.
+- Reversed order: `doTask()`'s `delay(ACTION_TIME)` stops for a second while `loop()` is stuck inside the call; the serial port keeps buffering frames of the same card.
+- On return, the next `loop()` reads that buffered old frame while `lastQr` is still stale, so `qr == lastQr` is false and the same card triggers again — two or three times in a row.
+- Record first, then execute: like locking the door as you walk in.
 
-Record first, then execute: it is like locking the door as you walk in.
-
-**(8) `doTask()`: clean the content before comparing**
+**(8) `doTask()`: clean before comparing**
 
 ```cpp
   String key = qr;
@@ -472,13 +470,11 @@ Record first, then execute: it is like locking the door as you walk in.
   key.toUpperCase(); // Convert to uppercase
 ```
 
-A QR code holds an uppercase English word like `FORWARD`, but generation tools and scanning apps sometimes add a newline or spaces. `trim()` removes whitespace and `toUpperCase()` unifies the case, avoiding "the content is clearly the same but will not match".
+- A QR code holds an uppercase English word like `FORWARD`, but tools/apps sometimes add a newline or spaces; `trim()` removes whitespace and `toUpperCase()` unifies case, avoiding "clearly the same but won't match".
+- The operations are on the copy `key`; `qr` is untouched, so `lastQr` still stores the original content and de-duplication is unaffected.
+- Card content must be English: the vision module outputs ASCII strings; Chinese encoded into multiple bytes over serial is handled unreliably by `trim()` / `toUpperCase()` and likely fails `==`. English is the least troublesome convention.
 
-Note that the operation is on the copy `key`; `qr` itself is untouched — `lastQr` still stores the original content, so the de-duplication check is unaffected.
-
-The card content must also be English. The vision module outputs ASCII strings; Chinese encoded into multiple bytes over serial is handled unreliably by `trim()` and `toUpperCase()`, and is likely to fail the `==` comparison. Sticking to English is the least troublesome convention in this lesson.
-
-**(9) Four cards, two kinds of turn**
+**(9) Four cards, two turn types**
 
 ```cpp
   bool known = true;  // Whether it is a known card
@@ -496,11 +492,10 @@ The card content must also be English. The vision module outputs ASCII strings; 
   }
 ```
 
-`SPEED_TURN_IN = 50` and `SPEED_TURN_OUT = 150`. **Both wheels turn forward, just at different speeds** — the car traces an arc, not a spin in place.
+- `SPEED_TURN_IN = 50`, `SPEED_TURN_OUT = 150`. **Both wheels turn forward at different speeds** — an arc, not a spin in place.
+- Spinning in place (one wheel reversing) can knock the ball flying on a narrow soccer pitch; an arc is closer to how a person dribbles. For a spin in place, make the `IN` side negative.
 
-Spinning in place (one wheel reversing) can easily knock the ball flying on a narrow pitch like the soccer one; an arc is closer to how a person dribbles. If you want a spin in place, just make the `IN` side negative.
-
-**(10) Unknown cards do not drive the motors**
+**(10) Unknown cards: no motion**
 
 ```cpp
   // Drive motors only for known cards
@@ -510,16 +505,18 @@ Spinning in place (one wheel reversing) can easily knock the ball flying on a na
   }
 ```
 
-If you scan a self-printed card whose content is not one of the four, the car only shows a smiley and does not move. The `known` flag also prevents `delay()` and `stopCar()` from running — otherwise you would get the odd behavior of "a useless card scanned, yet the car paused for a moment".
+- A self-printed card whose content isn't one of the four only shows a smiley and does not move.
+- `known` also prevents `delay()` and `stopCar()` from running — otherwise "a useless card scanned, yet the car paused for a moment".
 
-**(11) `delay(20)`: 50 Hz**
+**(11) `delay(20)` = 50 Hz**
 
 ```cpp
   delay(20);
 }
 ```
 
-Twenty milliseconds per round is 50 Hz, higher than the vision module's frame rate, so every frame is read and none is missed. This matches the rhythm of Lesson 19.
+- 20 ms per round = 50 Hz, higher than the vision module's frame rate, so every frame is read and none is missed.
+- This matches the rhythm of Lesson 19.
 
 #### **8. Expected Behavior:**
 This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or display them on a phone or computer screen for the car to scan.

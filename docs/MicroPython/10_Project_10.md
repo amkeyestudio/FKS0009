@@ -4,13 +4,8 @@
 
 ![](media/intro_10.jpg)
 
-Televisions, air conditioners and toy remotes all use infrared. Press a key and what leaves the remote is not a steady beam but a burst flickering thirty-eight thousand times a second — invisible to the eye, yet the receiver can decode that burst into 0s and 1s.
+Televisions, air conditioners and toy remotes all use infrared: press a key and what leaves the remote is a burst flickering thirty-eight thousand times a second — invisible to the eye, yet the receiver decodes it into 0s and 1s. This lesson controls nothing yet; it only teaches the car to understand the remote and print the key value to the Shell.
 
-One press sends a whole frame, and the frame contains an address, a key value and a checksum; hold the key down and the remote stops repeating whole frames, sending only a very short repeat marker every so often to say the key is still held. So holding a key leaves a completely different trace in the data than tapping it once.
-
-This lesson controls nothing yet; it only teaches the car to understand the remote: point it at the front of the car and press the arrow keys, and the Shell prints the protocol name and the key value, where up, down, left, right and OK correspond to 70, 21, 68, 67 and 64.
-
-Different remotes do not necessarily use the same codes — the set in these notes is just the sample in hand, and the number the Shell prints is the answer for your remote.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -94,7 +89,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries, the receiver pin and the key table**
+**(1) Import IR libraries, set pin and keys**
 
 ```python
 from machine import Pin
@@ -113,9 +108,11 @@ KEY_NAMES = {
 }
 ```
 
-No board-level library is used here; MicroPython's infrared library is used directly: `from machine import Pin` brings in the pin class and `from ir_rx.nec import NEC_8` brings in the NEC protocol decoder, and both files have to be uploaded to `lib/`. `IR_RX_PIN = 48` is the pin the receiver is connected to. `KEY_NAMES` merely turns common codes into readable names, and **every remote has different codes**, so change the keys here to the actual numbers the Shell prints.
+- No board-level library here: `from machine import Pin` brings in the pin class and `from ir_rx.nec import NEC_8` the NEC decoder; both files must be uploaded to `lib/`.
+- `IR_RX_PIN = 48` is the pin the receiver is connected to.
+- `KEY_NAMES` merely turns common codes into readable names, but **every remote has different codes** — set the keys to the actual numbers the Shell prints.
 
-**(2) The callback function and the long-press flag**
+**(2) Callback and long-press flag**
 
 ```python
 holding = False
@@ -126,9 +123,10 @@ def on_ir(data, addr, ctrl):
     global holding
 ```
 
-`on_ir(data, addr, ctrl)` is the function the library calls automatically once decoding succeeds: `data` is the key code, `addr` is the address code and `ctrl` is the control bit, and this lesson only uses `data`. `holding` records whether a long press is in progress, and it takes `global` to modify it from inside the function.
+- `on_ir(data, addr, ctrl)` is called automatically once decoding succeeds: `data` is the key code, `addr` the address code and `ctrl` the control bit; this lesson uses only `data`.
+- `holding` records whether a long press is in progress, and `global` is needed to modify it inside the function.
 
-**(3) Announcing the long-press repeat code only once**
+**(3) Print the repeat code only once**
 
 ```python
     if data == -1:
@@ -142,18 +140,21 @@ def on_ir(data, addr, ctrl):
         return
 ```
 
-When a NEC key is held down the library reports the repeat code as `data == -1`, while other negative values mean a decode error. On the first repeat code a line is printed and `holding = True` is set, and after that it simply returns, which avoids flooding the screen many times a second. On a normal code `holding` is first cleared back to `False`, and then the negative error codes are filtered out.
+- Holding a NEC key reports the repeat code as `data == -1`; other negative values mean a decode error.
+- On the first repeat code a line is printed and `holding = True` is set, then it simply returns — avoids flooding the screen many times a second.
+- On a normal code `holding` is first cleared to `False`, then negative error codes are filtered out.
 
-**(4) Looking the key up and printing the code**
+**(4) Look up key, print code**
 
 ```python
     name = KEY_NAMES.get(data, '')
     print('Key code: {} (0x{:02X}) {}'.format(data, data, name))
 ```
 
-`KEY_NAMES.get(data, '')` returns an empty string when nothing matches instead of raising an error. In the `format` call `{}` prints the decimal code, `0x{:02X}` prints it as two hexadecimal digits and `name` prints the readable name — and the number this line prints is exactly what goes into the key constants in the next lesson.
+- `KEY_NAMES.get(data, '')` returns an empty string when nothing matches instead of raising an error.
+- In `format`, `{}` prints the decimal code, `0x{:02X}` prints two hexadecimal digits and `name` the readable name — this number is exactly what goes into the next lesson's key constants.
 
-**(5) Registering the receiver and idling in the main loop**
+**(5) Register receiver, idle in main loop**
 
 ```python
 ir = NEC_8(Pin(IR_RX_PIN, Pin.IN), on_ir)
@@ -163,7 +164,8 @@ while True:
     time.sleep_ms(100)
 ```
 
-`NEC_8(Pin(48, Pin.IN), on_ir)` creates a receiver: the pin is set as an input and the decoded result is passed automatically to `on_ir`. After that a key press is interrupt-driven, so the main loop does not have to poll; `sleep_ms(100)` just idles the program.
+- `NEC_8(Pin(48, Pin.IN), on_ir)` creates a receiver: the pin is an input and the decoded result is passed automatically to `on_ir`.
+- Key presses are interrupt-driven, so the main loop does not poll; `sleep_ms(100)` just idles the program.
 
 #### **8. Expected Behavior:**
 After power-on the Shell prints:

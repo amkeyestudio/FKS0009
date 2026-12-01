@@ -4,11 +4,8 @@
 
 ![](media/intro_01.jpg)
 
-From a distance it is a picture; up close it is nothing but dots. The 8×16 screen on the front of the car is how the car speaks: a heart while it drives, an exclamation mark when it finds an obstacle, a smiley when it scores a goal. This first lesson does not touch the motors or the sensors — it just lights up that face.
+From a distance it is a picture; up close it is nothing but dots. The 8×16 screen on the front of the car is how it speaks: a heart while it drives, an exclamation mark when it finds an obstacle, a smiley when it scores. In this MicroPython version the board-level library already wraps the driver, so your program only hands over the content — first, light up that face.
 
-The screen holds 128 LEDs in total. If every LED needed its own pin, the controller would have run out of pins long ago, so a driver chip sits behind the screen and manages the LEDs on the controller's behalf. The controller only provides two lines — one clock and one data — while the screen itself scans column by column at a very high rate, so the human eye sees a stable picture.
-
-In this MicroPython version you do not have to toggle those two lines yourself; the board-level library already wraps the driver, and your program only hands over the content. All you actually need to prepare are 16 bytes, called a **font bitmap**: one byte covers one column, the 8 bits inside a byte cover the 8 rows of that column, and the top row corresponds to the lowest bit. This lesson provides two font bitmaps, a heart and a smiley, and finally makes the smiley scroll horizontally.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -83,25 +80,29 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the board-level library**
+**(1) Import the board-level library**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
 import time
 ```
 
-The first line takes the `MiniTrackedTankRobot` class from the board-level library; the drivers for the dot matrix, motors, servos, line tracking, and ultrasonic sensor are all wrapped in this class. The file must first be uploaded to the `lib/` directory on the board, otherwise the import fails. `time` is a standard library module and handles delays.
+- The first line takes the `MiniTrackedTankRobot` class from the board-level library; the dot matrix, motors, servos, line tracking and ultrasonic drivers are all wrapped in this class.
+- The file must be uploaded to the board's `lib/` directory first, otherwise the import fails.
+- `time` is a standard library module and handles delays.
 
-**(2) Creating the object and initializing the dot matrix**
+**(2) Create the object, init the dot matrix**
 
 ```python
 car = MiniTrackedTankRobot()
 car.Matrix_init(9, 8)
 ```
 
-First create a `car` object, then call `car.Matrix_init(9, 8)` to tell the library that CLK is connected to IO9 and DIN to IO8. Internally the library configures both lines as outputs and drives them to their idle state. If you change the wiring, change these two numbers; the order is CLK first, DIN second.
+- Create a `car` object, then call `car.Matrix_init(9, 8)`: CLK on IO9, DIN on IO8.
+- Internally the library configures both lines as outputs and drives them to their idle state.
+- Rewired? Change these two numbers; the order is CLK first, DIN second.
 
-**(3) Two font bitmaps, wrapped with `bytes()`**
+**(3) Font bitmaps wrapped with `bytes()`**
 
 ```python
 heart = bytes([
@@ -110,11 +111,11 @@ heart = bytes([
 ])
 ```
 
-16 columns × 8 rows = 128 LEDs, so the font bitmap is 16 bytes: one byte covers one column, and the 8 bits inside a byte cover the 8 rows of that column with bit0 at the top. `0x00` means the whole column is off, while `0x1C` is `0001 1100`, lighting rows 3, 4, and 5.
+- 16 columns × 8 rows = 128 LEDs, so a bitmap is 16 bytes: one byte per column, its 8 bits covering that column's 8 rows with bit0 at the top.
+- `0x00` means the whole column is off; `0x1C` is `0001 1100`, lighting rows 3, 4 and 5.
+- `bytes([...])` instead of a plain list: `car.Matrix_display()` expects a byte string, and in MicroPython a `bytes` object uses less memory than a `list`.
 
-`bytes([...])` is used instead of a plain list because the library's `car.Matrix_display()` expects a byte string; in MicroPython a `bytes` object uses less memory than a `list`.
-
-**(4) Clearing the screen, then looping the display**
+**(4) Clear the screen, then loop the display**
 
 ```python
 car.Matrix_clear()          # Clear the display at power-on
@@ -127,11 +128,11 @@ while True:
     time.sleep(2)           # Smiley for 2 seconds
 ```
 
-On power-on the display memory holds random values, so `car.Matrix_clear()` first sends 16 zeros to clear it, which prevents a garbled flash on the first frame. Then `car.Matrix_display()` pushes the whole image in, and `sleep(3)` holds it for 3 seconds — these delays are what actually decide how long the image stays; sending the font bitmap itself takes only about 1 ms.
+- At power-on the display memory holds random values, so `car.Matrix_clear()` first sends 16 zeros to avoid a garbled flash on the first frame.
+- `car.Matrix_display()` pushes the whole image in; `sleep(3)` / `sleep(2)` hold it for 3 s and 2 s — these delays decide the display time, sending the bitmap itself takes only about 1 ms.
+- `while True` is the MicroPython main loop, equivalent to Arduino's `loop()` but without a separate function: indented lines are the loop body.
 
-`while True` is the MicroPython main loop, equivalent to Arduino's `loop()`, except you do not write a separate function: whatever is indented inside it is the loop body.
-
-**(5) Scrolling: slicing and wrapping around**
+**(5) Scroll by slicing and wrapping**
 
 ```python
     for i in range(16):
@@ -139,11 +140,11 @@ On power-on the display memory holds random values, so `car.Matrix_clear()` firs
         time.sleep_ms(150)
 ```
 
-This is the neatest line in the whole lesson: `smile[i:]` takes bytes i to the end, `smile[:i]` takes the first i bytes, and joining the two shifts the whole image left by i columns. As `i` runs from 0 to 15, shifting by a full 16 columns brings the image back to its original state, with no gap at the seam.
+- `smile[i:]` takes bytes i to the end, `smile[:i]` the first i bytes; joining them shifts the image left by i columns. As i runs 0→15, a full 16-column shift restores the original with no gap at the seam.
+- `bytes` supports slice-and-concatenate and the result is still `bytes`, so it feeds straight into `car.Matrix_display()`.
+- `time.sleep_ms(150)` rather than `sleep(0.15)` avoids floating point and is lighter in MicroPython; 80 makes scrolling nearly twice as fast while still readable.
 
-`bytes` supports this kind of slice-and-concatenate operation, and the result is still `bytes`, so it can be fed directly to `car.Matrix_display()`. The delay uses `time.sleep_ms(150)` rather than `sleep(0.15)` — the millisecond version avoids floating point and is lighter in MicroPython. Changing it to 80 makes the scrolling nearly twice as fast while still being readable.
-
-#### 8. Drawing Your Own Pattern: Online Font Bitmap Generator
+#### **8. Drawing Your Own Pattern: Online Font Bitmap Generator**
 
 The 16 bytes in `heart` and `smile` are not calculated by hand; they are clicked out in an online tool. Address: [dotmatrixtool.com](http://dotmatrixtool.com/).
 

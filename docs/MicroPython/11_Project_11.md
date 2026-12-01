@@ -4,13 +4,8 @@
 
 ![](media/intro_11.jpg)
 
-Fit the car with a remote control: press an arrow key and it drives, let go and it stops. Infrared is one-way, so the car cannot answer back — how do you know whether it can still hear you? The trick is to run a 1.5 second timer in the program, restart it whenever a valid key arrives, and stop the car yourself when no new command arrives before it expires.
+Fit the car with a remote: press an arrow key and it drives, let go and it stops. Infrared is one-way, so the car cannot answer back — a 1.5 s timer keeps watch instead: every valid key restarts it, and with no new command before it expires the car stops by itself. This lesson hooks the four direction keys up to four actions.
 
-Hold a key down and the remote is no longer sending new commands but a series of very short repeat markers, which only say that the key is still down, not how long it has been held. The car uses those markers for exactly one thing: to top up the timer, without re-running the action.
-
-The arrow keys map to four actions: up and down drive both wheels forward and backward at the same speed, left and right spin in place with the two wheels turning opposite ways, and OK stops the car immediately.
-
-Press up and the car drives forward; let go and about 1.5 seconds later it stops by itself, and the Shell stops printing too.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -118,7 +113,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the constants**
+
+**(1) Four imports and four constants**
 
 ```python
 from machine import Pin
@@ -132,9 +128,11 @@ SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop after this timeout (ms)
 ```
 
-This lesson needs both infrared and motors, so all three sources are imported: `Pin` and `NEC_8` decode the infrared, and `MiniTrackedTankRobot` drives the car. `SPEED_RUN/TURN` are the speeds for driving straight and for pivoting, and `STOP_AFTER` is how many milliseconds of silence trigger the automatic stop — this is the safety valve of the whole lesson, and raising it lets the car run further before stopping.
+- All three sources are imported: `Pin` and `NEC_8` decode the infrared, `MiniTrackedTankRobot` drives the car.
+- `IR_RX_PIN = 48` is the receiver pin; `SPEED_RUN` and `SPEED_TURN = 180` are the straight-line and pivot speeds.
+- `STOP_AFTER = 1500` ms of silence triggers the automatic stop — the safety valve of the lesson; raise it and the car runs further before stopping.
 
-**(2) Key values, the car object and the state variables**
+**(2) Key values, car object and state**
 
 ```python
 # Remote key codes; change them according to the Shell output if you use another remote
@@ -152,9 +150,12 @@ key = None                 # Pending key, consumed by the main loop
 last_cmd = time.ticks_ms()
 ```
 
-The five `KEY_*` constants are the remote codes; with a different remote, change them to the numbers the Shell printed in Lesson 10. `car.Motor_init()` followed by `car.stop_motor()` brings the car to a halt first. `key` is the **mailbox** between the interrupt and the main loop: `None` at the start means no key is pending; `last_cmd` records the moment of the last valid command, taken in milliseconds with `time.ticks_ms()`.
+- The five `KEY_*` constants are the remote codes; with a different remote, use the numbers the Shell printed in Lesson 10.
+- `car.Motor_init()` followed by `car.stop_motor()` brings the car to a halt first.
+- `key` is the **mailbox** between the interrupt and the main loop: `None` means no key is pending.
+- `last_cmd` records the moment of the last valid command, taken in milliseconds with `time.ticks_ms()`.
 
-**(3) The interrupt callback only records keys, never touches the motors**
+**(3) The callback only records keys**
 
 ```python
 def on_ir(data, addr, ctrl):
@@ -168,7 +169,9 @@ def on_ir(data, addr, ctrl):
     # Unknown key: ignored and the timeout is not refreshed, same as isKnownKey in the Arduino version
 ```
 
-The callback runs inside an interrupt, so it deliberately does only two light jobs: storing `key` and refreshing `last_cmd`. The actual driving is left to the main loop, which keeps motor calls out of the interrupt where they could misbehave. `data == -1` is the long-press repeat code, which only refreshes the timer and does not re-run the action; only the five known keys store `key`; unknown keys are neither handled nor used to refresh the timer, so punching random keys does not fool the car into thinking it is still in touch.
+- The callback runs inside an interrupt, so it deliberately does only two light jobs: store `key` and refresh `last_cmd`; the driving is left to the main loop so motor calls never run in the interrupt.
+- `data == -1` is the long-press repeat code: it only refreshes the timer, it does not re-run the action.
+- Only the five known keys store `key` and refresh the timer; unknown keys are neither handled nor used to refresh it, so random buttons cannot fool the car into thinking it is still in touch.
 
 **(4) Registering the receiver**
 
@@ -177,9 +180,10 @@ ir = NEC_8(Pin(IR_RX_PIN, Pin.IN), on_ir)
 print('IR remote car ready')
 ```
 
-As in Lesson 10, `NEC_8` is used to create a receiver and `on_ir` is handed to it for decoding. After that, key presses go to the callback automatically and the main loop does not have to deal with the receiving details.
+- As in Lesson 10, `NEC_8` creates the receiver and `on_ir` is handed to it for decoding.
+- After that, key presses go to the callback automatically and the main loop does not deal with the receiving details.
 
-**(5) The main loop picks up keys and drives**
+**(5) Picking up keys and driving**
 
 ```python
 while True:
@@ -204,7 +208,9 @@ while True:
             car.stop_motor()
 ```
 
-As soon as the main loop finds `key` is not `None` it takes it and immediately clears it back to `None`, which guarantees one action per key press. `forward/back/left/right` are the four action methods of the board-level library and all take the left and right wheel speeds as arguments: `forward/back` turn both wheels the same way, while `left/right` turn them opposite ways to pivot in place. OK calls `car.stop_motor()` directly. Change `SPEED_RUN/TURN` to adjust the speed.
+- As soon as `key` is not `None` the main loop takes it and clears it back to `None`, which guarantees one action per key press.
+- `forward/back/left/right` are the four action methods of the board-level library and all take the left and right wheel speeds: `forward/back` turn both wheels the same way, `left/right` turn them opposite ways to pivot in place.
+- OK calls `car.stop_motor()` directly; change `SPEED_RUN/TURN` to adjust the speed.
 
 **(6) Automatic stop on timeout**
 
@@ -216,7 +222,9 @@ As soon as the main loop finds `key` is not `None` it takes it and immediately c
     time.sleep_ms(10)
 ```
 
-Every round `time.ticks_diff()` works out how long it has been since the last valid command, and once that exceeds `STOP_AFTER` (1500 ms) the car calls `car.stop_motor()` — so a flat battery, something blocking the remote or simply walking out of range will not leave the car charging off. `sleep_ms(10)` slows the loop down, which saves resources and is still responsive enough.
+- Every round `time.ticks_diff()` measures how long it has been since the last valid command, and past `STOP_AFTER` (1500 ms) `car.stop_motor()` runs.
+- A flat battery, something blocking the remote or simply walking out of range will not leave the car charging off.
+- `sleep_ms(10)` slows the loop down, which saves resources and is still responsive enough.
 
 #### **8. Expected Behavior:**
 After power-on the Shell prints `IR remote car ready`. Press the arrow keys:

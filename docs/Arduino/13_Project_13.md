@@ -4,13 +4,8 @@
 
 ![](media/intro_13.jpg)
 
-The web page in Project 12 could only push text onto the dot matrix. This time the page reaches out and actually moves hardware: three buttons on the phone turn the pan-tilt, a fourth takes a distance reading, and the value comes straight back to the page — no more squinting at the serial port.
+The web page in Project 12 could only push text onto the dot matrix. This time the page reaches out and actually moves hardware: three buttons on the phone turn the pan-tilt, a fourth takes a distance reading, and the value comes straight back to the page — no more squinting at the serial port. The car never drives in this lesson; only the pan-tilt and the ultrasonic module obey the page.
 
-The link is short. Tap a button, the browser sends a request with parameters, and the board turns the servo or measures a distance, then sends the result back as plain text. A round trip on the LAN takes milliseconds, so the delay you actually notice is mostly the servo physically swinging into position.
-
-The mini tracked tank robot itself never moves in this lesson — only the pan-tilt and the ultrasonic module obey the page; the motors wait until the next project. The page and the actions are also split into two files: one describes what the page looks like, the other what each button does, so you can change the interface without touching the actions.
-
-Once the board joins the router, the serial port prints the address it obtained; open that address in a phone browser on the same Wi-Fi and the top half of the page shows the current pan-tilt angle while the bottom half shows the distance ahead. Tap left 180° and the sensor head turns to the left with the angle following to 180; tap center 90° and it returns to straight ahead; tap right 0° and it turns to the right; tap the measure button and `--` first turns into three dots, then shows a distance in centimetres.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -158,7 +153,8 @@ int getDistance() {
 ```
 
 #### **7. Code Explanation:**
-**(1) The three libraries**
+
+**(1) Four headers**
 
 ```cpp
 #include <WiFi.h>
@@ -167,7 +163,8 @@ int getDistance() {
 #include "webpage.h"  // Web page content
 ```
 
-The first two handle Wi-Fi and the web server, the third drives the servo. Quotes around `"webpage.h"` mean it's a file in the current folder, not something loaded from a library.
+- `WiFi.h` for networking, `WebServer.h` for the web server, `ESP32Servo.h` for the servo.
+- `"webpage.h"` in quotes means it is read from the current folder, not a system library; the page content lives there.
 
 **(2) Credentials and pins**
 
@@ -181,11 +178,11 @@ const int trigPin = 13;  // Ultrasonic trigger
 const int echoPin = 12;  // Ultrasonic echo
 ```
 
-The credentials must be changed to your own, and only 2.4 GHz is supported. The three pins are the same as in Projects 3 and 8: ultrasonic Trig 13, Echo 12, pan-tilt 42.
+- Change the credentials to your own; 2.4 GHz only, 5 GHz will not connect.
+- Trig 13, Echo 12, pan-tilt 42 — same as Lessons 3 and 8.
+- "0° points right, 180° points left" is the assembly convention; Lesson 4 uses it to pick a side.
 
-The "0° points right, 180° points left" in the comment describes the assembly orientation; Project 4 relies on that convention when deciding left from right.
-
-**(3) The `server` object and two global states**
+**(3) `server` and global state**
 
 ```cpp
 WebServer server(80);  // Web server on port 80
@@ -193,11 +190,10 @@ Servo panServo;
 int panAngle = 90;     // Current pan-tilt angle, centers on power on
 ```
 
-The 80 in `WebServer server(80)` is the default HTTP port: when you type `http://IP` the browser connects to it automatically, so you don't need to write `:80` in the address.
+- 80 is the default HTTP port: `http://IP` connects to it automatically, so no `:80` in the address.
+- `panAngle` is written but never read in this lesson; Lessons 14 and 15 need it to know which way the pan-tilt faces (e.g. which side is blocked). Stored here for later.
 
-`panAngle` is only written inside the `/pan` callback and never read elsewhere, so it looks redundant. It's reserved for Projects 14 and 15: those programs need to know "which way the pan-tilt is pointing" from somewhere else, for example to decide left versus right during obstacle avoidance. Storing it now lays the groundwork for later.
-
-**(4) `setup()`: get the ultrasonic and servo ready first**
+**(4) Servo and ultrasonic ready**
 
 ```cpp
   pinMode(trigPin, OUTPUT);
@@ -209,9 +205,10 @@ The 80 in `WebServer server(80)` is the default HTTP port: when you type `http:/
   panServo.write(90);
 ```
 
-Exactly like Project 8: allocate a timer, set 50 Hz, use 500–2500 µs, and return to center at 90° on power on. This lesson doesn't drive the motors, so there isn't a single `ledcAttach` or motor-pin line.
+- Same as Lesson 8: allocate a timer, 50 Hz, 500–2500 µs, center to 90° at power-on.
+- This lesson drives no motors, so there is no `ledcAttach` and no motor pins.
 
-**(5) Connecting to Wi-Fi: blocking is allowed here**
+**(5) Connecting Wi-Fi: blocking is fine here**
 
 ```cpp
   WiFi.mode(WIFI_STA);
@@ -224,11 +221,12 @@ Exactly like Project 8: allocate a timer, set 50 Hz, use 500–2500 µs, and ret
   }
 ```
 
-The `while` loop blocks until the connection succeeds, printing a dot every half second. Blocking here is acceptable — the web server hasn't started yet, so there are no requests to handle. If it never connects it keeps printing dots; when you see that, check the credentials, the 2.4 GHz band and whether the router has DHCP enabled.
+- `while` waits until connected, printing a dot every half second.
+- The block is harmless: the web server has not started, so there are no requests to serve.
+- Endless dots mean a bad password, 5 GHz, or a router with DHCP off.
+- The `WiFi.localIP()` printed after connecting is the address the phone must open.
 
-Once connected, `WiFi.localIP()` is the address the phone needs to visit.
-
-**(6) Home page: `send_P` reads from flash**
+**(6) Home page: `send_P` from Flash**
 
 ```cpp
   server.on("/", []() {
@@ -236,11 +234,12 @@ Once connected, `WiFi.localIP()` is the address the phone needs to visit.
   });
 ```
 
-`server.on(path, function)` only registers, it doesn't execute: it records "when a request like `/` arrives, call this function" in the route table, and not one line of the handler runs at registration time. The real execution happens in `handleClient()` inside `loop()`.
+- `server.on()` only registers a route; the actual call happens in `loop()` via `handleClient()`.
+- The `_P` in `send_P()` means sending from Flash as it reads, without copying the whole page into RAM.
+- Use `200`, not `404`, or the page never shows even if the content is right.
+- Without `charset=utf-8`, Chinese text turns into boxes.
 
-The `_P` in `send_P()` means "send from PROGMEM": it streams the content out over the network while reading it, instead of copying the whole block into RAM first. `200` means "success" — set it to `404` and the page won't display however correct the content is; leave out `charset=utf-8` and any non-ASCII text on the page turns into boxes.
-
-**(7) `/pan`: even a hand-edited URL can't break the servo**
+**(7) `/pan`: a hand-edited URL cannot break the servo**
 
 ```cpp
   server.on("/pan", []() {
@@ -252,13 +251,11 @@ The `_P` in `send_P()` means "send from PROGMEM": it streams the content out ove
   });
 ```
 
-`server.arg("angle")` pulls the parameter out of the URL and `toInt()` converts the string to a number.
+- `server.arg("angle")` reads the URL parameter; `toInt()` converts it to a number.
+- **Never drop `constrain()`**: the URL can be edited by hand, and `?angle=500` would drive the servo into its stop and grind the gears; with the limit, anything passed in becomes a legal angle.
+- It returns plain text, not a page: this endpoint is called by JS, which would only have to parse HTML.
 
-**Never drop the `constrain()` line**: the slider on the page starts out as 0–180, but a URL is something a person can type — enter `?angle=500` and the servo is driven against its stop until the gears grind. After clamping, whatever comes in, the servo receives a legal angle.
-
-The response is plain text rather than a web page because this endpoint is called by JavaScript in the page; sending HTML back would just add an extra parsing step.
-
-**(8) `/distance`: return a single number**
+**(8) `/distance`: return one number**
 
 ```cpp
   server.on("/distance", []() {
@@ -266,19 +263,21 @@ The response is plain text rather than a web page because this endpoint is calle
   });
 ```
 
-`String(getDistance())` converts the integer to a string before sending. JavaScript in the page receives text such as `"25"` and a `parseInt` turns it into a number.
+- `String(getDistance())` converts the integer to text before sending.
+- JS receives `"25"` and calls `parseInt` to get a number.
 
-**(9) `pulseIn()` gains a third argument**
+**(9) The third argument of `pulseIn()`**
 
 ```cpp
   duration = pulseIn(echoPin, HIGH, 25000);
 ```
 
-Project 3 used the two-argument version, which has a default timeout of one second. Here a 25 ms timeout is added — **the most important change in this lesson**.
+- Lesson 3 used two arguments with a 1 s default timeout; the 25 ms added here is **the key change of this lesson**.
+- With no echo, the two-argument version waits a full second, during which `handleClient()` never runs and the phone page freezes.
+- 25 ms covers a 300 cm round trip (~17.5 ms); on timeout it returns 0 and the loop continues immediately.
+- Cost: targets beyond 4 m are unreadable — already outside the measuring range.
 
-It's all about blocking: when there's nothing ahead there is no echo, and the two-argument version waits a full second. During that second `handleClient()` never runs and the page on the phone freezes. 25 ms is enough for a 300 cm round trip (about 17.5 ms); beyond that it returns 0 and the main loop carries on immediately. The price is that targets past roughly four metres can't be measured — they were outside the range anyway.
-
-**(10) Only one line in `loop()`**
+**(10) `loop()` is one line**
 
 ```cpp
 void loop() {
@@ -286,9 +285,9 @@ void loop() {
 }
 ```
 
-It listens on port 80, looks up the path of each incoming request in the route table and calls the matching function. It must run on every pass — add a `delay(1000)` and the phone page will hang for a second before responding.
-
-This single line is also the foundation of Projects 14 and 15: those sketches insert motor control and a state machine around it, but `handleClient()` always stays at the very front.
+- It listens on port 80, looks up the path in the route table, and calls the matching function.
+- It must run every cycle; add `delay(1000)` and the page takes a second to respond.
+- Lessons 14 and 15 insert motor control and a state machine around this line, with `handleClient()` always first.
 
 #### **8. Expected Behavior:**
 

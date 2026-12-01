@@ -2,13 +2,8 @@
 
 #### **1. Introduction:**
 
-Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go. The mini tracked tank robot completes a lap on its own: quick on the straights, easing the inner wheel back into line through gentle curves, and pivoting in place when a right-angle corner demands it. The five readings you only watched in the last lesson now actually drive the motors.
+Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go: it completes a lap on its own, quick on the straights, easing the inner wheel back into line through gentle curves, and pivoting in place at a right-angle corner. Last lesson you only watched the five readings; now they actually drive the car, and even a lost line can be searched out.
 
-Which way the line lies depends entirely on the five sensors under the car. The five 0s and 1s combine into 32 patterns, of which you usually meet about a dozen in real running, and each maps to one set of wheel speeds: on the center line both wheels at the same speed; slightly off, slow the inner wheel and let the outer one run; further off, reverse the inner wheel to twist the body back.
-
-Losing the line has a remedy too. A seam, a reflection, or the nose lifting in a corner can make all five sensors read white at once; the car remembers whether the line was last on its left or its right and searches in that direction for a further 1.5 s — if it finds the line it carries on, and only if it does not does it stop.
-
-With the car running straight along the line, push it sideways and it steers itself back; cut a section out of the line and it charges on in the old direction, only stopping after 1.5 s.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -212,7 +207,8 @@ void loop() {
 ```
 
 #### **7. Code Explanation:**
-**(1) Read five channels and pack them into one byte**
+
+**(1) Pack five channels into one byte**
 
 ```cpp
   int A = !val.p4; // Far left
@@ -224,9 +220,8 @@ void loop() {
   uint8_t state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E;
 ```
 
-`A` is the far left and `E` the far right. The left shifts arrange the five channels as the bits `ABCDE`, and `|` packs them into a single byte. "Which channels see the line" now becomes one number from 0 to 31, so `switch` can branch directly on it instead of writing five nested `if`s.
-
-For example, `0b00100` means only the center channel C is on the line (normal straight travel), while `0b11000` means the far-left and second channels are both on it (well off to the left).
+- `A` is the far left and `E` the far right. Left shifts arrange the five channels as the bits `ABCDE`, and `|` packs them into a single byte: "which channels see the line" becomes one number from 0 to 31, so `switch` can branch directly instead of writing five nested `if`s.
+- `0b00100` means only the center channel C is on the line (normal straight travel); `0b11000` means the far-left and second channels are both on it (well off to the left).
 
 **(2) Three speed constants**
 
@@ -236,15 +231,17 @@ For example, `0b00100` means only the center channel C is on the line (normal st
 #define RECOVER_OUT  125  // Outer wheel forward speed during sharp turns
 ```
 
-`BASE_SPEED 115` is roughly a 45% duty cycle — the normal line-following speed. On a sharp turn the inner wheel gets `-95` (reverse) and the outer `125` (forward); the 220-point gap between them pulls the nose back. All three numbers were tuned by trial and depend on the car's weight, the floor and the battery level.
+- `BASE_SPEED 115` is roughly a 45% duty cycle, the normal line-following speed. On a sharp turn the inner wheel gets `-95` (reverse) and the outer `125` (forward); the 220-point gap between them pulls the nose back.
+- All three numbers were tuned by trial and depend on the car's weight, the floor and the battery level.
 
-**(3) `driveMotors()` takes its arguments in the opposite order from the last lesson**
+**(3) `driveMotors()` reverses the argument order**
 
 ```cpp
 void driveMotors(int leftSpeed, int rightSpeed) {
 ```
 
-Lesson 2 used `driveMotors(rightSpeed, leftSpeed)`; **here the left wheel comes first**. The two functions look almost identical but their argument order is reversed. If you copy the code and change only the body without checking the signature, left and right swap: going straight still works (both values are the same), but the first turn goes the wrong way. Always glance at the signature before calling it.
+- Lesson 2 used `driveMotors(rightSpeed, leftSpeed)`; **here the left wheel comes first**. The two functions look almost identical but their argument order is reversed.
+- Copying the body without checking the signature swaps left and right: going straight still works (both values are the same), but the first turn goes the wrong way. Always glance at the signature before calling it.
 
 **(4) Clear the line-loss timer as soon as there's a signal**
 
@@ -254,11 +251,10 @@ Lesson 2 used `driveMotors(rightSpeed, leftSpeed)`; **here the left wheel comes 
   }
 ```
 
-As long as any channel still sees the line, the timer is reset. Only when all five are 0 and execution reaches `case 0b00000` is the current moment stored in `lostStartTime` — so that variable always records when this particular loss of the line began.
+- As long as any channel still sees the line the timer is reset. Only when all five are 0 and execution reaches `case 0b00000` is the moment stored in `lostStartTime`, so that variable always records when this particular loss of the line began.
+- The other memory variable, `lastDir`, isn't set here; it is assigned at the end of each `switch` branch and exists solely to decide which way to search when all five channels read 0.
 
-The other memory variable, `lastDir`, isn't set here; it's assigned at the end of each `switch` branch below and exists solely to decide which way to search when all five channels read 0.
-
-**(5) Centered and fine adjustment**
+**(5) Centered states and fine adjustment**
 
 ```cpp
     case 0b00100:
@@ -274,9 +270,8 @@ The other memory variable, `lastDir`, isn't set here; it's assigned at the end o
       break;
 ```
 
-Three "centered" states are merged into one case: only C on the line, B+C+D on the line, and all five on the line (crossing a wide strip of black tape) are all treated as straight travel.
-
-When it drifts slightly left (B and C on the line), the left wheel drops from 115 to 85 while the right stays put, so the nose naturally swings back left onto the line. The differential here is only 30 — a gentle correction.
+- Three "centered" states are merged into one case: only C on the line, B+C+D on the line, and all five on the line (crossing a wide strip of black tape) are all treated as straight travel.
+- When it drifts slightly left (B and C on the line), the left wheel drops from 115 to 85 while the right stays put, so the nose swings back left onto the line. The differential here is only 30 — a gentle correction.
 
 **(6) Sharp turns: reverse the inner wheel**
 
@@ -294,13 +289,11 @@ When it drifts slightly left (B and C on the line), the left wheel drops from 11
       break;
 ```
 
-As the error grows, two stages take over: first the left wheel drops to 45 and the right rises to 125; if it gets worse (channel A is on the line too), the left wheel reverses at 95 while the right runs forward at 125, spinning the car left on the spot.
+- As the error grows, two stages take over: first the left wheel drops to 45 and the right rises to 125; if it gets worse (channel A is on the line too), the left reverses at 95 while the right runs forward at 125, spinning the car left on the spot.
+- The bigger the error, the harder the correction. A single fixed differential has two problems: too small and the car sails off the bend; too large and the slightest wobble on a straight yanks the wheel, tracing an "S". Three levels strike a balance.
+- The three right-side groups mirror the left side: swap the two wheels and the numbers stay the same.
 
-The bigger the error, the harder the correction. A single fixed differential causes two problems: too small and the car sails off the bend; too large and the slightest wobble on a straight makes it yank the wheel, tracing an "S". Three levels strike a balance between those extremes.
-
-The three right-side groups mirror the left side: swap the two wheels and the numbers stay the same.
-
-**(7) All five at 0: search in the remembered direction for 1.5 seconds**
+**(7) All five at 0: search 1.5 s in the remembered direction**
 
 ```cpp
     case 0b00000:
@@ -323,11 +316,9 @@ The three right-side groups mirror the left side: swap the two wheels and the nu
       break;
 ```
 
-Losing the line is common on a track — a seam, a reflection, or the nose lifting in a corner can make all five channels read 0 for an instant. Stop immediately and the car lurches along, starting and stopping repeatedly. Give it 1.5 seconds to keep turning in the direction it was heading and it usually finds the line itself; only when that time runs out with no line found has it really left the track, and then it stops.
-
-That's where `lastDir` comes in: 1 means the line was just on the left, 2 means on the right, and 0 means it had been going straight. Without it, the car has no idea which way to turn after losing the line and can only stop where it stands.
-
-That 1.5 seconds was tuned by trial: too short and a normal corner is mistaken for a lost line; too long and the car spins uselessly for ages after it has run off before finally stopping.
+- Losing the line is common — a seam, a reflection, or the nose lifting in a corner can make all five channels read 0 for an instant. Stopping immediately makes the car lurch along; give it 1.5 seconds to keep turning in the direction it was heading and it usually finds the line itself. Only when that time runs out with no line found has it really left the track, and then it stops.
+- That is where `lastDir` comes in: 1 means the line was just on the left, 2 on the right, and 0 that it had been going straight. Without it the car has no idea which way to turn after losing the line and can only stop where it stands.
+- The 1.5 seconds was tuned by trial: too short and a normal corner is mistaken for a lost line; too long and the car spins uselessly for ages after running off, before finally stopping.
 
 **(8) One cycle every 5 ms**
 
@@ -335,7 +326,8 @@ That 1.5 seconds was tuned by trial: too short and a normal corner is mistaken f
   delay(5);
 ```
 
-Two hundred decisions per second is far faster than the car can actually turn, so corrections never lag. Remove the delay and the I2C bus gets saturated with reads, which slows the overall rhythm instead.
+- Two hundred decisions per second is far faster than the car can actually turn, so corrections never lag.
+- Remove the delay and the I2C bus gets saturated with reads, which slows the overall rhythm instead.
 
 #### **8. Expected Behavior:**
 

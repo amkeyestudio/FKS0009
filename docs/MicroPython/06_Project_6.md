@@ -2,13 +2,8 @@
 
 #### **1. Introduction:**
 
-Flip the car over and the side facing the ground carries a row of five small black squares. Each one holds a pair of infrared tubes: one shines down at the floor, the other watches the light that comes back — a white surface reflects it, black absorbs it, and the receiving tube turns that difference into a high or a low level.
+Flip the car over and the side facing the ground carries a row of five small black squares, each holding a pair of infrared tubes: one shines down, the other watches the light that comes back — white reflects, black absorbs it. No driving yet: just print the five channels to the Shell and watch black and white become 0s and 1s.
 
-If each of the five probes needed a pin of its own, the controller would have to free up more room, so they all hang off a single PCF8574 and report back over just two wires (IO8 and IO9). These five channels are really five bits of one byte, and together they form a number from 0 to 31.
-
-There is no need to make the car drive yet; just print the five channels to the Shell, one line every 200 milliseconds. With the car on white paper all five read 0; put a finger or a strip of black tape under one probe and that bit turns 1; press the whole row onto a black line and all five turn 1.
-
-Five 0s and 1s lined up from left to right are the car's entire knowledge of the ground under its feet — the next lesson drives with exactly that.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -68,7 +63,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the board-level library and creating the object**
+**(1) Import the library, create the object**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -77,9 +72,10 @@ import time
 car = MiniTrackedTankRobot()
 ```
 
-As in the previous lessons, take the `MiniTrackedTankRobot` class from the board-level library and create the `car` object, which supplies the line-tracking readings. The library file must first be uploaded to the `lib/` directory on the board, otherwise the import fails.
+- As in previous lessons, take the `MiniTrackedTankRobot` class from the board-level library and create the `car` object, which supplies the line-tracking readings.
+- The library file must first be uploaded to the board's `lib/` directory, otherwise the import fails.
 
-**(2) Initializing line tracking**
+**(2) Init line tracking**
 
 ```python
 car.Line_init(9, 8)
@@ -87,24 +83,27 @@ car.Line_init(9, 8)
 time.sleep(1)
 ```
 
-`car.Line_init(9, 8)` sets the I2C bus used for line tracking to SCL = IO9 and SDA = IO8 (the PCF8574 address 0x20 is hard-coded in the library), with SCL first and SDA second. The `time.sleep(1)` that follows waits one second so the PCF8574 has settled after power-on before the first read, which avoids garbage in the first few frames.
+- `car.Line_init(9, 8)` sets the line-tracking I2C bus to SCL = IO9 and SDA = IO8 (PCF8574 address 0x20 is hard-coded in the library), SCL first, SDA second.
+- The following `time.sleep(1)` waits one second for the PCF8574 to settle after power-on before the first read, avoiding garbage in the first few frames.
 
-**(3) Reading the five probes**
+**(3) Read the five probes**
 
 ```python
     A, B, C, D, E = car.Line_get()
 ```
 
-`car.Line_get()` returns the levels of all five probes at once, assigned left to right to A through E. The library has already inverted the levels internally, so here 1 means the probe is over a black line and 0 means a white surface — use the values directly, no further inversion is needed.
+- `car.Line_get()` returns the levels of all five probes at once, assigned left to right to A through E.
+- The library has inverted the levels internally: 1 means the probe is over a black line, 0 a white surface; use the values directly, no further inversion needed.
 
-**(4) Printing and the delay**
+**(4) Print, and the delay**
 
 ```python
     print('A:{}  B:{}  C:{}  D:{}  E:{}'.format(A, B, C, D, E))
     time.sleep_ms(200)
 ```
 
-`format` fills the five values into the string so the Shell prints one line at a time, which is easy to read side by side. `time.sleep_ms(200)` prints once every 200 ms; make it smaller if you want a finer view. Put a finger under one probe and the matching position jumps from 0 to 1.
+- `format` fills the five values into the string so the Shell prints one line at a time, easy to read side by side.
+- `time.sleep_ms(200)` prints once every 200 ms; make it smaller for a finer view. Put a finger under one probe and its position jumps from 0 to 1.
 
 #### **8. Expected Behavior:**
 After power-on the Shell prints one line every 200 ms, with the five digits matching the five probes from left to right:

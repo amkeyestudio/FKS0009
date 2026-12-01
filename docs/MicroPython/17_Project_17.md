@@ -4,13 +4,8 @@
 
 ![](media/intro_17.jpg)
 
-From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the controller to process — it is a small computer in its own right, doing the recognition inside the module and returning a single word to the Shell: RED or YELLOW.
+From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the controller to process — it is a small computer in its own right, doing the recognition inside the module and returning a single word to the Shell: RED or YELLOW. This lesson lets the car sort blocks by color.
 
-This shapes the whole lesson: the controller receives a line of text, not an image, so even a board without a camera interface can do vision tasks. The price is that the module only says which color it sees, not where the object is, so the motions can only be approximated with time and speed.
-
-The sequence is therefore eight fixed-length steps: approach slowly for 350 milliseconds, stop, close the claw to grip, turn left or right for 600 milliseconds depending on the color, drive forward for 800 milliseconds to the drop zone, open the claw to release, reverse back along the same path, straighten up, and finally reverse for another 350 milliseconds to the starting point.
-
-Place a red block 20 cm in front of the car and it will run through these eight steps by itself; with a yellow block the third step becomes a right turn and everything else is the same. When it finishes, the matrix returns to a smiley and waits for the next block.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -226,7 +221,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the timing parameters**
+
+**(1) Vision library and timings**
 
 ```python
 import time
@@ -250,7 +246,9 @@ FACE_SMILE = 1
 FACE_HEART = 2
 ```
 
-This lesson adds the vision module: `AiCam` comes from the `aicam` library and reads the color the module has recognized. The three `T_*` values are the key to the whole lesson — no motion is confirmed by a sensor ("have I arrived?"), everything is timed as "drive this long, turn that long"; if the field size or the battery voltage changes, these three numbers are the main thing to tune, and `T_TURN` corresponds to a 90° pivot.
+- The lesson adds the vision module: `AiCam` comes from the `aicam` library and reads the color the module has recognized.
+- The three `T_*` values are the key to the whole lesson — no motion is confirmed by a sensor, everything is timed as "drive this long, turn that long".
+- If the field size or the battery voltage changes, these three numbers are the main thing to tune; `T_TURN` corresponds to a 90° pivot.
 
 **(2) Three expression bitmaps**
 
@@ -269,9 +267,10 @@ heart = bytes([
 ])
 ```
 
-The format is the same as in Lesson 1: 16 bytes for 16 columns, with the 8 bits of each byte covering the 8 rows of a column. The extra `heart` is for the moment the block is gripped, `smile` means the task is complete and `eyes` is standby.
+- The format is the same as in Lesson 1: 16 bytes for 16 columns, with the 8 bits of each byte covering the 8 rows of a column.
+- The extra `heart` is for the moment the block is gripped, `smile` means the task is complete and `eyes` is standby.
 
-**(3) Initializing the board-level peripherals and the vision module**
+**(3) Peripherals and vision init**
 
 ```python
 car = MiniTrackedTankRobot()
@@ -289,9 +288,12 @@ cam.begin(tx=17, rx=18)
 cam.setMode(cam.COLOR)
 ```
 
-The pan servo is on 42 and the claw on 11, and the pan is centered, the claw opened and the motors stopped first. `cam.begin(tx=17, rx=18)` takes the serial pin numbers on the controller side; with the crossing wiring in the table above, the module's TX goes to IO18 and its RX to IO17, at 9600 baud. `setMode(cam.COLOR)` puts the module into color recognition mode, and only then does `cam.color()` return a color name — a different recognition task means a different mode here, and the returned data structure changes with it.
+- The pan servo is on 42 and the claw on 11, and the pan is centered, the claw opened and the motors stopped first.
+- `cam.begin(tx=17, rx=18)` takes the serial pin numbers on the controller side; with the crossing wiring, the module's TX goes to IO18 and its RX to IO17, at 9600 baud.
+- `setMode(cam.COLOR)` puts the module into color recognition mode, and only then does `cam.color()` return a color name.
+- A different recognition task means a different mode here, and the returned data structure changes with it.
 
-**(4) Deduplicating the expression display**
+**(4) Display deduplication**
 
 ```python
 def show_face(face):
@@ -307,9 +309,10 @@ def show_face(face):
         car.Matrix_display(heart)
 ```
 
-Same approach as the previous lesson: return straight away when `cur_face` is unchanged, so the main loop does not occupy the bus by writing to the display every round. The three codes pick three bitmaps, with the `else` branch falling back to the heart.
+- Same approach as the previous lesson: return straight away when `cur_face` is unchanged, so the main loop does not occupy the bus by writing to the display every round.
+- The three codes pick three bitmaps, with the `else` branch falling back to the heart.
 
-**(5) The fixed-length handling routine pick_and_deliver**
+**(5) The pick_and_deliver routine**
 
 ```python
 def pick_and_deliver(color):
@@ -363,9 +366,12 @@ def pick_and_deliver(color):
     print('Delivery finished, back at the start')
 ```
 
-This is the core of the lesson: the outbound trip is "approach slowly, close the claw, turn left or right by color, drive forward to deliver, open the claw"; the return trip walks the outbound trip backwards — reverse, turn back the other way to straighten up, reverse again to the start — so the car ends up at its starting position and can look for the next block. Every step is timed with `sleep_ms(T_*)`, and no sensor confirms "did I really grip it" or "am I really there", so if the surface or friction changes these duration constants need adjusting; the 400 ms after closing the claw is set aside for the servo to travel. Red turning left and yellow turning right is decided by `color == 'RED'`, so to swap the color duties change both checks (steps 3 and 7 must change together, otherwise the car cannot straighten up).
+- This is the core of the lesson: the outbound trip is "approach slowly, close the claw, turn left or right by color, drive forward to deliver, open the claw".
+- The return walks the outbound trip backwards — reverse, turn back the other way to straighten up, reverse again to the start — so the car ends at its starting position and can look for the next block.
+- Every step is timed with `sleep_ms(T_*)` and no sensor confirms "did I really grip it" or "am I really there", so if the surface or friction changes these duration constants need adjusting; the 400 ms after closing the claw is set aside for the servo to travel.
+- Red turning left and yellow turning right is decided by `color == 'RED'`; to swap the color duties change both checks (steps 3 and 7 must change together, otherwise the car cannot straighten up).
 
-**(6) The main loop: accepting only red and yellow**
+**(6) Accepting only red and yellow**
 
 ```python
 while True:
@@ -384,9 +390,11 @@ while True:
     cam.clearColor()
 ```
 
-Each round calls `cam.read()` to fetch the module's frame and then `cam.color()` for the color result. `clearColor()` cannot be skipped: the module keeps the last recognition result, so without clearing it the car would still read the old color after the block is gone and would repeat the same task forever. Only `RED` and `YELLOW` are accepted; anything else, or nothing recognized, stops the car in standby.
+- Each round calls `cam.read()` to fetch the module's frame and then `cam.color()` for the color result.
+- `clearColor()` cannot be skipped: the module keeps the last recognition result, so without clearing it the car would still read the old color after the block is gone and would repeat the same task forever.
+- Only `RED` and `YELLOW` are accepted; anything else, or nothing recognized, stops the car in standby.
 
-**(7) Clean-up and cool-down after each run**
+**(7) Clean-up and cool-down**
 
 ```python
     pick_and_deliver(color)
@@ -397,7 +405,9 @@ Each round calls `cam.read()` to fetch the module's frame and then `cam.color()`
     time.sleep(2)               # Cool down for 2 seconds before looking for the next target
 ```
 
-The whole sequence takes two or three seconds, during which the module keeps streaming data. `cam.flush()` throws away the backlog, otherwise the first frame read afterwards would be a stale picture from mid-motion; then `clearColor()` drops the old color, the standby expression returns and `sleep(2)` cools down, so the car does not pounce on the same block it has just released.
+- The whole sequence takes two or three seconds, during which the module keeps streaming data.
+- `cam.flush()` throws away the backlog, otherwise the first frame read afterwards would be a stale picture from mid-motion.
+- Then `clearColor()` drops the old color, the standby expression returns and `sleep(2)` cools down, so the car does not pounce on the same block it has just released.
 
 #### **8. Expected Behavior:**
 

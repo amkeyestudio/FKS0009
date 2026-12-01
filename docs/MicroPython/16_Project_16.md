@@ -4,13 +4,8 @@
 
 ![](media/IMG_9128.jpg)
 
-One car, a 3D-printed ball and a goal make a match — and if a friend has a car too, you can play it as a head-to-head competition. What we are building is not just a car that runs, but a car that plays: the score is on the screen, the matrix jumps to a smiley when a goal is scored, it returns to standby three seconds later, and the score can be cleared and restarted at any time.
+One car, a 3D-printed ball and a goal make a match — and if a friend has a car too, you can play it as a head-to-head competition. What we are building is not just a car that runs but a car that plays: the score is on the screen, the matrix jumps to a smiley when a goal is scored, it returns to standby three seconds later, and the score can be cleared and restarted at any time.
 
-The claw is used differently here than in Lesson 9. There, opening and closing was just a pose for people to look at; here, opening to 140° cups the two fingers into a forward-facing pocket that the ball sits in so it can be carried along, and closing to 90° brings the fingers inward and squeezes the ball out of the pocket.
-
-The score and the expressions are computed and stored on the car itself, and the web page only displays them and sends commands — if the router drops, the car can still drive and score, you just cannot see the score on the phone.
-
-Press Carry to open the claw, drive the ball up to the goal line, press Shoot to close the claw and squeeze the ball out, then press Goal: the matrix immediately turns into a smiley, returns to two square eyes after three seconds and the score on the page goes up by one.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -270,7 +265,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the parameter constants**
+
+**(1) Libraries and parameter constants**
 
 ```python
 import network
@@ -292,7 +288,10 @@ FACE_EYES = 0
 FACE_SMILE = 1
 ```
 
-The network part is the same setup used in Lessons 13 and 14: `network` handles the Wi-Fi connection and `WebServer` comes from the board-level library `mini_tracked_tank_robot_web`, which takes care of the HTTP requests coming from the browser for us. Both library files must be uploaded to `lib/` on the board. The speeds, claw angles and expression numbers are all pulled out into constants, so changing the feel only means touching these few numbers instead of digging through the command branches below. `STOP_AFTER` is the link-loss protection: one command from the page only moves the car for 1.5 seconds before it stops by itself, so the car will not keep racing forward if the phone disconnects.
+- The network part is the same setup used in Lessons 13 and 14: `network` handles the Wi-Fi connection and `WebServer` comes from the board-level library `mini_tracked_tank_robot_web`, which takes care of the HTTP requests coming from the browser.
+- Both library files must be uploaded to `lib/` on the board.
+- The speeds, claw angles and expression numbers are all pulled out into constants, so changing the feel only means touching these few numbers instead of digging through the command branches below.
+- `STOP_AFTER` is the link-loss protection: one command from the page only moves the car for 1.5 seconds before it stops by itself, so the car will not keep racing forward if the phone disconnects.
 
 **(2) The two bitmaps**
 
@@ -307,9 +306,11 @@ smile = bytes([
 ])
 ```
 
-Same 16-byte bitmap format as Lesson 1: each byte covers one column with bit0 on the top row. `eyes` is the two square eyes (standby) and `smile` is the goal smiley. To change the expression you only change these 16 bytes; the display logic stays as it is.
+- The same 16-byte bitmap format as Lesson 1: each byte covers one column with bit0 on the top row.
+- `eyes` is the two square eyes (standby) and `smile` is the goal smiley.
+- To change the expression you only change these 16 bytes; the display logic stays as it is.
 
-**(3) How the page buttons get commands to the board**
+**(3) Page buttons get commands to the board**
 
 ```javascript
 function go(d){
@@ -329,9 +330,11 @@ function tick(){
 setInterval(tick,1000);
 ```
 
-The page does not communicate by reloading but with `fetch` requests: an arrow's `onpointerdown` sends the movement and `onpointerup` sends stop (`go('s')`), so it is "hold to drive, release to stop", and it works with both touch and mouse. `go()` splits the `score,state` string returned by the board at the comma, refreshing the score and the hint text with a single request. `tick()` pulls `/score` once a second so that the phone display also follows score changes that did not come from your own key press — remove that timer and the score only changes when you press something yourself.
+- The page does not communicate by reloading but with `fetch` requests: an arrow's `onpointerdown` sends the movement and `onpointerup` sends stop (`go('s')`), so it is "hold to drive, release to stop" and works with both touch and mouse.
+- `go()` splits the `score,state` string returned by the board at the comma, refreshing the score and the hint text with a single request.
+- `tick()` pulls `/score` once a second so the phone display also follows score changes that did not come from your own key press — remove that timer and the score only changes when you press something yourself.
 
-**(4) Creating the object and initializing the peripherals**
+**(4) Object creation and init**
 
 ```python
 car = MiniTrackedTankRobot()
@@ -342,9 +345,11 @@ car.Claw_set_angle(CLAW_OPEN)
 car.stop_motor()
 ```
 
-Once `car` exists, the motors, the claw servo (signal pin 11) and the dot matrix (CLK=9, DIN=8) are initialized in turn, and finally the claw is opened and the motors stopped so that the first frame after power-on is the standby state rather than whatever was left over. If you rewire anything, change the arguments of `car.Claw_init` and `car.Matrix_init`.
+- Once `car` exists, the motors, the claw servo (signal pin 11) and the dot matrix (CLK=9, DIN=8) are initialized in turn.
+- Finally the claw is opened and the motors stopped, so the first frame after power-on is the standby state rather than whatever was left over.
+- If you rewire anything, change the arguments of `car.Claw_init` and `car.Matrix_init`.
 
-**(5) Writing the display only when the expression changes**
+**(5) Write the display only on change**
 
 ```python
 def show_face(face):
@@ -363,9 +368,11 @@ def face_name():
     return 'Goal!' if cur_face == FACE_SMILE else 'Standby'
 ```
 
-`cur_face` remembers the current expression and returns straight away when it is unchanged: the main loop runs many times a second, and calling `car.Matrix_display` every round would hold the matrix bus permanently and could also flicker. `face_name()` turns the expression number into the status text shown on the page and returns it together with the score.
+- `cur_face` remembers the current expression and returns straight away when it is unchanged.
+- The main loop runs many times a second, and calling `car.Matrix_display` every round would hold the matrix bus permanently and could also flicker.
+- `face_name()` turns the expression number into the status text shown on the page and returns it together with the score.
 
-**(6) The central command dispatcher run_cmd**
+**(6) The run_cmd dispatcher**
 
 ```python
 def run_cmd(d):
@@ -398,9 +405,12 @@ def run_cmd(d):
     return '{},{}'.format(score, face_name())
 ```
 
-Web commands branch here: `f/b/l/r` drive the car; `carry/shoot` only change the claw angle — the ball is squeezed out by the fingers closing in, not knocked by the motors; `goal` adds a point, lights the smiley and records the moment three seconds ahead; everything else, including the `s` sent on release, stops the car. Every branch refreshes `last_cmd` first so the timeout in the main loop counts from the last valid command. The format of the returned string is agreed with `go()` on the page, so changing the separator means changing both ends.
+- Web commands branch here: `f/b/l/r` drive the car; `carry/shoot` only change the claw angle — the ball is squeezed out by the fingers closing in, not knocked by the motors.
+- `goal` adds a point, lights the smiley and records the moment three seconds ahead; everything else, including the `s` sent on release, stops the car.
+- Every branch refreshes `last_cmd` first so the timeout in the main loop counts from the last valid command.
+- The format of the returned string is agreed with `go()` on the page, so changing the separator means changing both ends.
 
-**(7) Connecting to Wi-Fi and registering three routes**
+**(7) Wi-Fi and three routes**
 
 ```python
 wlan = network.WLAN(network.STA_IF)
@@ -421,9 +431,12 @@ server.route('/cmd', on_cmd)
 server.route('/score', on_score)
 ```
 
-This networking block is the same as in Lessons 13 and 14 and is not explained again. `STA_IF` means the board joins an existing Wi-Fi as a device (it does not create a hotspot itself); after `connect()` it polls `isconnected()` and keeps printing dots until the link is up. Once connected, `ifconfig()[0]` prints the IP, which is the address to type into the phone browser. `WebServer(80)` listens on port 80 and `route()` binds three paths to three callbacks: `/` returns the page, `/cmd` calls `run_cmd()` to perform the action and `/score` reports the score. To change the Wi-Fi name and password, only the two constants at the top need editing.
+- This networking block is the same as in Lessons 13 and 14 and is not explained again. `STA_IF` means the board joins an existing Wi-Fi as a device (it does not create a hotspot); after `connect()` it polls `isconnected()` and keeps printing dots until the link is up.
+- Once connected, `ifconfig()[0]` prints the IP, which is the address to type into the phone browser.
+- `WebServer(80)` listens on port 80 and `route()` binds three paths to three callbacks: `/` returns the page, `/cmd` calls `run_cmd()` to perform the action and `/score` reports the score.
+- To change the Wi-Fi name and password, only the two constants at the top need editing.
 
-**(8) Main loop: handle requests plus two background jobs**
+**(8) Main loop and two background jobs**
 
 ```python
 while True:
@@ -439,7 +452,10 @@ while True:
         show_face(FACE_EYES)
 ```
 
-`server.handle()` must be called every round: it checks for browser requests and dispatches them to the routes, and without it the page is dead. Both jobs afterwards use timestamps instead of delays: the stop check uses `ticks_diff()` to see how long since the last command, and the smiley expiry uses it too to measure how long since `smile_until` (a positive difference means the time is up). Both are safe across counter overflow. You cannot use `sleep(3)` to wait out the smiley, because the main loop would be blocked for those 3 seconds and every button on the page would stop responding.
+- `server.handle()` must be called every round: it checks for browser requests and dispatches them to the routes, and without it the page is dead.
+- Both jobs afterwards use timestamps instead of delays: the stop check uses `ticks_diff()` to see how long since the last command, and the smiley expiry uses it too to measure how long since `smile_until` (a positive difference means the time is up).
+- Both are safe across counter overflow.
+- You cannot use `sleep(3)` to wait out the smiley, because the main loop would be blocked for those 3 seconds and every button on the page would stop responding.
 
 #### **8. Expected Behavior:**
 The Shell prints `Soccer car ready` and the matrix shows the two square eyes (standby).

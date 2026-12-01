@@ -4,13 +4,8 @@
 
 ![](media/intro_09.jpg)
 
-A gripper is mounted on the front of the car: two 3D-printed jaws driven by a single 9G servo. It has only two postures — closed at 90° and open at 140° — and both the later object-grabbing and ball-kicking tasks rely on these two angles.
+A gripper is mounted on the front of the car: two 3D-printed jaws driven by a 9G servo, with only two postures — closed at 90° and open at 140° — and the later object grabbing and ball kicking both rely on these two angles. Open and close it a few times while it is still empty, see what opening each angle gives, then put something in and try holding it.
 
-It is the same model as the one on the pan-tilt, yet only the 50° between 90° and 140° is used. At 90° the two jaws press together, and at 140° they open more than twenty millimetres, just enough to take an eraser or a crumpled paper ball.
-
-Open and close it a few times while it is still empty to see which opening each angle corresponds to, then put something in and see what it can hold.
-
-At power-on the jaws close to 90° first, then open and close again, taking about 0.75 seconds per direction and pausing half a second at each end; the Shell prints one start-up line.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -88,7 +83,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the library, the constants and the step**
+**(1) Import library, set constants**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -101,9 +96,10 @@ CLAW_CLOSE = 90
 car = MiniTrackedTankRobot()
 ```
 
-`CLAW_OPEN` and `CLAW_CLOSE` promote the open angle of 140° and the closed angle of 90° to constants, so changing the opening means touching only these two lines. `STEP_MS` is again the delay per degree; make it smaller and the jaws move faster. The gripper and the pan-tilt share the same library and the same kind of servo, only the angle range they travel is different.
+- `CLAW_OPEN = 140` and `CLAW_CLOSE = 90` promote the open and closed angles to constants, so changing the opening touches only these two lines.
+- `STEP_MS` is again the delay per degree; smaller moves the jaws faster. Gripper and pan-tilt share the same library and servo type, only the angle range differs.
 
-**(2) Giving the motors and the pan-tilt a fixed level**
+**(2) Hold motors and pan-tilt fixed**
 
 ```python
 # This lesson only moves the claw, but the motors and the pan-tilt still need fixed levels:
@@ -114,9 +110,10 @@ car.Servo_init(42)
 car.Servo_set_angle(90)
 ```
 
-This is the mirror image of Lesson 8: here the gripper is the star and the motors and pan-tilt have to be held steady. `car.Motor_init()` together with `car.stop_motor()` stops the B-channel wheels from spinning while floating, and `car.Servo_init(42)` together with `car.Servo_set_angle(90)` pins the pan-tilt at 90° so a floating signal is not disturbed by the gripper PWM.
+- Mirror image of Lesson 8: the gripper is the star, motors and pan-tilt must be held steady.
+- `car.Motor_init()` with `car.stop_motor()` stops the B-channel wheels spinning while floating; `car.Servo_init(42)` with `car.Servo_set_angle(90)` pins the pan-tilt at 90° so its floating signal is not disturbed by the gripper PWM.
 
-**(3) Initializing the gripper and closing it to 90° first**
+**(3) Init gripper, close to 90°**
 
 ```python
 car.Claw_init(11)
@@ -124,9 +121,10 @@ car.Claw_set_angle(CLAW_CLOSE)
 time.sleep(1)
 ```
 
-`car.Claw_init(11)` sets the gripper signal pin to IO11, and `car.Claw_set_angle(CLAW_CLOSE)` closes it to 90° at power-on — this is the mechanical clamping position, and it must not be written as 0°, which is the dead point where the gears would fight each other continuously. `sleep(1)` waits one second.
+- `car.Claw_init(11)` sets the gripper signal pin to IO11 and `car.Claw_set_angle(CLAW_CLOSE)` closes it to 90° at power-on.
+- 90° is the mechanical clamping position; never write 0°, the dead point where the gears fight each other continuously. `sleep(1)` waits one second.
 
-**(4) Opening from 90° to 140°**
+**(4) Open 90° to 140°**
 
 ```python
 while True:
@@ -136,9 +134,10 @@ while True:
     time.sleep_ms(500)
 ```
 
-`range(CLAW_CLOSE, CLAW_OPEN + 1)` counts from 90 to 140 (hence the +1, so that 140 is included), calling `car.Claw_set_angle(angle)` once per degree, with `sleep_ms(STEP_MS)` letting the jaws open smoothly. At the end of the travel it pauses 500 ms.
+- `range(CLAW_CLOSE, CLAW_OPEN + 1)` counts 90 to 140 (hence the +1, so 140 is included), calling `car.Claw_set_angle(angle)` per degree with `sleep_ms(STEP_MS)` so the jaws open smoothly.
+- Pauses 500 ms at the end of travel.
 
-**(5) Closing from 140° back to 90°**
+**(5) Close 140° back to 90°**
 
 ```python
     for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1): # 140 deg -> 90 deg: close
@@ -147,7 +146,8 @@ while True:
     time.sleep_ms(500)
 ```
 
-The step of −1 counts down from 140 to 90 (`CLAW_CLOSE - 1` so that 90 is included). The two loops together make the endless open-and-close cycle. To grip more firmly you can lower `CLAW_CLOSE` to 85, but do not go below the mechanical limit of the servo.
+- The step of −1 counts 140 down to 90 (`CLAW_CLOSE - 1` so 90 is included); the two loops together make the endless open-and-close cycle.
+- Lower `CLAW_CLOSE` to 85 for a firmer grip, but never below the servo's mechanical limit.
 
 #### **8. Expected Behavior:**
 

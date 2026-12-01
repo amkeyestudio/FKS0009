@@ -4,13 +4,8 @@
 
 ![](media/intro_13.jpg)
 
-The web page in Lesson 12 could only push text to the dot matrix; the page in this lesson really reaches out and moves hardware: three buttons on the phone screen swing the pan-tilt and one button measures distance, and the reading comes straight back to the page so you no longer have to watch the Shell.
+The web page in Lesson 12 could only push text to the dot matrix; the page in this lesson really reaches out and moves hardware: three buttons on the phone turn the pan-tilt and one button measures distance, and the reading comes straight back to the page so you no longer have to watch the Shell. The car does not drive at all here — only the pan-tilt and the ultrasonic module obey the page.
 
-The chain is short: you press a button, the browser sends a request carrying a parameter, the board receives it and turns the servo or takes one distance reading, then sends the result back to the browser as text. A round trip on the local network takes milliseconds, so the delay you actually see is mostly the servo travelling to its new position.
-
-The car does not drive at all in this lesson — only the pan-tilt and the ultrasonic sensor take orders from the web page, and the motors do not come into it until the next lesson. The page and the actions are also kept apart: the page is one block of HTML, and what to do with a request lives in a few handler functions, so changing the interface never touches the behavior.
-
-Once the board is on the router the Shell prints the address it has been given; open that address on a phone on the same Wi-Fi and the top half of the page shows the current pan angle, the bottom half the distance ahead. Tap Left 180° and the sensor head swings left, the number following it to 180; tap Center 90° and it returns to straight ahead; tap Right 0° and it swings right; tap measure and `--` turns into three dots before the reading in centimetres appears.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -156,7 +151,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the network module**
+
+**(1) Three libraries**
 
 ```python
 import network
@@ -165,9 +161,11 @@ from mini_tracked_tank_robot import MiniTrackedTankRobot
 from mini_tracked_tank_robot_web import WebServer
 ```
 
-Just as in Lesson 12: `network` gets the board onto Wi-Fi, and `WebServer` from `mini_tracked_tank_robot_web` provides the web service. Both library files (`mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py`) have to be uploaded to `lib/` on the board first. `time` is a standard library, used here mainly for the connection wait.
+- Just as in Lesson 12: `network` gets the board onto Wi-Fi, and `WebServer` from `mini_tracked_tank_robot_web` provides the web service.
+- Both library files (`mini_tracked_tank_robot.py`, `mini_tracked_tank_robot_web.py`) have to be uploaded to `lib/` on the board first.
+- `time` is a standard library, used here mainly for the connection wait.
 
-**(2) Initializing the servo and the ultrasonic sensor**
+**(2) Servo and ultrasonic ready**
 
 ```python
 car = MiniTrackedTankRobot()
@@ -177,7 +175,9 @@ car.Ultrasonic_init(TRIG_PIN, ECHO_PIN)
 pan_angle = 90
 ```
 
-`car.Servo_init(42)` sets the pan servo signal pin to IO42, and `car.Ultrasonic_init(13, 12)` sets Trig=IO13 and Echo=IO12. If you rewire, change the three pin constants at the top. `pan_angle` remembers the current pan angle, starting at 90°, and both the page display and the movement use it. Note that this lesson does not initialize the motors — which is exactly why the main loop needs `car.quiet_motor()`.
+- `car.Servo_init(42)` sets the pan servo signal pin to IO42 and `car.Ultrasonic_init(13, 12)` sets Trig=IO13, Echo=IO12; if you rewire, change the three pin constants at the top.
+- `pan_angle` remembers the current pan angle, starting at 90°, and both the page display and the movement use it.
+- This lesson does not initialize the motors — which is exactly why the main loop needs `car.quiet_motor()`.
 
 **(3) The three web callbacks**
 
@@ -205,9 +205,12 @@ def on_distance(params):
     return str(car.Ultrasonic_distance())
 ```
 
-`params` is the dictionary of parameters that `WebServer` has parsed out of the URL. `on_index()` returns the whole HTML page when the home page is requested. `on_pan()` handles `/pan?angle=N`: it takes `angle` and converts it to an integer, falling back to 90 if the conversion fails (`ValueError`), then clamps it between 0 and 180 so the servo cannot be driven past its mechanical stop — the page only ever sends 180/90/0, but typing something random into the address bar works too. Finally `car.Servo_set_angle()` does the actual movement and the angle is returned to the page for display. `on_distance()` is even simpler: take one ultrasonic reading and return it as a string.
+- `params` is the dictionary `WebServer` parsed out of the URL; `on_index()` returns the whole HTML page on a home request.
+- `on_pan()` handles `/pan?angle=N`: it converts `angle` to an integer, falling back to 90 on `ValueError`, then clamps it to 0–180 so the servo cannot pass its mechanical stop — the page only sends 180/90/0, but typing a random value in the address bar works too.
+- Finally `car.Servo_set_angle()` does the actual movement and the angle is returned to the page for display.
+- `on_distance()` is even simpler: take one ultrasonic reading and return it as a string.
 
-**(4) How the page sends the request back**
+**(4) How the page sends requests**
 
 ```javascript
 function pan(v){
@@ -219,7 +222,9 @@ function readD(){
 }
 ```
 
-This sits inside `INDEX_HTML` and is the browser-side logic. Tapping **Left 180** calls `pan(180)`, which fetches `/pan?angle=180`, and the text the board returns (the new angle) is written straight back into the page, so the number updates. The measure button shows `...` first and fills in the real value once `/distance` comes back. This is the complete **page → hardware → page** chain.
+- This sits inside `INDEX_HTML` and is the browser-side logic.
+- Tapping **Left 180** calls `pan(180)`, which fetches `/pan?angle=180`; the text the board returns (the new angle) is written straight back into the page, so the number updates.
+- The measure button shows `...` first and fills in the real value once `/distance` comes back — the complete **page → hardware → page** chain.
 
 **(5) Connecting to Wi-Fi**
 
@@ -236,9 +241,11 @@ print('WiFi connected')
 print('Board IP: ' + wlan.ifconfig()[0])
 ```
 
-`STA_IF` is client mode, which joins the board to a router; `active(True)` powers the interface up and `connect()` takes the SSID and password. The loop prints a dot every half second until `isconnected()` becomes true — if it cannot connect (wrong password, 5 GHz band) it keeps printing dots here forever. `ifconfig()[0]` fetches the board's IP; it may change on every power-on, so trust whatever the Shell prints.
+- `STA_IF` is client mode, which joins the board to a router; `active(True)` powers the interface up and `connect()` takes the SSID and password.
+- The loop prints a dot every half second until `isconnected()` becomes true — if it cannot connect (wrong password, 5 GHz band) it keeps printing dots here forever.
+- `ifconfig()[0]` fetches the board's IP; it may change on every power-on, so trust whatever the Shell prints.
 
-**(6) Registering the routes and the main loop**
+**(6) Routes and the main loop**
 
 ```python
 server = WebServer(80)
@@ -253,7 +260,9 @@ while True:
     car.quiet_motor()          # Keep forcing the motors low while idle to cancel the crosstalk caused by servo movement
 ```
 
-`WebServer(80)` starts the service on port 80, and `route()` hands the three URLs to the three callbacks: `/` returns the page, `/pan` turns the pan-tilt and `/distance` reads the distance. To add an endpoint, write a function and hook it up with `route()`. The main loop has to keep calling `server.handle()` or web requests are never handled. The `car.quiet_motor()` line after it is the important one: the current surge when the servo moves couples into the motor driver and makes the wheels twitch, and holding the motors down repeatedly while idle cancels that interference — the car is not supposed to drive in this lesson, and this line makes sure it does not wander off on its own.
+- `WebServer(80)` starts the service on port 80, and `route()` hands the three URLs to the three callbacks: `/` returns the page, `/pan` turns the pan-tilt and `/distance` reads the distance; add an endpoint by writing a function and hooking it up with `route()`.
+- The main loop has to keep calling `server.handle()` or web requests are never handled.
+- `car.quiet_motor()` is the important line: the current surge when the servo moves couples into the motor driver and makes the wheels twitch, and holding the motors down repeatedly while idle cancels that interference — the car is not meant to drive in this lesson, and this line keeps it from wandering off.
 
 #### **8. Expected Behavior:**
 After power-on the Shell prints:

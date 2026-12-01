@@ -4,13 +4,8 @@
 
 ![](media/intro_02.jpg)
 
-In the previous lesson the car was only a glowing ornament; in this lesson it moves on its own for the first time.
+In the previous lesson the car was only a glowing ornament; in this lesson it moves on its own for the first time. The board-level library wraps direction and speed control into a few actions — forward, backward, turn left, turn right, stop — and you only give an integer speed; the last stretch ramps the duty cycle up and down so the car builds speed and eases to a stop.
 
-Start with an unavoidable contradiction: a DC motor has only two wires, so it turns when connected to a battery and reverses when the wires are swapped. But this tutorial does not just need **forward** and **reverse** — it also needs **slower**. A controller pin can only output high or low with nothing in between, so where does that thirty percent of speed come from?
-
-The answer is to change "supply power continuously" into "supply power, pause, and repeat quickly". Inside the DRV8835 on the expansion board there are two sets of **H-bridge** switches that flip the two motor wires between forward, reverse, and disconnected. Speed comes from the proportion of on-time within one period, called the **duty cycle**: at thirty percent, the motor receives thirty percent of the average voltage. With a switching frequency of 20 kHz, above the range of human hearing, the motor cannot follow each pause and instead feels a steady average force.
-
-The board-level library wraps direction and speed control into a few actions: forward, backward, turn left, turn right, stop. You only give an integer speed, and every wheel movement in the later lessons eventually comes down to this set of actions. After power-on the car stops first and the dot matrix shows a smiley, then it drives forward for two seconds and backward for two seconds, followed by a right turn and a left turn in place for one and a half seconds each, with a half-second pause between segments. The last segment ramps the duty cycle from 0 up to 255 and back down to 0, so the car speeds up from slow to fast and then stops from fast; the heart on the dot matrix scrolls in sync.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -144,7 +139,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the board-level library and creating the object**
+**(1) Import the library, create the object**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -153,27 +148,31 @@ import time
 car = MiniTrackedTankRobot()
 ```
 
-The first line takes the `MiniTrackedTankRobot` class from the board-level library; the drivers for the dot matrix, motors, ultrasonic sensor, servos, and line tracking are all wrapped in this class, and the file must first be uploaded to the `lib/` directory on the board, otherwise the import fails. `time` handles delays. Then create a `car` object; every action afterwards is issued through it.
+- The `MiniTrackedTankRobot` class from the board-level library wraps the dot matrix, motors, ultrasonic sensor, servos and line tracking; upload the file to the board's `lib/` first or the import fails.
+- `time` handles delays.
+- Create a `car` object; every action afterwards is issued through it.
 
-**(2) Initializing the motors and the dot matrix**
+**(2) Init motors and dot matrix**
 
 ```python
 car.Motor_init()
 car.Matrix_init(9, 8)
 ```
 
-`car.Motor_init()` configures the four motor pins (AIN/AEN/BIN/BEN) as outputs and allocates the PWM channels for speed control; without it the motors will not turn. `car.Matrix_init(9, 8)` tells the library that the dot matrix CLK is on IO9 and DIN on IO8, with CLK first and DIN second; if you change the wiring, change these two numbers.
+- `car.Motor_init()` configures the four motor pins (AIN/AEN/BIN/BEN) as outputs and allocates PWM channels for speed control; without it the motors will not turn.
+- `car.Matrix_init(9, 8)` sets dot matrix CLK on IO9 and DIN on IO8, CLK first, DIN second; change both numbers if rewired.
 
-**(3) Promoting the speeds to constants**
+**(3) Speeds as constants, font bitmaps**
 
 ```python
 SPEED_RUN = 150
 SPEED_TURN = 150
 ```
 
-Promoting the straight-line and turning speeds to constants means changing one place changes the speed of every action. The range is −255 to +255, and 150 is a measured value that overcomes the starting dead zone; set it too low and the wheels buzz without turning. The `bytes` font bitmaps below — heart, the arrows for each direction, and smiley — use the same format as in Lesson 1: 16 bytes for 16 columns, letting the dot matrix show a different icon for each action.
+- Straight and turning speeds promoted to constants: change one place and every action changes. Range −255 to +255; 150 is a measured value that overcomes the starting dead zone — too low and the wheels buzz without turning.
+- The `bytes` bitmaps below (heart, direction arrows, smiley) use Lesson 1's format: 16 bytes for 16 columns, giving each action its own icon.
 
-**(4) Driving forward and backward**
+**(4) Drive forward and backward**
 
 ```python
 while True:
@@ -185,9 +184,11 @@ while True:
     time.sleep_ms(500)
 ```
 
-The two parameters of `car.forward(left wheel, right wheel)` are the duty cycles for the left and right wheels; both positive means forward, and here they are equal so the car drives in a straight line. `time.sleep(2)` keeps it moving for 2 seconds, and `car.stop_motor()` zeroes both duty cycles to stop the car — without it the car keeps rushing forward. `sleep_ms(500)` is the pause between two segments. For backward motion, replace `car.forward` with `car.back(SPEED_RUN, SPEED_RUN)`; the library inverts the direction pins internally and everything else stays the same.
+- `car.forward(left, right)` takes the duty cycles of the left and right wheels; both positive means forward, equal here means a straight line.
+- `time.sleep(2)` keeps it moving for 2 s; `car.stop_motor()` zeroes both duty cycles — omit it and the car keeps rushing forward. `sleep_ms(500)` is the pause between segments.
+- Backward: replace `car.forward` with `car.back(SPEED_RUN, SPEED_RUN)`; the library inverts the direction pins internally and everything else stays the same.
 
-**(5) Turning in place**
+**(5) Turn in place**
 
 ```python
     print('Turn right in place')
@@ -197,9 +198,10 @@ The two parameters of `car.forward(left wheel, right wheel)` are the duty cycles
     car.stop_motor()
 ```
 
-`car.right()` / `car.left()` drive the two wheels in opposite directions (turning right means the left wheel goes forward and the right wheel goes backward), so the car spins in place instead of driving a wide arc; the two parameters are still the left and right wheel speeds. After 1.5 seconds of turning you must call `car.stop_motor()`, otherwise it keeps turning. To turn about half a circle more, increase `sleep_ms(1500)`.
+- `car.right()` / `car.left()` drive the two wheels in opposite directions (right turn: left wheel forward, right wheel backward), so the car spins in place instead of a wide arc; parameters are still left/right speeds.
+- After 1.5 s of turning you must call `car.stop_motor()` or it keeps turning; raise `sleep_ms(1500)` to turn about half a circle more.
 
-**(6) Duty-cycle speed-control demo**
+**(6) Duty-cycle speed sweep**
 
 ```python
     # Speed sweep: duty 0 -> 255 -> 0 with the matrix scrolling in sync
@@ -212,7 +214,8 @@ The two parameters of `car.forward(left wheel, right wheel)` are the duty cycles
         time.sleep_ms(20)
 ```
 
-`range(0, 256, 5)` raises the duty cycle from 0 to 255 in steps of 5, and `car.forward(duty, duty)` feeds the value straight to both wheels, so the car speeds up smoothly with the duty cycle; `car.forward` is used here because it also sets the direction to forward. The value is updated every 20 ms, and `step` cycles through 0 to 15 with the duty cycle, slicing and wrapping `heart` so the heart scrolls. Deceleration uses `range(255, -1, -5)` in reverse. If the demo feels too slow, reduce `sleep_ms(20)`.
+- `range(0, 256, 5)` raises duty from 0 to 255 in steps of 5, fed to both wheels via `car.forward(duty, duty)` — used because it also sets the direction forward; the car speeds up smoothly.
+- Updated every 20 ms; `step` cycles 0 to 15 with the duty, slicing and wrapping `heart` so it scrolls. Deceleration reverses with `range(255, -1, -5)`; lower `sleep_ms(20)` if the demo feels too slow.
 
 #### **8. Expected Behavior:**
 After power-on the smiley is displayed and the car stays stopped; one second later the loop starts and executes in order:

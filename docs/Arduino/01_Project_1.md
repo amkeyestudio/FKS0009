@@ -6,9 +6,6 @@
 
 From a distance it is a picture; up close, nothing but dots. The 8×16 panel on the front of the car is how it talks to you — a heart when it sets off, an exclamation mark when something gets in its way, a smiley when it scores. Lesson 1 leaves the motors and sensors alone and simply brings that face to life.
 
-Here is the puzzle: the panel has 128 LEDs in total, far more than the controller has spare pins. The trick is a driver chip hidden behind the panel that looks after the lights for you. The controller sends out just two lines, one clock and one data, feeding the picture in bit by bit; the panel scans itself column by column at high speed, and your eye fuses it into a steady image.
-
-What you actually send is only 16 bytes, called the **font bitmap**: one byte per column, and the 8 bits inside a byte cover the 8 rows of that column, with the top row mapping to the lowest bit. A frame adds up to 19 bytes and 152 clock bits, and pushing the whole thing through takes about 1.4 ms — far shorter than the 40 ms the human eye can resolve, so the screen appears to light up "all at once". This lesson provides two bitmaps, a heart and a smiley, and finally sets the smiley scrolling sideways.
 
 #### **2. Parts List:**
 The parts used in this lesson:
@@ -165,14 +162,16 @@ void IIC_end() {
 ```
 
 #### **7. Code Explanation:**
-**(1) Two signal lines**
+
+**(1) Two signal lines, no hardware I2C**
 
 ```cpp
 #define CLK_Pin 9   // Clock, connect to module CLK
 #define DIN_Pin 8   // Data, connect to module DIN
 ```
 
-The dot matrix does not use hardware I2C — just two ordinary IO pins: CLK is the clock and DIN is the data. The three functions below flip these two lines manually with `digitalWrite` to produce the timing the panel recognizes, an approach known as software-simulated I2C.
+- The dot matrix uses two ordinary IO pins, not hardware I2C: CLK is the clock, DIN is the data.
+- The three functions below flip these two lines with `digitalWrite()` to generate the timing the panel recognizes — software-simulated I2C.
 
 **(2) Two font bitmaps, 16 bytes each**
 
@@ -183,9 +182,8 @@ unsigned char smile[] = {
 };
 ```
 
-16 columns × 8 rows = 128 LEDs, so the font bitmap has to be 16 bytes: one byte controls one column, the 8 bits in that byte control the 8 rows of the column, and bit0 is at the very top.
-
-`0x00` means the whole column is off; `0x1C` is `0001 1100`, lighting rows 3, 4 and 5. Both pictures are drawn bit by bit like this, not calculated.
+- 16 columns × 8 rows = 128 LEDs, so the bitmap is 16 bytes: one byte per column, its 8 bits the 8 rows, with bit0 at the very top.
+- `0x00` turns a whole column off; `0x1C` is `0001 1100`, lighting rows 3, 4 and 5. Both pictures are drawn bit by bit like this, not calculated.
 
 **(3) setup: pull both lines high, then clear the screen**
 
@@ -204,9 +202,10 @@ void setup() {
 }
 ```
 
-Right after `pinMode`, pull both lines high. That combination is the bus idle state — CLK high, DIN high — so the start condition that follows has a clear contrast to work with. On power on the display buffer holds random values, so send 16 zeroes first to clear it and avoid a flash of garbage before the first frame.
+- Right after `pinMode`, pull both lines high: CLK high + DIN high is the bus idle state, giving the start condition that follows a clear contrast.
+- The display buffer holds random values at power-on, so send 16 zeroes first to avoid a flash of garbage before the first frame.
 
-**(4) The first two phases of loop: heart for 3 s, smiley for 2 s**
+**(4) First two phases: heart 3 s, smiley 2 s**
 
 ```cpp
 void loop() {
@@ -219,9 +218,8 @@ void loop() {
   delay(2000);
 ```
 
-`matrix_display()` takes only about 1 ms to send a whole picture; what really decides how long it stays is the `delay()` that follows. During these two phases the controller can do nothing but wait — Lesson 15 will rewrite this using `millis()` timing.
-
-With the first two phases plus the scrolling, one round of `loop()` takes about 3 + 2 + 2.4 ≈ 7.4 seconds.
+- `matrix_display()` takes only about 1 ms to send a whole picture; the `delay()` that follows decides how long it stays. During these two phases the controller can do nothing but wait — Lesson 15 rewrites this with `millis()` timing.
+- With the scrolling, one round of `loop()` takes about 3 + 2 + 2.4 ≈ 7.4 seconds.
 
 **(5) Scrolling: wrap-around with the modulo operator**
 
@@ -237,11 +235,10 @@ With the first two phases plus the scrolling, one round of `loop()` takes about 
   }
 ```
 
-Putting column `i + shift` of `smile` into column `i` shifts the whole picture left by `shift` columns; `% 16` wraps the index back to 0 once it passes 15, so the picture scrolls end to end without leaving a black gap. `shift` counts from 0 to 15, and after moving 16 columns the picture is back where it started.
+- Putting column `i + shift` of `smile` into column `i` shifts the picture left by `shift` columns; `% 16` wraps the index back to 0 once it passes 15, so it scrolls end to end with no black gap. `shift` runs 0 to 15, and after 16 columns the picture is back where it started.
+- 16 steps × `delay(150)` = 2.4 s for one full cycle. Change 150 to 80 and the speed nearly doubles while the picture stays clear — the safest tweak. Change `% 16` to `% 17` and you read past the 16-element `smile[]` into memory outside the array: garbage on screen.
 
-16 scroll steps × `delay(150)` = 2.4 seconds for one full cycle. Changing 150 to 80 nearly doubles the speed while the picture stays clear — the safest tweak you can make. Changing `% 16` to `% 17` goes out of bounds: `smile[]` holds only 16 elements, so you read memory outside the array and the picture turns to garbage.
-
-**(6) `IIC_start()` / `IIC_end()`: a pair of start and stop markers**
+**(6) `IIC_start()` / `IIC_end()`: the start and stop markers**
 
 ```cpp
 void IIC_start() {
@@ -254,9 +251,8 @@ void IIC_start() {
 }
 ```
 
-The start condition is "DIN goes from HIGH to LOW while CLK stays HIGH"; the stop condition is the reverse, "DIN goes from LOW to HIGH while CLK is HIGH". Seeing these two transitions, the chip knows where a command begins and where it ends.
-
-The `delayMicroseconds(3)` calls in between give the chip its setup and hold time. Leave them out and short wires may still work, but as the wires get longer bytes start going missing and the screen shows garbage.
+- Start = DIN goes HIGH→LOW while CLK stays HIGH; stop = DIN goes LOW→HIGH while CLK is HIGH. Seeing these two transitions tells the chip where a command begins and ends.
+- The `delayMicroseconds(3)` gaps give the chip its setup and hold time. Leave them out and short wires may still work, but as wires get longer bytes start going missing and the screen shows garbage.
 
 **(7) `IIC_send()`: least significant bit first**
 
@@ -282,9 +278,8 @@ void IIC_send(unsigned char send_data) {
 }
 ```
 
-The loop runs eight times. Each round pulls CLK low, sets the current bit on DIN, then pulls CLK high — the chip samples on the rising edge.
-
-`send_data & 0x01` picks out the lowest bit and `send_data >> 1` then shifts right, so bits are sent **least significant first**. This order cannot be swapped: sending the most significant bit first inverts every bit of the received byte and leaves garbage on the screen.
+- The loop runs eight rounds: each pulls CLK low, sets the current bit on DIN, then pulls CLK high — the chip samples on the rising edge.
+- `send_data & 0x01` picks out the lowest bit and `send_data >> 1` shifts right, so bits are sent **least significant first**. That order cannot be swapped: sending the most significant bit first inverts every bit of the received byte and leaves garbage on screen.
 
 **(8) `matrix_display()`: four commands write one frame**
 
@@ -312,39 +307,28 @@ void matrix_display(unsigned char matrix_value[]) {
 }
 ```
 
-Three start-send-stop sequences correspond to three commands: `0x40` switches to write-data mode with auto-increment address, `0xC0` positions the write pointer at column 0 of the display buffer, and `0x8A` turns the display on and sets the brightness (`0x88` is dimmest, `0x8F` brightest).
+- Three start-send-stop sequences are three commands: `0x40` switches to write-data mode with auto-increment address, `0xC0` positions the write pointer at column 0 of the display buffer, and `0x8A` turns the display on and sets brightness (`0x88` dimmest, `0x8F` brightest).
+- The 16 bytes in the middle are **sent in the same transfer as `0xC0`, with no new start in between** — the auto-increment address from `0x40` drops them into the 16 columns. Call `IIC_start()` before every byte and only the first column lights.
+- One frame is 19 bytes (1 + 1 + 16 + 1) = 152 clock ticks; each bit takes three ~3 µs steps, about 9 µs, so one frame is about 1.4 ms — far below the eye's 40 ms resolution, which is why the whole panel appears lit at once.
+- `0x8A` → `0x8F` is noticeably brighter but draws more current; `0x88` is the dimmest, comfortable to look at at night.
 
-The 16 bytes in the middle are **sent as part of the same transfer as `0xC0`, with no new transmission in between** — the auto-increment address set by `0x40` drops them into the 16 columns. This is the easiest place to go wrong: call `IIC_start()` before every byte and only the first column will light up.
+#### **8.Drawing your own pattern: an online font bitmap tool**
 
-One frame is 19 bytes in all (1 + 1 + 16 + 1), or 19 × 8 = 152 clock ticks. Each bit takes three steps in `IIC_send()`, 3 µs per step, so one bit is about 9 µs and one frame about 1.4 ms — much shorter than the 40 ms the human eye can resolve, which is why the whole panel appears to light up at once.
-
-Change `0x8A` to `0x8F` and the panel gets noticeably brighter, though the current draw rises as well; `0x88` is the dimmest setting, comfortable to look at at night.
-
-#### 8.Drawing your own pattern: an online font bitmap tool
-
-The 16 bytes in `heart[]` and `smile[]` were not calculated — they were clicked together in an online tool at [dotmatrixtool.com](http://dotmatrixtool.com/).
-
-When you open it, the middle is a 16×16 grid. Under the grid are the `Generate` and `Clear` buttons, and beneath them a row of four drop-down boxes: `Width`, `Height`, `Byte Order` and `Endian`.
+- The 16 bytes in `heart[]` and `smile[]` were not calculated — they were clicked together in an online tool at [dotmatrixtool.com](http://dotmatrixtool.com/).
+- The middle is a 16×16 grid; under it are the `Generate` and `Clear` buttons, then a row of four drop-down boxes: `Width`, `Height`, `Byte Order` and `Endian`.
 
 ![](media/matrix_tool_ui.png)
-
-**Step 1: change the grid to 8 rows by 16 columns.** Set `Width` to 16 and `Height` to 8; the grid turns from a square into a wide strip and the status line below changes to `16px by 8px, column major, little endian.`.
-
-This default **column-major + little-endian** layout is exactly the format the code wants: the 16 bytes correspond in order to the 16 columns, and bit0 of each byte is the top row. So the `Byte Order` and `Endian` boxes can be left untouched.
+- **Step 1: change the grid to 8 rows by 16 columns.** Set `Width` to 16 and `Height` to 8; the grid turns from a square into a wide strip and the status line below reads `16px by 8px, column major, little endian.`.
+- The default **column-major + little-endian** layout is exactly the format the code wants: the 16 bytes correspond in order to the 16 columns, and bit0 of each byte is the top row. Leave `Byte Order` and `Endian` untouched.
 
 ![](media/matrix_tool_size.png)
-
-**Step 2: left-click to light a cell, right-click to erase it.** Each left-click lights one cell; if you click the wrong one, right-click (or Ctrl + left-click) to erase it. Try copying the 16 bytes of `smile[]` from the code first and see whether the smiley reappears — once you have done that, the format of **one byte per column with bit0 at the top** needs no memorizing.
-
-**Step 3: click Generate to get the data.** Once your drawing is ready, click `Generate` and a block of `const uint8_t data[] = {...}` appears at the bottom of the page; inside the brackets are the 16 hexadecimal bytes.
+- **Step 2: left-click to light a cell, right-click to erase it.** Each left-click lights one cell; a right-click (or Ctrl + left-click) erases a wrong one. Try copying the 16 bytes of `smile[]` from the code first and see whether the smiley reappears — then **one byte per column with bit0 at the top** needs no memorizing.
+- **Step 3: click `Generate` to get the data.** A block of `const uint8_t data[] = {...}` appears at the bottom of the page, with the 16 hexadecimal bytes inside the brackets.
+- Copy those 16 bytes into `smile[]` in the code, compile and upload again, and the dot matrix will show your drawing.
 
 ![](media/matrix_tool_gen.png)
-
-Copy those 16 bytes into `smile[]` in the code, compile and upload again, and the dot matrix will show your drawing.
-
 Two spots that commonly trip people up:
-
-- The tool provides the type `const uint8_t` while this lesson's code uses `unsigned char`. On the ESP32 the two are equivalent, so **change only the contents of the array** — the type and the array name need no change.
+- The tool provides `const uint8_t` while this lesson's code uses `unsigned char`. On the ESP32 the two are equivalent, so **change only the contents of the array** — the type and the array name need no change.
 - Don't drop the semicolon at the end of the array; without it the compile fails immediately.
 
 > The output generated in the third figure is exactly where `smile[]` in the code came from — use it to check your answer.

@@ -2,13 +2,8 @@
 
 #### **1. Introduction:**
 
-Put the car on a black track, press reset, and it completes a lap on its own: fast on the straights, slowing the inner wheel on gentle curves to hug the line again, and reversing the inner wheel on right-angle corners to pivot around. The previous lesson only printed the five readings to the Shell; now those readings actually drive the car.
+Put the car on a black track, press reset, and it completes a lap on its own: fast on the straights, slowing the inner wheel on gentle curves to hug the line again, and reversing the inner wheel at a right-angle corner to pivot around. The previous lesson only printed the five readings to the Shell; now those readings actually drive the car, and even a lost line can be searched out.
 
-Which side the line is on is decided entirely by the five probes under the car. Five 0s and 1s make 32 combinations, of which a dozen or so show up in a real run, and each one maps to a pair of wheel speeds: both wheels at the same speed when the line is centered; slow the inner wheel and keep the outer one going when it drifts a little; reverse the inner wheel when it drifts a lot, to twist the body back.
-
-Losing the line has a remedy too. Seams, reflections, and the nose lifting through a corner can all make the five probes read white at the same time; the car remembers whether the line was last on the left or on the right and keeps searching in that direction for 1.5 seconds — if it finds the line it carries on, if not it stops.
-
-With the car running straight along the line, push it to one side and it steers itself back; cut a gap in the line and it charges along its previous heading for 1.5 seconds before stopping and giving up.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -124,7 +119,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the board-level library, initializing line tracking and motors**
+**(1) Import library, init tracking and motors**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -135,9 +130,10 @@ car.Motor_init()
 car.Line_init(9, 8)
 ```
 
-`MiniTrackedTankRobot` packs the motors, line tracking and servo into one class; `car.Motor_init()` sets up the motor pins first, then `car.Line_init(9, 8)` tells the library that the line-tracking SCL is on IO9 and SDA on IO8 — the order cannot be reversed. If you rewire it, change these two numbers.
+- `MiniTrackedTankRobot` packs motors, line tracking and the servo into one class; `car.Motor_init()` sets up the motor pins first, then `car.Line_init(9, 8)` sets tracking SCL on IO9 and SDA on IO8.
+- The order cannot be reversed; change these two numbers if you rewire it.
 
-**(2) Speed constants, line-lost state and the start-up delay**
+**(2) Speed constants, lost state, start delay**
 
 ```python
 BASE_SPEED = 115           # Base speed for driving straight
@@ -152,9 +148,11 @@ print('Line tracking started')
 time.sleep(2)              # Same as the Arduino version: start tracking 2 seconds after power-on
 ```
 
-The three speed constants are gathered at the top, so tuning how fast the car goes only means changing these lines: `BASE_SPEED` rules the straights, while `RECOVER_IN/OUT` rule the inner-wheel reverse and outer-wheel forward speeds in a sharp turn. `last_dir` remembers which side the line was last on, and `lost_start` records when the line was lost, with 0 meaning it is not lost. Starting with `car.stop_motor()` and then `sleep(2)` gives you two seconds to get your hands clear so the car does not shoot off the moment it powers up.
+- Three speed constants at the top: `BASE_SPEED` rules the straights, `RECOVER_IN` / `RECOVER_OUT` the inner-wheel reverse and outer-wheel forward speeds in a sharp turn.
+- `last_dir` remembers which side the line was last on (0 straight, 1 left, 2 right); `lost_start` records when the line was lost, with 0 meaning not lost.
+- Starting with `car.stop_motor()` and then `sleep(2)` gives two seconds to get your hands clear so the car does not shoot off at power-on, same as the Arduino version.
 
-**(3) Packing the five readings into a five-bit binary number**
+**(3) Pack five readings into 5 bits**
 
 ```python
     A, B, C, D, E = car.Line_get()
@@ -164,9 +162,11 @@ The three speed constants are gathered at the top, so tuning how fast the car go
         lost_start = 0     # On the line: clear the lost-line timer
 ```
 
-`car.Line_get()` returns the 0/1 value of all five probes at once, and shifting and OR-ing them together builds a `state` from 0 to 31: A is the most significant bit and E the least significant, so you can see which channels are on the line from where the 1s are. Every decision below looks only at this one number. As long as `state` is not 0 (still on the line), `lost_start` is reset to zero, which cancels the current line-lost timing.
+- `car.Line_get()` returns the 0/1 value of all five probes; shifting and OR-ing builds a `state` from 0 to 31, A the most significant bit and E the least, so the 1s show which channels are on the line.
+- Every decision below looks only at this one number.
+- While `state != 0` (still on the line), `lost_start` is reset to 0, canceling the current line-lost timing.
 
-**(4) Driving straight when centered and correcting left in stages**
+**(4) Straight, then staged left corrections**
 
 ```python
     if state in (0b00100, 0b01110, 0b11111):
@@ -186,9 +186,11 @@ The three speed constants are gathered at the top, so tuning how fast the car go
         last_dir = 1
 ```
 
-The two arguments of `car.drive(left, right)` are the left and right wheel speeds, and a negative value means reverse. When the middle three channels are on the line (`0b00100` and so on) the car is centered, so both wheels run at the same speed. Drifting left is corrected in three stages by severity: first drop the left wheel to 85 for a gentle correction, then with a bigger offset drop the left wheel to 45 and raise the right to 125, and in the worst case reverse the left wheel at 95 while the right runs forward at 125 to pivot the car left in place. Each stage records `last_dir = 1` so that the line-lost search later knows which way to look. Changing these speeds changes how sharply the car steers.
+- `car.drive(left, right)` takes left and right wheel speeds, negative means reverse; middle three channels on the line (`0b00100` etc.) means centered, both wheels at `BASE_SPEED`.
+- Drifting left, corrected in three stages: left wheel down to 85 (gentle); then left to 45 with right up to 125; worst case left reverses at 95 (`-RECOVER_IN`) while right runs forward at 125 to pivot left in place.
+- Each stage records `last_dir = 1` so the lost-line search knows which way to look; changing these speeds changes how sharply the car steers.
 
-**(5) Correcting right in stages**
+**(5) Staged right corrections**
 
 ```python
     elif state == 0b00110:
@@ -204,9 +206,10 @@ The two arguments of `car.drive(left, right)` are the left and right wheel speed
         last_dir = 2
 ```
 
-Correcting to the right is exactly symmetrical: the right wheel drops to 85, then to 45, and finally reverses at 95 while the left wheel stays put or rises to 125, with `last_dir` set to 2. Note that the argument order of `car.drive()` is `car.drive(left, right)`; swap them and the car turns the wrong way.
+- Exactly symmetrical: right wheel drops to 85, then to 45, then reverses at 95 while the left holds or rises to 125, with `last_dir = 2`.
+- Argument order of `car.drive()` is `car.drive(left, right)`; swap them and the car turns the wrong way.
 
-**(6) Searching for the lost line and the control period**
+**(6) Search for lost line, control period**
 
 ```python
     elif state == 0b00000:
@@ -229,7 +232,10 @@ Correcting to the right is exactly symmetrical: the right wheel drops to 85, the
     time.sleep_ms(5)
 ```
 
-All five at 0 means the line is lost, and the first time this branch is entered `time.ticks_ms()` records the moment. `time.ticks_diff()` then measures how long ago that was: under 1500 ms the car keeps turning in the remembered direction to look for the line, and beyond that it calls `car.stop_motor()` and gives up. `ticks_ms/ticks_diff` are the MicroPython standard-library millisecond timers, and they compute the difference correctly even across an overflow. Transition states that are not listed (such as `0b01111`) do nothing at all, keeping the previous motor command so the body does not jitter and stall. Finally `sleep_ms(5)` fixes a 5 ms control period; make it smaller for sharper steering, larger for steadier but slower reactions.
+- All five at 0 means the line is lost; the first time this branch is entered `time.ticks_ms()` records the moment.
+- `time.ticks_diff()` measures how long ago: under 1500 ms keep turning in the remembered direction (`last_dir` 1 = line was on the left, 2 = on the right, 0 = was straight, stop); beyond that `car.stop_motor()` gives up. `ticks_ms/ticks_diff` are MicroPython's standard-library ms timers and compute the difference correctly across overflow.
+- Unlisted transition states (e.g. `0b01111`) do nothing, keeping the previous motor command so the body does not jitter and stall.
+- `sleep_ms(5)` fixes a 5 ms control period: smaller for sharper steering, larger for steadier but slower reactions.
 
 #### **8. Expected Behavior:**
 The Shell below Thonny prints **Line following started** once at the beginning and nothing afterwards — the main loop contains no `print()`, and the 5 ms cycle is left to the motors.

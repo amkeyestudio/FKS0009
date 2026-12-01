@@ -4,13 +4,8 @@
 
 ![](media/intro_12.jpg)
 
-The dot matrix from Lesson 1 could only loop a few hard-coded patterns; now it becomes a marquee screen: your phone joins the same Wi-Fi as the car, you open the board's address in a browser, type a message, tap send, and it scrolls across the matrix.
+The dot matrix from Lesson 1 could only loop a few hard-coded patterns; now it becomes a message board: your phone joins the same Wi-Fi as the car, you open the board's address in a browser, type a message, tap send, and it scrolls across the dots.
 
-This screen is only 16 columns wide. One letter takes 5 columns in the font, plus 1 column of spacing makes 6, so a screen holds two characters at most — anything longer has to scroll, otherwise you only see half of it. The scroll advances one column every 120 milliseconds, which is just about the right pace to read.
-
-The font is the real star behind the scenes: 26 letters plus 10 digits, 5 columns per character, one byte per column. To change the lettering you change those bytes.
-
-After power-on the Shell prints the address the board has been given; open it on a phone on the same Wi-Fi and you get an input box and a send button. Send HI and it sits centered and still; send LOVE and it scrolls from right to left, then leaves a stretch of blank columns before starting over.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -265,7 +260,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the libraries and the network module**
+
+**(1) The two new libraries**
 
 ```python
 import network
@@ -274,9 +270,11 @@ from mini_tracked_tank_robot import MiniTrackedTankRobot
 from mini_tracked_tank_robot_web import WebServer
 ```
 
-Two more libraries than in Lesson 1: `network` is MicroPython's built-in Wi-Fi module, which gets the board onto the router, and `WebServer` comes from `mini_tracked_tank_robot_web`, which already wraps the web service. Both `.py` files have to be uploaded to `lib/` on the board first; miss one and you get an `ImportError`.
+- Two more libraries than in Lesson 1: `network` is MicroPython's built-in Wi-Fi module, which gets the board onto the router.
+- `WebServer` comes from `mini_tracked_tank_robot_web` and wraps the web service.
+- Both `.py` files have to be uploaded to `lib/` on the board first; miss one and you get an `ImportError`.
 
-**(2) Initializing the dot matrix and the marquee state**
+**(2) Dot matrix and marquee state**
 
 ```python
 car = MiniTrackedTankRobot()
@@ -289,9 +287,11 @@ last_scroll = 0
 need_redraw = True
 ```
 
-`car.Matrix_init(CLK_PIN, DIN_PIN)` puts CLK on IO9 and DIN on IO8, the same dot matrix as in Lesson 1. `msg` holds the string currently being displayed and starts as `HELLO`; `scroll_pos` is the scrolling start offset, `last_scroll` records when the last scroll happened, and `need_redraw` is a switch — a new string sets it to `True` so the main loop redraws once.
+- `car.Matrix_init(CLK_PIN, DIN_PIN)` puts CLK on IO9 and DIN on IO8, the same dot matrix as in Lesson 1.
+- `msg` holds the string on display and starts as `HELLO`; `scroll_pos` is the scroll start offset and `last_scroll` records the last scroll time.
+- `need_redraw` is a switch: a new string sets it to `True` so the main loop redraws once.
 
-**(3) The 5×7 font: 5 columns per character**
+**(3) The 5×7 font**
 
 ```python
 # 5x7 font: 5 columns per character, one byte per column, bit0 is the top row
@@ -300,9 +300,11 @@ FONT = [
     (0x7E, 0x11, 0x11, 0x11, 0x7E),  # A
 ```
 
-The font is a list where indices 0–25 hold the letters, 26–35 the digits and 36 the space, exactly matching what `char_index()` returns. Each character is 5 bytes (a tuple), one byte per column, with bit0 as the top row — the same idea as the 16-byte glyphs in Lesson 1, only scaled down from **one whole screen of picture** to **one character in 5 columns**. To change the lettering, change these hexadecimal values.
+- The font is a list: indices 0–25 hold the letters, 26–35 the digits and 36 the space, exactly matching what `char_index()` returns.
+- Each character is 5 bytes (a tuple), one byte per column, with bit0 as the top row.
+- The same idea as the 16-byte glyphs in Lesson 1, only scaled down from **one whole screen of picture** to **one character in 5 columns**; change the hexadecimal values to change the lettering.
 
-**(4) Splitting text into columns of glyphs**
+**(4) Splitting text into columns**
 
 ```python
 def char_index(c):
@@ -325,9 +327,11 @@ def get_column(idx):
     return FONT[char_index(msg[char_idx])][col_idx]
 ```
 
-`char_index()` converts a letter or digit into a font index. `get_column(idx)` is the heart of it: it treats the whole sentence as one very long **strip of columns**, and given any column number `idx` it works out with `//6` which character that belongs to and with `%6` which column of that character it is (each character occupies 6 columns = 5 columns of glyph + 1 blank). Anything outside the range, or falling in the gap between characters, returns 0 (LED off). Scrolling only changes the starting point it reads from; the glyphs themselves never move.
+- `char_index()` converts a letter or digit into a font index.
+- `get_column(idx)` is the heart: it treats the whole sentence as one long **strip of columns**; `//6` gives the character and `%6` the column within it (each character takes 6 columns = 5 of glyph + 1 blank).
+- An index out of range or in the gap between characters returns 0 (LED off); scrolling only changes the starting point, the glyphs themselves never move.
 
-**(5) Two ways of rendering: centered static and horizontal scroll**
+**(5) Centered static and scrolling**
 
 ```python
 def send_frame(cols):
@@ -355,9 +359,12 @@ def render_frame(pos):
     send_frame(cols)
 ```
 
-Each frame builds a 16-element `bytearray` and fills it column by column. `render_static()` works out the centered start `start_col`, so a short message sits in the middle of the screen; `render_frame(pos)` takes 16 consecutive columns starting at `pos`, and incrementing `pos` by one shifts everything left by one column. When `MIRROR_X` is `True`, `send_frame()` reverses the 16 columns to suit a matrix module with reversed column order — if the text comes out mirrored, set it to `True`. Finally everything is converted to `bytes` and handed to `car.Matrix_display()`.
+- Each frame builds a 16-element `bytearray` and fills it column by column.
+- `render_static()` computes the centered start `start_col`, so a short message sits in the middle; `render_frame(pos)` takes 16 columns from `pos`, and each increment of `pos` shifts left one column.
+- When `MIRROR_X` is `True`, `send_frame()` reverses the 16 columns for a matrix with reversed column order — if the text comes out mirrored, set it to `True`.
+- Finally everything is converted to `bytes` and handed to `car.Matrix_display()`.
 
-**(6) The web part: it only hands the text over**
+**(6) The web part only hands over text**
 
 ```python
 def on_index(params):
@@ -378,9 +385,10 @@ def on_msg(params):
     return 'OK'
 ```
 
-This is the standard way of using the `WebServer` library and not the focus of this lesson; knowing what it does is enough: `route()` ties a URL to a function, the function is called when the browser visits that URL, and its return value goes straight back to the browser. `/` goes to `on_index()` which returns the whole HTML page, and `/msg?t=...` goes to `on_msg()`.
-
-`params` is the dictionary of URL parameters the library has parsed for you. The few lines inside `on_msg()` are the ones that matter for the display: strip the spaces, convert to uppercase (the font holds uppercase letters and digits only), turn anything that is not a letter or a digit into a space as a placeholder, and cut anything longer than 24 characters. Once that is done it updates `msg`, resets the scroll position, turns the redraw flag on and returns `'OK'`.
+- This is the standard `WebServer` pattern and not the focus of the lesson: `route()` ties a URL to a function, and its return value goes straight back to the browser.
+- `/` goes to `on_index()` which returns the whole page; `/msg?t=...` goes to `on_msg()`. `params` is the dictionary of URL parameters the library has parsed for you.
+- The lines inside `on_msg()` that matter for the display: strip the spaces, convert to uppercase (the font holds uppercase letters and digits only), turn anything that is not a letter or a digit into a space as a placeholder, and cut anything longer than 24 characters.
+- Then update `msg`, reset the scroll position, turn the redraw flag on and return `'OK'`.
 
 ```python
 wlan = network.WLAN(network.STA_IF)
@@ -398,13 +406,12 @@ server.route('/', on_index)
 server.route('/msg', on_msg)
 ```
 
-The Wi-Fi lines are boilerplate: `STA_IF` is client mode, which makes the board join a router the way a phone does; it counts as connected only when `isconnected()` is true, and `ifconfig()[0]` fetches the board's IP so it can be printed. The address may change on every power-on, so trust whatever the Shell prints.
+- `STA_IF` is client mode, which makes the board join a router the way a phone does; it counts as connected only when `isconnected()` is true.
+- `ifconfig()[0]` fetches the board's IP; it may change on every power-on, so trust whatever the Shell prints.
+- `WebServer(80)` serves on port 80 (browsers default to it, so the address needs no `:80`), and the two `route()` calls bind the home page and the submit endpoint; add another `route()` in the same style for a new endpoint.
+- The real work is what follows: how that text becomes a picture on the 16-column dot matrix.
 
-The last three lines are what wires up the web pages: `WebServer(80)` starts the service on port 80 (browsers connect there by default, which is why the address needs no `:80`), and the two `route()` calls bind the home page and the submit endpoint. To add another endpoint, add another `route()` in the same style.
-
-The real work is what follows: how that text becomes a picture on the 16-column dot matrix.
-
-**(7) The main loop: choosing between static and scrolling**
+**(7) Static or scrolling in the main loop**
 
 ```python
 while True:
@@ -428,7 +435,10 @@ while True:
     scroll_pos = (scroll_pos + 1) % (text_width(msg) + 16)
 ```
 
-Every round calls `server.handle()` first, otherwise nobody handles the web requests. `text_width()` works out how many columns the whole message takes: 16 or fewer goes into the static branch, which draws once only when `need_redraw` is true and then clears the switch so the frame is not redrawn every cycle. More than 16 goes into the scrolling branch: `ticks_diff()` provides non-blocking timing, so the loop skips while `SCROLL_MS` (120 ms) has not elapsed and only advances one column when it has. `scroll_pos` wraps with a modulo, and the `+ 16` is there so the message scrolls fully off the screen with a stretch of blank columns before it starts again, instead of the end butting straight against the start. Adjusting `SCROLL_MS` changes the scrolling speed.
+- Every round calls `server.handle()` first, otherwise nobody handles the web requests.
+- `text_width()` counts the columns: 16 or fewer goes to the static branch, which draws once only when `need_redraw` is true and then clears the switch so the frame is not redrawn every cycle.
+- More than 16 goes to the scrolling branch: `ticks_diff()` provides non-blocking timing, so the loop skips until `SCROLL_MS` (120 ms) has elapsed and only then advances one column.
+- `scroll_pos` wraps with a modulo, and the `+ 16` lets the message scroll fully off with a stretch of blank columns before it starts again; adjust `SCROLL_MS` to change the speed.
 
 #### **8. Expected Behavior:**
 After power-on the Shell prints: `Marquee display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)

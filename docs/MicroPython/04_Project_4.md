@@ -4,13 +4,8 @@
 
 ![](media/intro_04.jpg)
 
-The ultrasonic sensor as eyes, the servo as a neck, the motors as legs, and the dot matrix as a face — for the first time all four components appear together: the car looks at the road itself and decides for itself which way to go around.
+The ultrasonic module as eyes, the servo as a neck, the motors as legs, and the dot matrix as a face — for the first time all four components appear together: the car looks at the road itself and decides which way to go around. It follows a single rule: anything within 15 cm ahead counts as an obstacle, so it stops, measures each side in turn, and heads toward whichever side is more open.
 
-There is only one rule: anything within 15 cm ahead counts as an obstacle. Beyond that line the car does not push on; it stops, turns the pan-tilt to each side to measure once, and heads toward whichever side is more open. Between the two measurements it waits 300 milliseconds so the servo can settle, and only then does the reading count.
-
-Eight actions follow one after another: drive straight, measure, stop, look left, look right, compare, turn, return to center. Once the order is clear, writing the code is straightforward.
-
-A single book standing in front of the car is enough to try it: when the way ahead is clear the car drives straight and the dot matrix shows a heart; push it to within 15 cm of the book and it stops, the exclamation mark flashes once, the pan-tilt first turns to one side and the dot matrix switches to the look-left icon, then it turns to the other side and switches to look-right. After comparing both sides it turns for half a second toward the side with more space, returns to center, and keeps going. Move the book to the other side of the car and it will go around in the opposite direction.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -133,7 +128,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the board-level library and initializing four paths**
+**(1) Import the library, init four paths**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -146,15 +141,17 @@ car.Servo_init(42)
 car.Matrix_init(9, 8)
 ```
 
-After creating the `car` object, four components are initialized in turn: `car.Motor_init()` handles the wheels, `car.Ultrasonic_init(13, 12)` sets Trig/Echo, `car.Servo_init(42)` puts the pan-tilt servo signal pin on IO42, and `car.Matrix_init(9, 8)` sets the dot matrix CLK/DIN. This is the first lesson where all four appear together, and any component you forget to initialize simply will not move.
+- After creating the `car` object, initialize four components in turn: `car.Motor_init()` for the wheels, `car.Ultrasonic_init(13, 12)` for Trig/Echo, `car.Servo_init(42)` putting the pan-tilt signal pin on IO42, and `car.Matrix_init(9, 8)` for CLK/DIN.
+- First lesson where all four appear together; any component you forget to initialize simply will not move.
 
-**(2) Obstacle threshold and font bitmaps**
+**(2) Obstacle threshold, font bitmaps**
 
 ```python
 CLOSE_DISTANCE = 15        # Anything closer than 15 cm counts as an obstacle
 ```
 
-How close **counts as an obstacle** is promoted to a constant, and changing it changes the sensitivity: a larger value makes the car dodge earlier, a smaller one makes it react only when closer. The four `bytes` font bitmaps below — heart, alert (exclamation mark), look_left, and look_right — correspond to the four expressions for driving straight, hitting an obstacle, and looking left and right, in the same format as Lesson 1. `car.stop_motor()` and `car.Matrix_display(heart)` before the loop make the car stop and show the heart first.
+- `CLOSE_DISTANCE = 15` promotes how close **counts as an obstacle** to a constant: larger makes the car dodge earlier, smaller makes it react only when closer.
+- Four `bytes` bitmaps (heart, alert/exclamation mark, look_left, look_right) match driving straight, hitting an obstacle, and looking left and right, in Lesson 1's format; `car.stop_motor()` and `car.Matrix_display(heart)` before the loop start stopped with a heart.
 
 **(3) Ranging and branching**
 
@@ -166,9 +163,10 @@ while True:
     if distance <= CLOSE_DISTANCE:
 ```
 
-Each round first reads the front distance with `car.Ultrasonic_distance()`, stores it in `distance`, and prints it to the Shell. Then `if distance <= CLOSE_DISTANCE` branches: far enough falls through to the `else` below and drives straight, close enough enters this branch and avoids the obstacle. The threshold is kept in a constant, so this line only compares; changing the sensitivity does not require touching the condition.
+- Each round reads the front distance with `car.Ultrasonic_distance()`, stores it in `distance`, and prints it to the Shell.
+- `if distance <= CLOSE_DISTANCE` branches: far enough falls through to `else` and drives straight, close enough enters this branch and avoids the obstacle. The threshold is a constant, so this line only compares and tuning needs no change here.
 
-**(4) Stopping with an alert, and turning the pan-tilt to one side**
+**(4) Stop with alert, look left**
 
 ```python
         car.stop_motor()
@@ -182,9 +180,11 @@ Each round first reads the front distance with `car.Ultrasonic_distance()`, stor
         left_distance = car.Ultrasonic_distance()
 ```
 
-Once an obstacle is confirmed, `car.stop_motor()` stops the car and `car.Matrix_display(alert)` shows the exclamation mark. Then `car.Servo_set_angle(180)` turns the pan-tilt to the left side of the car, and `sleep_ms(300)` waits for the servo to reach the position before measuring — without that wait the servo is still turning and you measure the diagonal direction instead. The reading on this side is stored in `left_distance`, so the angle and the variable name correspond one-to-one and the side selection below can read it directly by name.
+- Once an obstacle is confirmed, `car.stop_motor()` stops the car and `car.Matrix_display(alert)` shows the exclamation mark.
+- `car.Servo_set_angle(180)` turns the pan-tilt to the car's left; `sleep_ms(300)` waits for the servo to reach position — without it you measure the diagonal direction instead.
+- The reading is stored in `left_distance`, so angle and variable name correspond one-to-one and the side selection below reads it directly by name.
 
-**(5) Measuring the other side and returning to center**
+**(5) Measure right, return to center**
 
 ```python
         car.Matrix_display(look_right)
@@ -196,9 +196,10 @@ Once an obstacle is confirmed, `car.stop_motor()` stops the car and `car.Matrix_
         car.Servo_set_angle(90)
 ```
 
-`car.Servo_set_angle(0)` turns to the other side to measure `right_distance`, again waiting 300 ms. `time.sleep_ms(100)` leaves an interval between the two ultrasonic measurements. After measuring, `car.Servo_set_angle(90)` returns the pan-tilt to center so that the ultrasonic sensor does not look sideways during the next straight run.
+- `car.Servo_set_angle(0)` turns to the other side to measure `right_distance`, again with a 300 ms wait.
+- `time.sleep_ms(100)` leaves an interval between the two ultrasonic measurements; `car.Servo_set_angle(90)` re-centers the pan-tilt so the sensor does not look sideways on the next straight run.
 
-**(6) Comparing the two sides and turning towards the wider one**
+**(6) Choose the wider side**
 
 ```python
         if right_distance > left_distance:
@@ -208,7 +209,8 @@ Once an obstacle is confirmed, `car.stop_motor()` stops the car and `car.Matrix_
         time.sleep_ms(500)
 ```
 
-Whichever side reads larger is the more open one, so the car turns that way: `car.right(255, 255)` / `car.left(255, 255)` spin in place at full speed for 500 ms, and the longer the time the more it turns. The other `else` branch is `car.forward(150, 150)` for driving straight when there is no obstacle, with the heart kept on the dot matrix. `time.sleep_ms(100)` at the end of the loop sets the measurement rhythm.
+- The larger reading is the more open side: `car.right(255, 255)` / `car.left(255, 255)` spin in place at full speed for 500 ms, and longer means more turn.
+- The other `else` branch is `car.forward(150, 150)` for straight driving with no obstacle, heart kept on the matrix; `time.sleep_ms(100)` at the loop end sets the measurement rhythm.
 
 #### **8. Expected Behavior:**
 After power-on the pan-tilt returns to center, the dot matrix shows a heart, the car drives straight, and the Shell prints **Front distance: XX cm** every round:

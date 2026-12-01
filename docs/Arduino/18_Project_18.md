@@ -4,13 +4,8 @@
 
 ![](media/intro_18.jpg)
 
-In Lesson 7 the car followed a line with five infrared sensors pressed to the floor. Now lift the eyes: a camera aimed at the ground sees the line further ahead than a ground-hugging probe can, so the car can start steering before it is already on top of the line.
+In Lesson 7 the car followed a line with five infrared sensors pressed to the floor. Now lift the eyes: a camera aimed at the ground sees the line further ahead than a ground-hugging probe can, so the car can start steering before it is on top of the line. This lesson keeps the line steady by working from the offset the camera reports.
 
-The module still sends no picture — it sends three numbers: how far the line sits from the center of the frame, how tilted it is, and a validity flag that equals 5 only when this frame really saw the line. With two of those you can work out how much the left and right wheels should differ in speed.
-
-The correction uses proportional plus derivative: a big error means a big steering correction, a small error a gentle one; one more term watches how fast the error is changing and eases off early, so the body doesn't overshoot the centerline and swing back and forth. The straight-line base speed is 130, and the correction is capped at ±90.
-
-At power-on the dot matrix shows a pair of eyes; it changes to a smiley only when the line enters view and tracking begins. Lose the line and it searches on the spot using its memory; find it again and it carries on, but if the search times out it stops and shows a frown.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -340,7 +335,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 ```
 
 #### **7. Code Explanation:**
-**(1) Eight parameters define the car's character**
+**(1) Eight parameters**
 
 ```cpp
 #define BASE_SPEED   130  // Base straight-line speed
@@ -354,7 +349,9 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define LOST_TIMEOUT 600  // Line-search timeout (ms)
 ```
 
-`BASE_SPEED 130` is the straight-ahead baseline, to which the left and right wheels add or subtract a correction. `KP 0.4` handles "how much to fix for how much error", and `KD 0.6` handles "ease off when the error is already shrinking". The last three are limits and safeguards, explained one by one below.
+- `BASE_SPEED 130` = straight-ahead baseline; left/right wheels add or subtract a correction.
+- `KP 0.4` = "how much to fix for how much error"; `KD 0.6` = "ease off when the error is already shrinking".
+- The last three are limits and safeguards, explained one by one below.
 
 **(2) Four global states**
 
@@ -365,9 +362,11 @@ unsigned long lostStart = 0;  // Time when line was lost, 0 means not lost
 int curFace = -1;             // Current expression, -1 means not shown
 ```
 
-`lastError` has two jobs: it feeds the derivative calculation and tells the car which way to search when the line is lost. `hasLast` is its companion switch, used in the next section when computing the derivative. `lostStart = 0` specifically means "the line is not lost right now", so the test uses "is it equal to 0" rather than a time difference.
+- `lastError` has two jobs: feeds the derivative calculation and tells the car which way to search when the line is lost.
+- `hasLast` is its companion switch for computing the derivative.
+- `lostStart = 0` means "the line is not lost right now", so the test is "is it equal to 0", not a time difference; `curFace = -1` means no expression shown.
 
-**(3) At the top of `loop()`: fetch two numbers**
+**(3) `loop()`: fetch two numbers**
 
 ```cpp
   aiCam.readSerial();  // Read the serial port each cycle
@@ -376,11 +375,10 @@ int curFace = -1;             // Current expression, -1 means not shown
   int valid  = aiCam.getLineValid();   // Valid flag, 5 means line detected
 ```
 
-`offset` is how far the line sits from the center of the frame, negative for left and positive for right, in pixels. `valid` is the module's confidence flag; `LINE_OK` (equal to 5) means the line really was seen in this frame.
+- `offset` = line distance from frame center in pixels, negative left / positive right; `valid` = confidence flag, `LINE_OK` (5) means the line was really seen.
+- Fetch both: an `offset` value alone is not trustworthy — with no line the module still returns a number (usually the previous residual or 0) — so the decision must use `valid`.
 
-The two must be fetched separately: having an `offset` value does not make it trustworthy — when the module sees no line it still returns a number (usually the previous residual or 0) — so the decision must use `valid`.
-
-**(4) Line recognized: clear the lost-line timer first**
+**(4) Line found: clear lost timer**
 
 ```cpp
   if (valid == LINE_OK) {
@@ -391,9 +389,10 @@ The two must be fetched separately: having an `offset` value does not make it tr
     int error = offset;  // Current error
 ```
 
-`lostStart = 0` must be cleared here, or the timestamp left by a previous lost-line round keeps accumulating and the car is judged as timed out the moment it finds the line again.
+- `lostStart = 0` must be cleared here, or the previous lost-line timestamp keeps accumulating and the car is judged timed out the moment it finds the line again.
+- `showFace(FACE_SMILE)` shows the smiley; `error = offset` is this round's error.
 
-**(5) The derivative term: `hasLast` guards the first frame**
+**(5) Derivative: `hasLast` guards frame 1**
 
 ```cpp
     int dError = 0;
@@ -403,11 +402,10 @@ The two must be fetched separately: having an `offset` value does not make it tr
     }
 ```
 
-`lastError` starts at 0. If the first frame computed `error - lastError` directly and the car happened to be off by −37, you would get a derivative of −37 — not a "rate of change" but a manufactured jolt, and the car would snap sideways. `hasLast` makes the first frame skip the derivative and starts counting from the second.
+- `lastError` starts at 0: computing `error - lastError` on frame 1 with an offset of −37 would give a derivative of −37 — a manufactured jolt, not a rate of change, snapping the car sideways. `hasLast` skips the first frame and starts from the second.
+- `constrain(dError, -D_MAX, D_MAX)` is the first limit: a jumping camera offset (say −10 to +40) would spike the derivative into the hundreds and blow the correction out of the water.
 
-`constrain(dError, -D_MAX, D_MAX)` is the first limit: the camera occasionally spits out a frame with a jumping offset (say from −10 to +40), and without this clamp the derivative would spike into the hundreds and blow the whole correction out of the water.
-
-**(6) Compute the correction, then apply two limits**
+**(6) Correction and two limits**
 
 ```cpp
     // Differential = P x error + D x change in error
@@ -417,11 +415,11 @@ The two must be fetched separately: having an `offset` value does not make it tr
     correction = constrain(correction, -TURN_MAX, TURN_MAX);
 ```
 
-`error * KP` is the proportional term and `dError * KD` the derivative term; only their sum is the correction for this round. The `(int)` cast is needed because `KP` and `KD` are decimals, so the product is a float that must be converted back to an integer before writing to PWM.
+- `error * KP` = proportional term, `dError * KD` = derivative term; only their sum is this round's correction. `(int)` is needed because `KP`/`KD` are decimals and the float product must become an integer before PWM.
+- `TURN_MAX 90` is the second limit: `BASE_SPEED` is 130, so a correction above 130 would give a negative speed — one wheel reversing. Fine for a spin-in-place, but a sudden reversal while tracking twists the car to a stop.
+- ±90 keeps one side between 130 + 90 = 220 and 130 − 90 = 40, so both wheels always turn the same way.
 
-`TURN_MAX 90` is the second limit: `BASE_SPEED` is 130, so a correction above 130 would produce a negative speed — one wheel reversing. That is fine for a spin-in-place but a sudden reversal while tracking twists the car to a stop. Limiting to ±90 keeps one side between 130 + 90 = 220 and 130 − 90 = 40, so both wheels always turn the same way.
-
-**(7) Sign of the correction: left faster, right slower, curves right**
+**(7) Sign: +correction curves right**
 
 ```cpp
     driveMotors(BASE_SPEED + correction, BASE_SPEED - correction);
@@ -430,11 +428,11 @@ The two must be fetched separately: having an `offset` value does not make it tr
     hasLast = true;
 ```
 
-The first argument to `driveMotors` is the left wheel, the second the right. A positive `offset` means the line is on the right of the frame and the nose is pointing left, so you steer right — speed up the left wheel and slow the right, and the nose swings back to the right. A positive correction is exactly that direction.
+- `driveMotors` first argument = left wheel, second = right.
+- Positive `offset` = line on the right of the frame, nose pointing left → steer right: speed up left, slow right, nose swings back. Positive correction is exactly that direction.
+- `lastError` stores this error and `hasLast` is set true for the next round's derivative.
 
-The last two lines are for the next round: `lastError` stores this error and `hasLast` is set true, so the derivative can be computed next time.
-
-**(8) Line lost: search in the direction of the last error**
+**(8) Line lost: search last direction**
 
 ```cpp
     // No line detected: search in the direction of the last error
@@ -446,9 +444,8 @@ The last two lines are for the next round: `lastError` stores this error and `ha
       showFace(FACE_SURPRISE);  // Searching for line
 ```
 
-The `lostStart == 0` test makes sure the timestamp is recorded only once — the first time the line is lost; later rounds still enter but do not re-stamp it.
-
-It uses "which side the line was on the last time it was seen", not "which side it is on now" — right now nothing is visible, so there is no error to speak of. If the line was on the right, turn right to look for it.
+- `lostStart == 0` records the timestamp only once — the first time the line is lost; later rounds enter but do not re-stamp it.
+- Search uses "which side the line was on the last time it was seen", not "which side it is on now" — nothing is visible now, so there is no error; if it was on the right, turn right to look.
 
 **(9) Dead zone and timeout**
 
@@ -467,20 +464,18 @@ It uses "which side the line was on the last time it was seen", not "which side 
     }
 ```
 
-`SEARCH_DEAD = 15` is the dead zone: if the last error was within ±15 the car was already straight, and searching either way is only a guess, so it stops and waits for someone to reposition it.
+- `SEARCH_DEAD = 15`: if the last error was within ±15 the car was already straight; searching either way is a guess, so stop and wait to be repositioned.
+- Not found after `LOST_TIMEOUT 600` ms → give up: much shorter than Lesson 7's 1500 ms because the camera sees further — five on/off sensors wait until the nose is over the line, the camera sees it from about ten centimeters away, so when the line is truly lost the car is already past its end and more turning is useless.
 
-If the line is still not found after `LOST_TIMEOUT 600` ms, give up. That is much shorter than the 1500 ms in Lesson 7 because the camera sees further: five on/off sensors must wait until the nose is over the line to know, while the camera can see it from about ten centimeters away, so by the time the line is truly lost the car is already beyond the end of it and more turning is useless.
-
-**(10) `delay(5)` sets the control period**
+**(10) `delay(5)` = 200 Hz**
 
 ```cpp
   delay(5);  // 5 ms per cycle
 }
 ```
 
-One round is 5 ms, or 200 Hz. Both `KP` and `KD` are tuned around this period — change `delay(5)` to `delay(20)` and the same coefficients will feel "sluggish" because the sampling interval of the derivative has quadrupled. Change the period and you must retune the coefficients.
-
-Tuning the coefficients has an order too: start with `KP` alone, raising it from 0.2 until the car can follow bends but begins to weave; then add `KD` from 0.1 upward and stop when the oscillation visibly shrinks. Adding `KD` first makes the car slow and dull, hiding which coefficient is at fault.
+- One round = 5 ms (200 Hz). `KP` and `KD` are tuned around this period: `delay(20)` quadruples the derivative's sampling interval and makes the same coefficients feel sluggish — change the period and retune.
+- Tuning order: `KP` alone from 0.2 until bends are followed but weaving begins; then `KD` from 0.1 upward until oscillation visibly shrinks. Adding `KD` first makes the car slow and dull, hiding which coefficient is at fault.
 
 #### **8. Expected Behavior:**
 

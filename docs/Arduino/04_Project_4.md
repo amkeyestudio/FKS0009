@@ -4,13 +4,8 @@
 
 ![](media/intro_04.jpg)
 
-Ultrasound for eyes, a servo for a neck, motors for legs, and the dot matrix for a face — all four parts take the stage together for the first time: the car reads the road for itself and decides which way to go around.
+Ultrasound for eyes, a servo for a neck, motors for legs, and the dot matrix for a face — all four parts take the stage together for the first time: the car reads the road for itself and decides which way to go around. It follows a single line: anything within 15 cm ahead counts as an obstacle, so it stops, measures each side in turn, and heads toward whichever side is more open.
 
-There is only one line of judgement: anything within 15 cm ahead counts as an obstacle. Past that line the car does not push stubbornly forward — it stops, swings the pan-tilt to each side for one reading apiece, and heads toward whichever side is more open. Between the two readings it leaves 300 ms so the servo can settle, and only then do the numbers count.
-
-Eight actions chain together one after the other: go straight, measure distance, stop, look left, look right, compare, turn, return to center. Get that order straight and the code that follows writes itself.
-
-A book stood up in front of the car is all you need to try it: with the way clear it drives straight and the dot matrix shows a heart; push it to within 15 cm of the book and it stops, flashes an exclamation mark, turns the pan-tilt to one side with a looking-left icon, measures, turns to the other side with a looking-right icon, measures again, compares both sides, turns toward the more open side for half a second, recenters and carries on. Move the book to the car's other side and it will go around the opposite way.
 
 #### **2. Parts List:**
 The parts used in this lesson:
@@ -360,6 +355,7 @@ void IIC_end() {
 ```
 
 #### **7. Code Explanation:**
+
 **(1) The servo object and its dedicated pin**
 
 ```cpp
@@ -379,9 +375,10 @@ const int echoPin = 12;  // Echo, IO12
 const int servoPin = 42;
 ```
 
-`Servo myServo;` declares a servo object, and every servo action below goes through it. The ESP32 has no hardware Servo timer like the Arduino Uno's, so you must use `ESP32Servo.h` — including `Servo.h` instead makes the compile fail immediately.
+- `Servo myServo;` declares a servo object and every servo action below goes through it.
+- The ESP32 has no hardware Servo timer like the Arduino Uno's, so you must use `ESP32Servo.h` — including `Servo.h` instead makes the compile fail immediately.
 
-**(2) One threshold and two variables for distances**
+**(2) One threshold, two distance variables**
 
 ```cpp
 const long closeDistance = 15;
@@ -390,11 +387,10 @@ long rightDistance = 0;  // Right-side distance
 long leftDistance = 0;   // Left-side distance
 ```
 
-`closeDistance = 15` is the only decision line in this lesson: at 15 cm or less the code takes the avoidance branch, otherwise it goes straight. Lesson 5's following car works with four thresholds; here we keep the simple "either go or dodge" model.
+- `closeDistance = 15` is the only decision line: at 15 cm or less the code takes the avoidance branch, otherwise it goes straight. Lesson 5's following car works with four thresholds; here it is the simple "either go or dodge" model.
+- The two variables use `long` rather than `int` to match the intermediate values inside `getDistance()` — `duration` there is a `long`, so the wider type avoids converting back and forth.
 
-The two distance variables use `long` rather than `int` to match the intermediate values inside `getDistance()` — `duration` there is a `long`, so using the wider type throughout saves you converting back and forth.
-
-**(3) `getDistance()`: wrapping Lesson 3's measurement in a function**
+**(3) `getDistance()`: Lesson 3's measurement as a function**
 
 ```cpp
 int getDistance() {
@@ -402,11 +398,10 @@ int getDistance() {
   int distance;   // Distance (cm)
 ```
 
-Inside, the function is just like the previous lesson: pull low → 10 µs pulse → `pulseIn()` → ×0.034÷2 → set out-of-range readings to 0. The only difference is the final `return distance;`.
+- Inside, the function follows the previous lesson: pull low → 10 µs pulse → `pulseIn()` → ×0.034÷2 → out-of-range readings set to 0, plus a final `return distance;`.
+- It is a function because this lesson needs **three measurements in a row** — front, left and right. Written out flat you would have three identical blocks, and changing one would easily leave the other two untouched. `duration` and `distance` are declared inside the function, so each call gets fresh copies that cannot contaminate one another.
 
-It is a function because this lesson needs **three measurements in a row** — front, left and right. As a function, three calls in the main loop are enough; written out flat you would have three identical blocks, and changing one would easily leave the other two untouched. `duration` and `distance` are declared inside the function, so each call gets fresh copies and they cannot contaminate one another.
-
-**(4) Servo initialization in setup**
+**(4) Servo setup: timer, 50 Hz, 500–2400 µs**
 
 ```cpp
   // Dedicated servo timer to avoid conflict with motor PWM
@@ -417,11 +412,10 @@ It is a function because this lesson needs **three measurements in a row** — f
   myServo.attach(servoPin, 500, 2400);
 ```
 
-`allocateTimer(0)` reserves a hardware timer just for the servo — the motors already occupy the LEDC channels, and without a separate timer they compete for resources, showing up as a jittery servo or erratic motor speed. `setPeriodHertz(50)` is the standard servo period: a frame every 20 ms, with the pulse width deciding the angle.
+- `allocateTimer(0)` reserves a hardware timer just for the servo — the motors already occupy the LEDC channels, and without a separate timer they compete, showing up as a jittery servo or erratic motor speed. `setPeriodHertz(50)` is the standard servo period: a 20 ms frame, with pulse width deciding the angle.
+- `attach(pin, 500, 2400)` sets the pulse-width range. Small servos like the SG90 commonly use 500–2400 or 500–2500 µs; with 500–2400 you cannot reach the extreme angles, but neither do you grind the gears against the mechanical stops. With a larger servo such as the MG995 you can simply call `attach(servoPin)` and take the library's defaults.
 
-`attach(pin, 500, 2400)` sets the pulse-width range to 500–2400 µs. Small servos like the SG90 commonly use 500–2400 or 500–2500 µs; with 500–2400 you cannot reach the extreme angles, but neither are you likely to grind the gears against the mechanical stops. With a larger servo such as the MG995 you can simply call `attach(servoPin)` and take the library's defaults.
-
-**(5) The skeleton of loop: measure once, then split into two paths**
+**(5) `loop()`: measure once, then fork**
 
 ```cpp
 void loop() {
@@ -435,11 +429,10 @@ void loop() {
   if (distance <= closeDistance) {
 ```
 
-The whole lesson's logic is this one fork: with distance greater than 15 cm it takes the `goForward(150)` in the `else` branch, and at 15 cm or less it enters the avoidance branch. `delay(100)` sits at the end of `loop()`, so every round lasts at least 100 ms and the serial port will not be flooded.
+- The whole lesson's logic is this one fork: with distance above 15 cm it takes `goForward(150)` in the `else` branch, at 15 cm or less it enters avoidance. `delay(100)` sits at the end of `loop()`, so every round lasts at least 100 ms and the serial port will not be flooded.
+- A zero has two possible sources: something genuinely close ahead, or open space with no echo (the "out of range returns 0" convention from Lesson 3). Both satisfy `<= 15` and both make the car stop and look around — not a bug, ultrasound simply cannot tell them apart. Separating them would need an extra check such as recording whether `pulseIn()` timed out; this course does not go into it.
 
-A zero here has two possible sources: something genuinely close ahead, or open space with no echo at all (the "out of range returns 0" convention set in Lesson 3). Both satisfy `<= 15` and both make the car stop and look around. This is not a bug — ultrasound simply cannot tell the two apart. Distinguishing them would take an extra check, such as recording whether `pulseIn()` timed out; this course does not go into it.
-
-**(6) The avoidance branch: stop, then look left and right once each**
+**(6) Avoidance: stop, then look left and right once**
 
 ```cpp
     stopCar();
@@ -461,15 +454,12 @@ A zero here has two possible sources: something genuinely close ahead, or open s
     myServo.write(90);             // Return to face forward
 ```
 
-First stop, switch the dot matrix to the exclamation mark, and wait 150 ms for the car to settle — it has inertia, and turning the head before it has stopped gives you a slanted measuring direction.
+- Stop first, switch the dot matrix to the exclamation mark, and wait 150 ms for the car to settle — it has inertia, and turning the head before it has stopped gives a slanted measuring direction.
+- `write(180)` pairs with `look_left` (looking left), yet the value read goes into `rightDistance`; `write(0)` pairs with `look_right` and the variable `leftDistance`. **One of the two names is backwards** — no error is raised, but the side-picking decision below is affected. To check, lift the car and manually call `write(180)` to see which way the pan-tilt turns; that is quicker than reading the code.
+- Neither `delay(300)` can be dropped: `myServo.write()` only tells the servo its target angle; a 9G servo takes about 0.3 s to swing 180°. Measure before it arrives and you still get the previous direction's distance.
+- The two `delay(100)` calls that follow are a second wait: after the servo has settled, the last ultrasonic pulse still echoes in the cavity, so give the sound a moment to die away or the reading comes out low.
 
-The pattern paired with `write(180)` is `look_left` (looking left), yet the value read goes into a variable called `rightDistance`; later `write(0)` goes with `look_right` and the variable `leftDistance`. **One of the two names is backwards** — no error will be raised, but it does affect the side-picking decision below. To check, lift the car off the ground and manually call `write(180)` to see which way the pan-tilt turns; that is quicker than reading the code.
-
-Neither of the two `delay(300)` calls can be dropped: `myServo.write()` only tells the servo its target angle — the servo still has to travel there, and a 9G servo takes about 0.3 s to swing 180°. Measure before it arrives and you will still get the distance from the previous direction.
-
-The two `delay(100)` calls that follow are a second wait: after the servo has settled, the last ultrasonic pulse still echoes around in the cavity, so give the sound a moment to die away or the reading comes out low.
-
-**(7) Picking a side: turn toward the one with more space**
+**(7) Pick the side with more space**
 
 ```cpp
     if (rightDistance > leftDistance) {
@@ -480,9 +470,8 @@ The two `delay(100)` calls that follow are a second wait: after the servo has se
     delay(500);
 ```
 
-Compare the two readings and turn toward the larger one, at the full speed of 255. On a tie it takes the `else` — turning left. That is no typo; it gives the car a definite behavior when both sides are blocked, which is better than standing still.
-
-`delay(500)` is the duration of the turn. With no encoder in the code, how far it turns can only be estimated as speed × time: 500 ms at full speed comes out around 60–90°; as the battery drops or the floor gets slippery, the same time produces a smaller angle. This is the only adjustable quantity in the lesson — add time if the turn falls short.
+- Compare the two readings and turn toward the larger one at full speed 255. On a tie it takes the `else` — turning left. That is no typo: it gives the car a definite behavior when both sides are blocked, better than standing still.
+- `delay(500)` is the duration of the turn. With no encoder, how far it turns can only be estimated as speed × time: 500 ms at full speed comes out around 60–90°; as the battery drops or the floor gets slippery the same time produces a smaller angle. This is the only adjustable quantity — add time if the turn falls short.
 
 #### **8. Expected Behavior:**
 

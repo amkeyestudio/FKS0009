@@ -4,11 +4,8 @@
 
 ![](media/intro_05.jpg)
 
-The car from Lesson 4 goes around obstacles; this lesson does the opposite and makes it actively follow a person: hold your hand 40 cm in front of the car and it follows; move your hand back and it chases forward; bring it within 10 cm and it backs away instead; take your hand away and it stops, with a question mark popping up on the dot matrix.
+The car from Lesson 4 goes around obstacles; this lesson does the opposite and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it follows; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
 
-The eyes are still the ultrasonic module on the pan-tilt, firing one burst forward every 100 milliseconds and working out the distance from the echo, and that single number is then divided into four bands: 30 to 50 cm means follow, 10 to 30 cm means wait, closer than 10 cm means back up, and beyond 50 cm or unreadable means the target is lost.
-
-Each of the four bands corresponds to one action and one expression — heart, smiley, down arrow, question mark. There is no remote control and no line to track; the car decides whether to advance or retreat from this single number alone, and pushing your palm toward it and pulling it back shows the car switching back and forth between the four bands.
 
 #### **2. Parts List:**
 Components used in this lesson:
@@ -120,7 +117,7 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Importing the board-level library and initializing three paths**
+**(1) Import library, init three paths**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -132,7 +129,8 @@ car.Ultrasonic_init(13, 12)
 car.Matrix_init(9, 8)
 ```
 
-Create the `car` object and initialize the motors, the ultrasonic sensor (Trig IO13 / Echo IO12), and the dot matrix (CLK IO9 / DIN IO8) in turn. This lesson does not use the servo, so there is no `car.Servo_init()`. The library file must first be uploaded to the `lib/` directory on the board.
+- Create the `car` object and initialize the motors, the ultrasonic sensor (Trig IO13 / Echo IO12) and the dot matrix (CLK IO9 / DIN IO8) in turn.
+- No servo this lesson, so there is no `car.Servo_init()`; the library file must first be uploaded to the board's `lib/` directory.
 
 **(2) Three distance thresholds**
 
@@ -142,9 +140,10 @@ CLOSE_DISTANCE = 10        # Closer than 10 cm: back off
 MAX_DISTANCE = 50          # Farther than 50 cm: target lost
 ```
 
-Three lines cut the space ahead into four bands. They are promoted to constants so they are easy to tune: to follow from farther away, just raise `MAX_DISTANCE` to 60, and neither the display nor the actions in the branches need to change.
+- Three lines cut the space ahead into four bands.
+- Promoted to constants for easy tuning: raise `MAX_DISTANCE` to 60 to follow from farther away, and neither the display nor the actions in the branches need to change.
 
-**(3) Reading the distance and printing to the Shell**
+**(3) Read distance, print to Shell**
 
 ```python
 while True:
@@ -152,9 +151,10 @@ while True:
     print('Current distance: ', distance, 'cm')
 ```
 
-Each round reads the distance once with `car.Ultrasonic_distance()`, stores it in `distance`, and prints it to the Shell so the reading can be checked directly. The four branches below all rely on this value. The `time.sleep_ms(100)` at the end of the loop sets a 100 ms measurement period.
+- Each round reads the distance once with `car.Ultrasonic_distance()`, stores it in `distance`, and prints it to the Shell so the reading can be checked directly.
+- All four branches rely on this value; `time.sleep_ms(100)` at the end of the loop sets a 100 ms measurement period.
 
-**(4) Following band: move forward**
+**(4) Follow band: move forward**
 
 ```python
     if SAFE_DISTANCE < distance <= MAX_DISTANCE:
@@ -163,9 +163,10 @@ Each round reads the distance once with `car.Ultrasonic_distance()`, stores it i
         car.forward(150, 150)
 ```
 
-At 30–50 cm, `car.forward(150, 150)` drives both wheels at the same speed so the car follows the target, and the dot matrix shows a heart. The chained comparison `< distance <=` writes the band on one line, which is clearer than splitting it into two conditions.
+- At 30–50 cm, `car.forward(150, 150)` drives both wheels at the same speed so the car follows the target, and the matrix shows a heart.
+- The chained comparison `< distance <=` writes the band on one line, clearer than splitting it into two conditions.
 
-**(5) Stopping band: stay still**
+**(5) Stop band: hold still**
 
 ```python
     elif CLOSE_DISTANCE <= distance <= SAFE_DISTANCE:
@@ -174,9 +175,10 @@ At 30–50 cm, `car.forward(150, 150)` drives both wheels at the same speed so t
         car.Matrix_display(smile)
 ```
 
-10–30 cm counts as **just right**, so `car.stop_motor()` stops the car and the smiley is shown. Note that both ends are closed here: the boundary value 30 belongs to this band, which is why the previous branch uses `< SAFE_DISTANCE` to avoid overlap — otherwise 30 cm would satisfy both bands.
+- 10–30 cm counts as **just right**: `car.stop_motor()` stops the car and the smiley is shown.
+- Both ends are closed, so boundary value 30 belongs to this band; the previous branch uses `< SAFE_DISTANCE` to avoid overlap — otherwise 30 cm would satisfy both bands.
 
-**(6) Backing-up band: differential reverse**
+**(6) Back-off band: differential reverse**
 
 ```python
     elif 0 < distance < CLOSE_DISTANCE:
@@ -185,7 +187,8 @@ At 30–50 cm, `car.forward(150, 150)` drives both wheels at the same speed so t
         car.back(150, 105)
 ```
 
-Closer than 10 cm is too close, so `car.back(150, 105)` drives the two wheels in reverse with unequal speeds (150 and 105) and the car backs up while drifting slightly instead of reversing in a straight line. The `0 <` in front blocks a reading of 0 (the out-of-range return value), so that **no target** is not mistaken for **too close**.
+- Closer than 10 cm is too close: `car.back(150, 105)` reverses the two wheels at unequal speeds (150 and 105), so the car backs up drifting slightly instead of reversing in a straight line.
+- The leading `0 <` blocks a reading of 0 (the out-of-range return value), so **no target** is not mistaken for **too close**.
 
 **(7) Target lost: question mark**
 
@@ -196,7 +199,8 @@ Closer than 10 cm is too close, so `car.back(150, 105)` drives the two wheels in
         car.Matrix_display(question)
 ```
 
-Everything else (farther than 50 cm or an invalid reading) stops the car and shows the question mark. This `else` is the fallback that guarantees every reading has a matching action, so the car never rushes off outside the bands.
+- Everything else (farther than 50 cm or an invalid reading) stops the car and shows the question mark.
+- This `else` is the fallback that guarantees every reading has a matching action, so the car never rushes off outside the bands.
 
 #### **8. Expected Behavior:**
 

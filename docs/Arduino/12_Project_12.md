@@ -4,13 +4,8 @@
 
 ![](media/intro_12.jpg)
 
-Back in Project 1 the dot matrix could only loop through a few patterns baked into the code. Now turn it into a real message board: connect your phone to the same Wi-Fi as the car, open the board's address in a browser, type a sentence, tap send — and the words roll across the dots.
+Back in Project 1 the dot matrix could only loop through a few patterns baked into the code. Now turn it into a message board: connect your phone to the same Wi-Fi as the car, open the board's address in a browser, type a sentence, tap send — and the words roll across the dots.
 
-The display is only 16 columns wide. One letter takes 5 columns plus 1 column of spacing, so 6 columns per character and at most two characters on screen at once — anything longer has to scroll, or you only see half of it. The scroll shifts one column every 120 ms, just about the pace the eye can follow.
-
-The font is the unsung hero behind the scenes: 26 letters plus 10 digits, each character 5 columns wide with one byte per column. Want a different letter shape? Change those bytes.
-
-On power-on the board prints its address on serial. Open that address on a phone on the same Wi-Fi and you get an input box and a send button. Send `HI` and it sits centered; send `LOVE` and it scrolls in from the right, leaving a gap of blank columns before starting over.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -337,17 +332,19 @@ const char* WIFI_PASS = "Your WiFi password";
 #define MAX_CHARS  24  // Maximum number of characters
 ```
 
-Both Wi-Fi constants must be changed to your own before compiling, or the connection will fail. `SCROLL_MS 120` is how long each column stays put during scrolling; a full 16 columns take 1.92 seconds. Set it to 60 and it runs twice as fast, but the text blurs into an unreadable smear. `MAX_CHARS 24` is the input limit — anything longer is truncated.
+- Both Wi-Fi constants must be changed to your own before compiling, or the connection fails.
+- `SCROLL_MS 120` is how long each column stays during scrolling; a full 16 columns take 1.92 s. At 60 it runs twice as fast but the text blurs into an unreadable smear.
+- `MAX_CHARS 24` is the input limit — anything longer is truncated.
 
-**(2) The font: 37 characters, 5 columns each**
+**(2) The font: 37 characters × 5 columns**
 
 ```cpp
 const uint8_t FONT[37][5] = {
 ```
 
-A two-dimensional array: the first dimension holds 37 characters (0–25 for A–Z, 26–35 for 0–9 and 36 for space), the second holds 5 bytes — one character occupies 5 columns, with each bit of a byte controlling one row, bit0 at the top.
-
-The display is only 8 rows high, so the ascenders and descenders that distinguish lowercase letters (b, p, g) can't be represented at that height. That's why the font contains only capitals, digits and spaces. To add a symbol, append 5 bytes to `FONT` and update the index numbers accordingly.
+- 2D array: first dimension 37 characters (0–25 A–Z, 26–35 0–9, 36 space), second 5 bytes — one character = 5 columns, each bit controls one row, bit0 at the top.
+- Only 8 rows high, so lowercase ascenders/descenders (b, p, g) can't be represented — hence capitals, digits and spaces only.
+- To add a symbol, append 5 bytes to `FONT` and update the index numbers accordingly.
 
 **(3) Four global state variables**
 
@@ -358,9 +355,10 @@ unsigned long lastScrollAt = 0;
 bool needRedraw = true;    // Text changed, static display needs redraw
 ```
 
-These four variables are the only channel between the web callbacks and `loop()`: a callback changes `msg`, and `loop()` reads `msg` to decide what to draw. `scrollPos` tracks which column the scroll has reached; `lastScrollAt` stores the time of the last scroll step (no `delay` here — the interval comes from `millis()`); `needRedraw` means "the text changed, redraw the static image once".
+- The four variables are the only channel between web callbacks and `loop()`: a callback changes `msg`, `loop()` reads it to decide what to draw.
+- `scrollPos` tracks the scroll column; `lastScrollAt` holds the last scroll step time (no `delay` — the interval comes from `millis()`); `needRedraw` means "text changed, redraw the static image once".
 
-**(4) `setup()`: connect to Wi-Fi**
+**(4) `setup()`: Wi-Fi connection**
 
 ```cpp
   WiFi.mode(WIFI_STA);
@@ -371,11 +369,11 @@ These four variables are the only channel between the web callbacks and `loop()`
   }
 ```
 
-`WIFI_STA` is "connect to somebody else's router" mode, not "act as a hotspot". The `while` loop blocks here until the connection succeeds, printing a dot every half second — if it never connects it keeps printing dots, so when you see that, check the credentials and the 2.4 GHz band first.
+- `WIFI_STA` = "connect to someone else's router", not hotspot mode.
+- The `while` loop blocks until connected, printing a dot every 0.5 s; endless dots mean check credentials and the 2.4 GHz band first.
+- Once connected, `WiFi.localIP()` is the address the phone visits.
 
-Once connected, `WiFi.localIP()` is the address the phone needs to visit.
-
-**(5) The web part: it only hands the text in**
+**(5) Web routes: text in, no drawing**
 
 ```cpp
   // Home page
@@ -403,11 +401,10 @@ Once connected, `WiFi.localIP()` is the address the phone needs to visit.
   server.begin();
 ```
 
-This is the standard WebServer pattern and not the focus of the lesson; it's enough to know what it does: `/` sends the HTML stored in `webpage.h`, while `/msg` receives the text submitted by the phone, **trims whitespace, converts it to uppercase and truncates it to 24 characters** (the font has only capitals and digits), stores it in `msg`, then redirects with a 302 back to the home page — without the redirect, refreshing the page would resubmit the previous text.
+- Standard WebServer pattern, not the focus: `/` sends the HTML in `webpage.h`; `/msg` receives the phone's text, **trims, uppercases and truncates to 24 characters** (font has capitals/digits only), stores it in `msg`, then 302-redirects home — without the redirect, refresh would resubmit the old text.
+- The callbacks only change three globals and draw nothing; all drawing happens in `loop()`.
 
-The callbacks only change three global variables and draw nothing. The real drawing happens in `loop()` — the sections below explain how that text becomes an image on 16 columns of dots.
-
-**(6) `loop()`: if it fits, hold it still**
+**(6) `loop()`: short text, static**
 
 ```cpp
 void loop() {
@@ -423,13 +420,11 @@ void loop() {
   }
 ```
 
-`handleClient()` must be called on every pass or the page won't respond — it only checks "is there a request?", returns immediately when there isn't, and never blocks.
+- `handleClient()` must run every pass: it only checks for a request, returns immediately if none, and never blocks.
+- `loop()` runs thousands of times a second; without `needRedraw` a static image is redrawn thousands of times — 19 bytes bit by bit, three level changes per bit, over 400 GPIO toggles plus three I²C transactions — burning CPU and slowing the page. With the flag, a sentence is drawn once.
+- The `return` ends the pass when the text fits, skipping the scrolling logic.
 
-`loop()` runs thousands of times a second. Without the `needRedraw` flag, a static image would be redrawn thousands of times, each redraw sending 19 bytes bit by bit, three level changes per bit — over four hundred GPIO toggles — plus three I²C transactions, burning CPU for nothing and slowing the web page down. With the flag, the same sentence is drawn only once.
-
-That `return` matters too: when the text fits, end the pass right there and skip the scrolling logic.
-
-**(7) `loop()`: if it doesn't fit, scroll**
+**(7) `loop()`: long text, scroll**
 
 ```cpp
   // ---- Exceeds one screen: scroll horizontally ----
@@ -447,11 +442,10 @@ That `return` matters too: when the text fits, end the pass right there and skip
 }
 ```
 
-Using `millis()` for the interval instead of `delay(120)`: `delay` would freeze the whole `loop()`, and during that freeze nothing would handle web requests, so tapping Send on the phone would hang. Comparing timestamps lets us return immediately after shifting one column, leaving the next pass free to pick up requests.
+- `millis()` instead of `delay(120)`: `delay` would freeze `loop()` and no web request would be handled, so tapping Send would hang; timestamp comparison returns right after shifting one column, leaving the next pass free for requests.
+- `totalCols = textWidth() + 16` = full sentence width plus one blank screen: after scrolling, the display empties once before restarting, giving a sense of rhythm.
 
-`totalCols = textWidth() + 16` means "the full width of the sentence plus one blank screen". After the sentence finishes scrolling, the screen empties once before starting over, which gives the display a sense of rhythm.
-
-**(8) `textWidth()`: six columns per character**
+**(8) `textWidth()`: 6 columns per character**
 
 ```cpp
 int textWidth() {
@@ -460,11 +454,10 @@ int textWidth() {
 }
 ```
 
-Each character takes 6 columns: 5 columns of font bitmap plus 1 spacing column. The `-1` is because no spacing is needed after the last character.
+- Each character = 6 columns (5 font bitmap + 1 spacing); the `-1` removes spacing after the last character.
+- `"AB"` = 6+6−1 = 11 columns, `"ABC"` = 17 — just over 16, so scrolling starts. A 16-column screen holds at most two characters statically; three or more scrolls.
 
-So `"AB"` is 6+6−1 = 11 columns and `"ABC"` is 17 — just over 16, so scrolling starts. A 16-column screen can hold at most two characters statically; three or more and it scrolls.
-
-**(9) Mapping the whole sentence onto 16 columns: `renderStatic()` and `renderFrame()`**
+**(9) `renderStatic()` / `renderFrame()`**
 
 ```cpp
 void renderStatic() {
@@ -491,15 +484,12 @@ void renderFrame(int pos) {
 }
 ```
 
-Both functions do one thing: **build 16 columns of data and hand them to `matrix_display()` to write to the screen**. Only the starting-point math differs.
+- Both **build 16 columns and hand them to `matrix_display()`**; only the start-column math differs.
+- `renderStatic()` centers: `(16 - total) / 2` blank columns on the left — an 11-column sentence leaves 2 blanks (columns 0 and 1 off, text starts at 2); `i - startCol` maps screen column to sentence column, negative values fill with 0.
+- `renderFrame()` scrolls: screen column `i` takes sentence column `pos + i`; +1 to `pos` each frame shifts the window right, looking like the text moves left; past the end `getColumn()` returns 0.
+- Both end with `matrix_display(cols)` — 16 bytes and the frame appears. The dot matrix driver was covered in Project 1.
 
-`renderStatic()` centers the text, so it first works out how many blank columns to leave on the left: `(16 - total) / 2`. For an 11-column sentence that's 2 blanks, screen columns 0 and 1 stay empty and the text begins at column 2. In the loop, `i - startCol` converts a "screen column" into a "sentence column"; for the first two columns the result is negative, meaning we haven't reached the start of the sentence yet, so we fill with 0 (off).
-
-`renderFrame()` is for scrolling, with the starting point passed in as `pos`: screen column `i` takes sentence column `pos + i`. Add one to `pos` each frame and the whole window shifts one column to the right, which looks like the text moving left. Past the end of the sentence `getColumn()` returns 0, leaving natural blank space.
-
-Both functions end with `matrix_display(cols)` — send 16 bytes and that frame appears on the display. The dot matrix driver itself was covered in Project 1 and isn't expanded on here.
-
-**(10) `getColumn()`: compute one column at a time**
+**(10) `getColumn()`: one column at a time**
 
 ```cpp
 uint8_t getColumn(int idx) {
@@ -516,13 +506,11 @@ uint8_t getColumn(int idx) {
 }
 ```
 
-Each scrolling frame needs only 16 columns, so there's no reason to assemble the whole sentence — hundreds of columns — in memory first. Given a global column index `idx`, divide by 6 to get the character index and take the remainder mod 6 to get the column within that character, then fetch it straight from the font.
+- A frame needs only 16 columns, so don't assemble the whole sentence in memory: divide global `idx` by 6 for the character index, mod 6 for the column within it, then fetch from `FONT`.
+- `colIdx == 5` is the spacing column → 0 (off); past the sentence end → 0 (blank). Division and modulo must be paired — using only one runs characters together.
+- `renderFrame(pos)` = `for (i=0..15) cols[i] = getColumn(pos + i)`; `renderStatic()` computes `startCol` then uses `i - startCol` as the global index.
 
-`colIdx == 5` is the spacing column and returns 0 (off); past the end of the sentence also returns 0 (blank). Division and modulo must appear as a pair — using only one of them will run characters together.
-
-`renderFrame(pos)` is simply `for (i=0..15) cols[i] = getColumn(pos + i)`, cutting a 16-column window starting at column `pos`. `renderStatic()` first computes the centering offset `startCol`, then uses `i - startCol` as the global column index.
-
-**(11) `charToIndex()`: indices are packed consecutively**
+**(11) `charToIndex()`: packed indices**
 
 ```cpp
 int charToIndex(char c) {
@@ -532,7 +520,8 @@ int charToIndex(char c) {
 }
 ```
 
-`'A' - 'A' = 0` and `'Z' - 'A' = 25`, so letters use ASCII continuity to compute their index directly — no lookup table needed. Digits follow at 26–35, and entry 37 (index 36) is blank, catching everything the font doesn't contain — Chinese characters, punctuation and lowercase letters (already converted by `toUpperCase`) all land in that slot.
+- `'A' - 'A' = 0`, `'Z' - 'A' = 25`: ASCII continuity gives letter indices directly, no lookup table.
+- Digits follow at 26–35; entry 37 (index 36) is blank, catching everything the font lacks — Chinese characters, punctuation and lowercase letters (already uppercased by `toUpperCase`).
 
 #### **8. Expected Behavior:**
 

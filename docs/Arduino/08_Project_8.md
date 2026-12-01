@@ -4,13 +4,8 @@
 
 ![](media/intro_08.jpg)
 
-In the obstacle-avoidance lesson in Project 4, the car turns its head left and right to take a look — that turn is the work of this small servo: the ultrasonic module sits on a pan-tilt bracket mounted on it, so when the servo turns, the sensor sweeps with it. When the car was assembled you were told to set it to 90° before fixing it, precisely so that the sensor pointing straight ahead would correspond to 90° in the program.
+In the obstacle-avoidance lesson the car turned its head left and right to take a look — that turn was the work of this small servo, with the ultrasonic module mounted on a pan-tilt bracket so the sensor sweeps along with it. This lesson sweeps it on its own from 0° to 180° and back, so you can see how the angle matches the pulse width.
 
-A servo is not the same kind of thing as an ordinary motor. Power a motor and it turns; cut the power and it stops. Inside a servo there is a potentiometer that measures the angle and a control board that compares it with the target; what it receives is one pulse every 20 ms, and the width of that pulse says which angle to turn to: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°.
-
-Once it reaches the target it locks there; try to turn the horn by hand and you feel obvious resistance, and it springs back when you let go. This lesson sweeps it from 0° to 180° and back, pausing 15 ms at each degree, so the whole run takes about 2.7 seconds.
-
-At power-on the servo gives a click and turns to 0° (facing right), then sweeps steadily to the other end, pauses half a second at the top and sweeps back, over and over; the serial port prints one startup line.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -94,6 +89,7 @@ void loop() {
 ```
 
 #### **7. Code Explanation:**
+
 **(1) Two constants and a servo object**
 
 ```cpp
@@ -103,7 +99,8 @@ const int STEP_DELAY    = 15; // Delay per degree (ms); smaller is faster
 Servo panServo;
 ```
 
-Pin 42 carries the pan-tilt servo's signal. `STEP_DELAY` is how long each step pauses during the degree-by-degree sweep — 15 ms was found by trial, and both loops below use it. `Servo panServo;` declares the servo object; every command goes through it.
+- Pin 42 carries the pan-tilt servo's signal; `Servo panServo;` declares the object and every command goes through it.
+- `STEP_DELAY` is how long each step pauses during the degree-by-degree sweep — 15 ms found by trial, and both loops below use it.
 
 **(2) The four `allocateTimer` lines are not optional**
 
@@ -114,20 +111,18 @@ Pin 42 carries the pan-tilt servo's signal. `STEP_DELAY` is how long each step p
   ESP32PWM::allocateTimer(3);
 ```
 
-These four lines sit in `setup()`, before `attach()`. ESP32 PWM comes from hardware timers, and the servo wants 50 Hz while the motors want 1 kHz — both compete for the same pool. `allocateTimer()` reserves all four timers for the servo library; without these lines `attach()` may fail, showing up as a servo that never moves with no error in the Serial Monitor.
+- These four lines sit in `setup()` before `attach()`. ESP32 PWM comes from hardware timers; the servo wants 50 Hz and the motors 1 kHz, both competing for the same pool. `allocateTimer()` reserves all four timers for the servo library; without them `attach()` may fail — a servo that never moves with no error in the Serial Monitor.
+- Handing over all four looks wasteful, but later two servos (pan-tilt + gripper) run together, each consuming a timer, so reserving them up front saves trouble.
 
-Handing over all four looks wasteful, but later two servos (pan-tilt + gripper) run together, each consuming a timer, so reserving them up front saves trouble.
-
-**(3) `setPeriodHertz(50)` and the two numbers in `attach()`**
+**(3) `setPeriodHertz(50)` and the two `attach()` numbers**
 
 ```cpp
   panServo.setPeriodHertz(50);
   panServo.attach(PAN_SERVO_PIN, 500, 2500);
 ```
 
-50 Hz means a 20 ms period, the standard for all analogue servos. The last two arguments of `attach()` are the lower and upper pulse widths in microseconds: 0° maps to 500 µs, 180° to 2500 µs, with linear interpolation in between. The library does the maths, so `write()` takes only an angle.
-
-Those two numbers depend on the servo model. With a 9G servo, 500/2500 sometimes hits the mechanical stop and produces a "tick-tick" stall sound; narrow them to 600/2400 and try again.
+- 50 Hz means a 20 ms period, the standard for all analogue servos. The last two arguments of `attach()` are the lower and upper pulse widths in microseconds: 0° maps to 500 µs, 180° to 2500 µs, linear in between. The library does the maths, so `write()` takes only an angle.
+- Those two numbers depend on the servo model. With a 9G servo 500/2500 sometimes hits the mechanical stop with a "tick-tick" stall sound; narrow them to 600/2400 and try again.
 
 **(4) Return to zero at power-on**
 
@@ -135,13 +130,11 @@ Those two numbers depend on the servo model. With a 9G servo, 500/2500 sometimes
   panServo.write(0);
 ```
 
-`write(0)` moves the pan-tilt to one end first, giving the sweep a defined starting point. Leave it out and the servo stays where it was when power was cut, so the first sweep starts from an unknown position.
+- `write(0)` moves the pan-tilt to one end first, giving the sweep a defined starting point. Without it the servo stays where it was when power was cut, so the first sweep starts from an unknown position.
+- `write()` only gives a target and returns immediately while the servo moves there on its own; after every large jump you must add a `delay()`, or the next command will overwrite a move that hasn't finished.
+- `write(90)` only moves the servo to the pulse-width midpoint; whether that is "straight ahead" depends on how the horn was fitted. If the assembly is off, re-center it as described in Chapter 2 instead of fudging the angle in code — otherwise the Lesson 4 left/right distances stay biased.
 
-Note that `write()` gives a target, it doesn't wait for arrival — it returns immediately while the servo moves there on its own. So after every large jump you have to add a `delay()`, or the next command will overwrite a move that hasn't finished.
-
-One more thing: `write(90)` only moves the servo to the pulse-width midpoint. Whether that is "straight ahead" on the car depends on how the horn was fitted. If the assembly is off, re-center it as described in Chapter 2 instead of fudging the angle in code — otherwise the left and right distances measured in Lesson 4 will stay biased.
-
-**(5) 0° → 180°: sweeping one degree at a time**
+**(5) 0° → 180°: one degree at a time**
 
 ```cpp
   for (int pos = 0; pos <= 180; pos += 1) {
@@ -150,9 +143,8 @@ One more thing: `write(90)` only moves the servo to the pulse-width midpoint. Wh
   }
 ```
 
-A direct `write(180)` sends the servo racing to the target at full speed; with the ultrasonic module still on the pan-tilt, the inertia makes the bracket wobble badly. One degree per step with 15 ms pauses takes about 2.7 seconds for the full 180°, runs smoothly, and makes it easy to see how angle and direction correspond by eye.
-
-Lowering `STEP_DELAY` speeds it up, but below 10 ms the servo can't keep up and starts to stutter. Its real speed is set by the internal motor; changing the delay only changes how densely you issue commands, it can't actually make the servo faster.
+- A direct `write(180)` sends the servo racing to the target; with the ultrasonic module still on the pan-tilt the inertia makes the bracket wobble badly. One degree per step with 15 ms pauses takes about 2.7 s for the full 180°, runs smoothly, and makes it easy to see by eye how angle and direction correspond.
+- Lowering `STEP_DELAY` speeds it up, but below 10 ms the servo cannot keep up and starts to stutter. Its real speed is set by the internal motor; the delay only changes how densely you issue commands, not how fast the servo moves.
 
 **(6) 180° → 0°: sweeping back**
 
@@ -163,7 +155,8 @@ Lowering `STEP_DELAY` speeds it up, but below 10 ms the servo can't keep up and 
   }
 ```
 
-The return is exactly symmetrical with the outbound sweep, only reversed. Together the two loops complete one round trip.
+- The return loop mirrors the outbound one: `pos` runs from 180 down to 0 by −1, with the same `write()` and `delay(STEP_DELAY)` at each step.
+- It is exactly symmetrical, only reversed; together the two loops complete one round trip.
 
 **(7) Two 500 ms pauses**
 
@@ -171,7 +164,8 @@ The return is exactly symmetrical with the outbound sweep, only reversed. Togeth
   delay(500); // Pause 0.5 s
 ```
 
-Half a second at each end lets the servo finish its last step and lets the ultrasonic module stop swinging. One cycle = 2.7 + 0.5 + 2.7 + 0.5 ≈ 6.4 seconds.
+- Half a second at each end lets the servo finish its last step and lets the ultrasonic module stop swinging.
+- One cycle = 2.7 + 0.5 + 2.7 + 0.5 ≈ 6.4 seconds.
 
 #### **8. Expected Behavior:**
 

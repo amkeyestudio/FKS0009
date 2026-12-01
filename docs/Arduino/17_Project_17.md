@@ -4,13 +4,8 @@
 
 ![](media/intro_17.jpg)
 
-From this lesson on, the car can see colors. The little camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right. Recognition is finished inside the module, and all that comes back over serial is a single word: RED or YELLOW.
+From this lesson on, the car can see colors. The little camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right, recognition is finished inside the module, and all that comes back over serial is a single word: RED or YELLOW. This lesson lets the car sort blocks by color.
 
-That decision shapes the whole lesson: the controller receives a line of text, not an image, so even a board with no camera interface can take on a vision task. The price is that the module says only which color it sees, not where the object is — movement has to be assembled out of timing and speed.
-
-The sequence is therefore eight fixed-length steps: approach at low speed for 350 ms, stop, close the gripper to grab, turn left or right according to the color for 600 ms, drive forward for 800 ms to the drop zone, open the gripper to release, retrace the path, return to center, and finally back up another 350 ms to the starting point.
-
-Put a red block 20 cm in front of the car and it walks through all eight steps on its own; swap in a yellow one and the third step becomes a right turn, with everything else the same. When it is done, the dot matrix returns to a smiley and waits for the next block.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -401,7 +396,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 ```
 
 #### **7. Code Explanation:**
-**(1) The vision module sits on two serial pins**
+**(1) Vision module on two serial pins**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -423,9 +418,9 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define CAM_TX 17  // Controller TX pin
 ```
 
-Pins 18 and 17 are the controller side of the link: the controller receives on 18 (from the module's TX) and sends on 17 (to the module's RX).
-
-This module runs at 9600 baud and **cannot transmit images** — it processes the picture internally and only sends back the sentence "what color I see". So what the controller does, in essence, is "read a sentence, then perform a mechanical action according to it".
+- Pins 18 / 17 are the controller side: receive on 18 (module TX), send on 17 (module RX), common ground required.
+- 9600 baud; **cannot transmit images** — it processes the picture internally and only sends back "what color I see".
+- In essence the controller "reads a sentence, then performs a mechanical action according to it".
 
 **(2) Speed and three durations**
 
@@ -446,11 +441,11 @@ This module runs at 9600 baud and **cannot transmit images** — it processes th
 #define T_DELIVER  800  // Delivery duration
 ```
 
-The approach uses 150 rather than 180 — slower, so the distance covered in 350 ms lands more accurately. The three `T_` values are the answers to every "how far / how much" question in this lesson, all expressed in milliseconds.
+- Approach uses 150 rather than 180 — slower, so the distance in 350 ms lands more accurately.
+- The three `T_` values answer every "how far / how much" question in this lesson, all in milliseconds.
+- Calibrate against the real floor: the same 600 ms turns 90° with a full battery, maybe 70° with a low one — "lined up this morning, not this afternoon". Stability needs visual feedback, where the angle comes from "what you see", not "how long you turned".
 
-These numbers can only be calibrated against the real floor: the same 600 ms turns 90° with a full battery and perhaps only 70° with a low one, showing up as "it lined up this morning but not this afternoon". The only way to make it stable is visual feedback, where the angle comes from "what you see" instead of "how long you turned".
-
-**(3) `loop()`: read the serial port first, every round**
+**(3) `loop()`: read serial first**
 
 ```cpp
   aiCam.readSerial();  // Read the serial port each cycle
@@ -458,11 +453,10 @@ These numbers can only be calibrated against the real floor: the same 600 ms tur
   String color = aiCam.getColor();  // Currently recognized color
 ```
 
-`readSerial()` gathers the characters from the vision module into a complete line before parsing — you cannot expect a whole frame to arrive at once, because serial data comes byte by byte and one `COLOR:RED` frame may straddle two calls to `loop()`.
+- `readSerial()` gathers characters into a complete line before parsing: serial arrives byte by byte, and one `COLOR:RED` frame may straddle two `loop()` calls.
+- `getColor()` returns the parsed result, or an empty string when nothing was recognized.
 
-`getColor()` returns the parsed result, or an empty string when nothing was recognized.
-
-**(4) Return immediately when there is no target**
+**(4) No target: return immediately**
 
 ```cpp
   if (!aiCam.isColorValid() || (color != "RED" && color != "YELLOW")) {
@@ -472,11 +466,10 @@ These numbers can only be calibrated against the real floor: the same 600 ms tur
   }
 ```
 
-Both conditions are required: `isColorValid()` checks "did this frame parse successfully", and the second half checks "is the color red or yellow". Checking only the first would let green and blue be grabbed as targets too.
+- Both conditions are required: `isColorValid()` checks "did this frame parse successfully", the second checks "red or yellow" — checking only the first would grab green and blue too.
+- `return` ends the round right there, touching none of the grabbing flow; using `return` instead of wrapping the flow in an `if` keeps the main path one level less indented and easier to read.
 
-The `return` matters: with no target, end the round right there and touch none of the grabbing flow. Using `return` instead of wrapping the whole flow in an `if` keeps the main path one level less indented and easier to read.
-
-**(5) Clear the buffer before starting an action**
+**(5) Clear buffer before acting**
 
 ```cpp
   showFace(FACE_SMILE);  // Show smiley
@@ -485,9 +478,10 @@ The `return` matters: with no target, end the round right there and touch none o
   pickAndDeliver(color);  // Run the pick-and-deliver sequence
 ```
 
-Without this flush, `getColor()` would keep returning that earlier `"RED"`, and as soon as the car came back it would be judged as "seeing red" again — grabbing the same patch of thin air forever.
+- `showFace(FACE_SMILE)` shows the smiley; `aiCam.clearColor()` wipes the buffer before `pickAndDeliver(color)` runs.
+- Without the flush, `getColor()` keeps returning that earlier `"RED"` — as soon as the car comes back it "sees red" again and grabs the same patch of thin air forever.
 
-**(6) Outbound step 1: approach at low speed**
+**(6) Outbound 1: approach at 150**
 
 ```cpp
   Serial.println("1 Approaching");
@@ -496,9 +490,10 @@ Without this flush, `getColor()` would keep returning that earlier `"RED"`, and 
   stopCar();
 ```
 
-Between seeing the target and reaching for the gripper there is no visual feedback at all — just "move at 150 for 350 ms". How far it goes is decided entirely by those two numbers.
+- No visual feedback between seeing the target and reaching for the gripper — just "move at 150 for 350 ms".
+- How far it goes is decided entirely by those two numbers.
 
-**(7) Outbound step 2: grip**
+**(7) Outbound 2: grip**
 
 ```cpp
   Serial.println("2 Gripping");
@@ -507,9 +502,10 @@ Between seeing the target and reaching for the gripper there is no visual feedba
   showFace(FACE_HEART); // Show heart
 ```
 
-`write()` only issues the command; the 400 ms gives the claw time to close. In Lesson 9 stepping degree by degree took 0.75 seconds; a single jump here is faster, but still needs enough time, or the car starts turning before the claw has the ball.
+- `write()` only issues the command; the 400 ms gives the claw time to close.
+- Lesson 9's degree-by-degree close took 0.75 s; a single jump is faster but still needs enough time, or the car turns before the claw has the ball.
 
-**(8) Outbound steps 3 to 5: turn, transport, unload**
+**(8) Outbound 3–5: turn, carry, unload**
 
 ```cpp
   Serial.println("3 Turning to drop zone");
@@ -522,11 +518,11 @@ Between seeing the target and reaching for the gripper there is no visual feedba
   stopCar();
 ```
 
-Red turns left and yellow turns right — that is the rule of this course layout, and the only place in the lesson where a decision is made based on what was seen. The turn also relies on `T_TURN 600` to estimate the angle; there is no encoder.
+- Red turns left, yellow turns right — the rule of this course layout and the only decision based on what was seen.
+- The turn relies on `T_TURN 600` to estimate the angle; there is no encoder.
+- Then `goForward(SPEED_RUN)` + `delay(T_DELIVER)` to the drop zone, and `clawServo.write(CLAW_OPEN)` + `delay(300)` to release.
 
-Next come `goForward(SPEED_RUN)` + `delay(T_DELIVER)` to reach the drop zone, then `clawServo.write(CLAW_OPEN)` + `delay(300)` to release.
-
-**(9) The three return steps mirror the outbound trip**
+**(9) Return mirrors outbound**
 
 ```cpp
   Serial.println("6 Backing to turn point");
@@ -535,11 +531,11 @@ Next come `goForward(SPEED_RUN)` + `delay(T_DELIVER)` to reach the drop zone, th
   stopCar();
 ```
 
-Back up, turn back the opposite way, then back up to the start — all three durations exactly match the outbound ones, only the directions are reversed. In theory you land back where you began; in practice you are a few centimeters off, and after a few rounds you drift away entirely.
+- Back up, turn back the opposite way, back up to start — all three durations exactly match outbound, only directions reversed.
+- In theory you land where you began; in practice a few centimeters off, and after a few rounds you drift away entirely.
+- The price of fixed-length actions: no encoder, no distance measurement — how far you go is all milliseconds. High carpet friction halves the same 350 ms; a full versus nearly flat battery changes speed by a third.
 
-That is the price of fixed-length actions: no encoder, no distance measurement, how far you go is all milliseconds. High friction on a carpet halves the same 350 ms; a full battery against a nearly flat one changes speed by a third.
-
-**(10) "Take out the trash" after each action**
+**(10) Flush after each action**
 
 ```cpp
   aiCam.flushInput();   // Discard data accumulated during the action
@@ -548,13 +544,10 @@ That is the price of fixed-length actions: no encoder, no distance measurement, 
   delay(2000);          // Cool down 2 s before searching for the next target
 ```
 
-These two lines are the easiest thing to miss in the lesson. During the seconds of a grab, the vision module keeps sending frames while the controller reads not a single byte, so everything piles up in the serial buffer (256 bytes by default — long since full). Read it when you get back and the first thing you get is a heap of stale data, very likely including that same `COLOR:RED`.
-
-`flushInput()` throws the backlog away and `clearColor()` clears the parsed color flag once more — belt and braces. Without both, here is what you see: after one grab the car "sees" the same target again on the spot and keeps grabbing at air.
-
-The 2-second cooldown is not for the car to rest but for the operator: after one grab, you have time to take the block away or set up the next one. Otherwise the car immediately lunges at whatever else is in view and looks out of control.
-
-This lesson uses `delay()` throughout; during those few seconds the web page, ultrasonic module, and remote control are all unresponsive. That is the clearest limitation of the lesson and the reason the next one switches to a state machine.
+- Easiest thing to miss: during a grab the vision module keeps sending frames while the controller reads no byte, so everything piles up in the serial buffer (256 bytes by default — long since full); on return the first thing you read is stale data, very likely that same `COLOR:RED`.
+- `flushInput()` throws the backlog away, `clearColor()` clears the parsed flag once more — belt and braces. Without both, the car "sees" the same target again on the spot and keeps grabbing at air.
+- The 2 s cooldown is for the operator, not the car: time to remove the block or set up the next one; otherwise the car lunges at whatever else is in view and looks out of control.
+- `delay()` is used throughout; during those seconds the web page, ultrasonic module and remote control are all unresponsive — the clearest limitation of the lesson and why the next one switches to a state machine.
 
 #### **8. Expected Behavior:**
 

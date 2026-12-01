@@ -4,11 +4,8 @@
 
 ![](media/intro_05.jpg)
 
-The car in Lesson 4 goes around an obstacle; this lesson flips that and makes it actively follow a person. Hold your hand 40 cm in front of its nose and it comes after you; pull your hand back and it keeps coming; bring it to within 10 cm and it backs away instead; take the hand away and it stops with a question mark popping up on the dot matrix.
+The car in Lesson 4 goes around an obstacle; this lesson flips that and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it comes after you; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
 
-The eye is still the ultrasonic module on the pan-tilt, firing a pulse forward every 100 ms and computing the distance from the echo. That one number is then split into four bands: 30 to 50 cm, follow; 10 to 30 cm, wait; under 10 cm, back up; beyond 50 cm or no valid reading, treat the target as lost.
-
-Each band maps to one action and one expression — heart, smiley, down arrow, question mark. With no remote control and no line on the floor, the car decides whether to advance or retreat from this single number; push your hand toward the car and pull it back again, and you can watch it switch back and forth between the four bands.
 
 #### **2. Parts List:**
 Parts used in this lesson:
@@ -288,6 +285,7 @@ void IIC_end() {
 ```
 
 #### **7. Code Explanation:**
+
 **(1) Three thresholds define four ranges**
 
 ```cpp
@@ -296,18 +294,21 @@ const long closeDistance = 10;  // Less than 10: back up
 const long maxDistance = 50;    // Greater than 50: target lost
 ```
 
-Three numbers cut distance into four ranges: less than 10 backs up, 10–30 stops, 30–50 follows forward, and above 50 counts as target lost. The order of those numbers is the entire logic; change one and you have to rethink whether the neighbouring ranges still meet cleanly.
+- Three numbers cut distance into four ranges: under 10 backs up, 10–30 stops, 30–50 follows, over 50 is target lost.
+- The order of the numbers is the whole logic; change one and you must rethink whether neighbouring ranges still meet.
 
-**(2) Distance measurement reuses the Lesson 3 approach**
+**(2) Distance measurement reuses Lesson 3**
 
 ```cpp
   // Measure the distance ahead
   long distance = getDistance();
 ```
 
-This line sits at the top of `loop()` and runs once per cycle. Inside, `getDistance()` is word-for-word the same as in Lesson 3: pull low → 10 µs pulse → `pulseIn()` → ×0.034÷2 → out of range set to 0. A return of 0 means the same thing — either no echo or too close — and is equally untrustworthy.
+- `getDistance()` sits at the top of `loop()` and runs once per cycle.
+- Inside it is word-for-word Lesson 3: pull low → 10 µs pulse → `pulseIn()` → ×0.034÷2 → out of range set to 0.
+- A return of 0 means the same thing: no echo or too close, both untrustworthy.
 
-**(3) Four `if` checks are tested top to bottom; only one runs**
+**(3) Four `if` checks, only one runs**
 
 ```cpp
   if (distance > safeDistance && distance <= maxDistance) {
@@ -331,13 +332,11 @@ This line sits at the top of `loop()` and runs once per cycle. Inside, `getDista
   }
 ```
 
-The four checks are linked into a chain by `else if`: as soon as an earlier condition is true, nothing below it is examined. So **the order cannot be changed** — move "less than 10" to the top and it will swallow part of the 30–50 range before that range ever gets a turn.
+- `else if` links them into a chain: once an earlier condition matches, nothing below is read — **the order cannot change**. Put "under 10" first and it swallows part of the 30–50 range.
+- Both bounds are written out (`> 30` paired with `<= 50`), so 30 lands only in the second range, never both.
+- The final `else` covers two cases: over 50 cm, or **a reading of 0**. The third check adds `distance > 0` — without it, 0 satisfies `distance < closeDistance` and the car treats "no echo" as "too close" and jerks backward; with it, 0 falls to `else`: question mark, stand still.
 
-Every condition states both bounds (`> 30` paired with `<= 50`, not just an upper limit), so the value 30 falls only into the second range and never into two at once.
-
-The final `else` catches two cases: a distance above 50 cm, or **a reading of 0**. Note the deliberate `distance > 0` in the third check — without it, 0 cm satisfies `distance < closeDistance`, and the car would treat "open space with no echo" as "an obstacle right in its face" and jerk backwards. With `> 0` in place, 0 falls through to `else`, which shows the question mark and stays put — the most conservative way to handle untrustworthy data.
-
-**(4) `setMotor()` only writes PWM; it never touches direction**
+**(4) `setMotor()` only writes PWM**
 
 ```cpp
 void setMotor(int rightSpeed, int leftSpeed) {
@@ -346,11 +345,10 @@ void setMotor(int rightSpeed, int leftSpeed) {
 }
 ```
 
-This is the low-level layer with one job: write two absolute values to PWM. It never touches a direction pin, so both arguments must be positive — `ledcWrite()` given a negative number overflows into a very large value.
+- Low-level layer with one job: write two absolute values to PWM. It never touches a direction pin, so both arguments must be positive — `ledcWrite()` with a negative number overflows into a huge value.
+- Unlike `driveMotors()` in Lesson 2, there is **no sign check** here; direction is decided above: `forward()` pulls both pins HIGH, `back()` pulls them LOW.
 
-Compared with `driveMotors()` in Lesson 2, there is **no sign check** here. Direction is left to the higher level: `forward()` pulls both direction pins HIGH, `back()` pulls them LOW.
-
-**(5) Direction pins are set inside `forward()` / `back()`**
+**(5) Direction pins set in `forward()` / `back()`**
 
 ```cpp
 void forward(int rightSpeed, int leftSpeed) {
@@ -368,19 +366,19 @@ void back(int rightSpeed, int leftSpeed) {
 }
 ```
 
-The order is "set direction first, then speed, and swap the icon along the way." Both direction pins move together, so the car can only go straight forward or straight back — this lesson has no turning.
+- Order is "direction first, then speed, swap the icon along the way."
+- Both direction pins move together, so it can only go straight forward or straight back; this lesson has no turning.
+- Calling only `setMotor()` while the direction pins still hold last cycle values makes the car run in the old direction — the most common debugging trap.
 
-If you call only `setMotor()` while the direction pins still hold their previous values, the car runs in last cycle's direction — the most common trap when debugging.
-
-**(6) Left and right get different values when backing up**
+**(6) Different values when backing up**
 
 ```cpp
     back(105, 150);
 ```
 
-The differential isn't a typo. With equal speeds the car backs straight until the obstacle is completely out of sight, then stops abruptly. Giving 105 to the right and 150 to the left makes the nose drift to one side while it retreats, so it comes away at an angle and is more likely to see a clear path on the next reading.
-
-Lesson 4's obstacle avoidance was "stop, look left, look right"; this lesson is "back away while veering." Both approaches are valid.
+- The differential isn't a typo. With equal speeds the car backs straight until the obstacle is out of sight, then stops abruptly.
+- Right 105, left 150: the nose drifts sideways while retreating, so it comes away at an angle and is likelier to see a clear path next time.
+- Lesson 4 avoided obstacles by "stop, look left, look right"; this lesson is "back away while veering." Both work.
 
 **(7) The 100 ms beat**
 
@@ -388,7 +386,9 @@ Lesson 4's obstacle avoidance was "stop, look left, look right"; this lesson is 
   delay(100);
 ```
 
-One cycle takes 100 ms, ten measurements per second. If a target approaches at 1 m/s, it moves only 10 cm between readings — smaller than the narrowest range (10 cm) — so it cannot skip a whole range. Push `delay` beyond 300 ms and a fast-approaching object jumps straight from "following" to "in your face", never stopping in the middle range.
+- One cycle takes 100 ms, ten measurements per second.
+- At 1 m/s a target moves only 10 cm between readings — smaller than the narrowest range (10 cm) — so it cannot skip a whole range.
+- Push `delay` past 300 ms and a fast target jumps from "following" straight to "in your face", never stopping in the middle range.
 
 #### **8. Expected Behavior:**
 
