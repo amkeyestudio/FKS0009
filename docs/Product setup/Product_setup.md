@@ -59,9 +59,9 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step14_battery_box_mount.jpg)
 
-![](media/step15_battery_box_fixed.jpg)
-
 ### STEP 5:
+
+![](media/step15_battery_box_fixed.jpg)
 
 ![](media/step16_body_assembly.jpg)
 
