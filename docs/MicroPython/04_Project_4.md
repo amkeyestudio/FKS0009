@@ -91,7 +91,7 @@ while True:
     distance = car.Ultrasonic_distance()
     print('Distance ahead: ', distance, 'cm')
 
-    if distance <= CLOSE_DISTANCE:
+    if 0 < distance <= CLOSE_DISTANCE:
         # Obstacle: stop first and show the exclamation mark
         car.stop_motor()
         car.Matrix_display(alert)
@@ -160,11 +160,11 @@ while True:
     distance = car.Ultrasonic_distance()
     print('Distance ahead: ', distance, 'cm')
 
-    if distance <= CLOSE_DISTANCE:
+    if 0 < distance <= CLOSE_DISTANCE:
 ```
 
 - Each round reads the front distance with `car.Ultrasonic_distance()`, stores it in `distance`, and prints it to the Shell.
-- `if distance <= CLOSE_DISTANCE` branches: far enough falls through to `else` and drives straight, close enough enters this branch and avoids the obstacle. The threshold is a constant, so this line only compares and tuning needs no change here.
+- `0 < distance <= CLOSE_DISTANCE` branches: far enough falls through to `else` and drives straight, close enough enters this branch and avoids the obstacle. The leading `0 <` keeps the out-of-range 0 from counting as an obstacle; a real reading never drops below 2 cm, so nothing close in front is missed.
 
 **(4) Stop with alert, look left**
 
@@ -226,10 +226,8 @@ If the car can go around the obstacle ahead and does not keep pushing against it
 
 #### **9. Troubleshooting:**
 
-(1) The way ahead is clearly open, yet the car stops, shows the exclamation mark, and looks left and right. This is because `car.Ultrasonic_distance()` returns 0 when the distance is out of range, and 0 also satisfies `distance <= CLOSE_DISTANCE` (15 cm), so it is treated as an obstacle. Change the condition to `0 < distance <= CLOSE_DISTANCE` to keep 0 out.
+(1) The pan-tilt turned, but the measurement is not of the side. In most cases the distance was measured before the servo reached the position after `car.Servo_set_angle(180)` or `car.Servo_set_angle(0)`. Do not omit the `time.sleep_ms(300)` after each turn in the code: wait 300 ms for the pan-tilt to settle before reading, and then the reading matches the direction.
 
-(2) The pan-tilt turned, but the measurement is not of the side. In most cases the distance was measured before the servo reached the position after `car.Servo_set_angle(180)` or `car.Servo_set_angle(0)`. Do not omit the `time.sleep_ms(300)` after each turn in the code: wait 300 ms for the pan-tilt to settle before reading, and then the reading matches the direction.
+(2) The car tilts its head while driving straight and the ultrasonic sensor looks sideways, because `car.Servo_set_angle(90)` was forgotten after measuring the two sides. Add that line after comparing the two distances, and the next straight run looks straight ahead.
 
-(3) The car tilts its head while driving straight and the ultrasonic sensor looks sideways, because `car.Servo_set_angle(90)` was forgotten after measuring the two sides. Add that line after comparing the two distances, and the next straight run looks straight ahead.
-
-(4) A Shell `ImportError` means the library was not saved to the `lib/` directory on the board; if a pin-related `OSError` is reported, check whether the initialization pins IO13/IO12, IO42, and IO9/IO8 are being used twice, so that two components do not fight over the same line.
+(3) A Shell `ImportError` means the library was not saved to the `lib/` directory on the board; if a pin-related `OSError` is reported, check whether the initialization pins IO13/IO12, IO42, and IO9/IO8 are being used twice, so that two components do not fight over the same line.

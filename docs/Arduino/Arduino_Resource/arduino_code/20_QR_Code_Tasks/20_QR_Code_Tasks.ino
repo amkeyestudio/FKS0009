@@ -9,7 +9,7 @@
 
 // ===== Pan-tilt servo =====
 // Camera and ultrasonic module share a housing on the pan-tilt; this servo changes their direction
-#define PAN_SERVO_PIN 42  // Pan-tilt servo, Lessons 8 and 18
+#define PAN_SERVO_PIN 42  // Pan-tilt servo
 #define PAN_CENTER    90  // Straight ahead, camera level
 
 // ===== Vision module serial port =====
@@ -210,7 +210,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
 
-  // 0x8A: display on, maximum brightness
+  // 0x8A: display on
   IIC_start();
   IIC_send(0x8A);
   IIC_end();

@@ -37,8 +37,8 @@ const int echoPin = 12;  // Echo
 // ===== Servos =====
 const int PAN_PIN  = 42;           // Pan-tilt servo
 const int CLAW_PIN = 11;           // Gripper servo
-const int CLAW_OPEN_ANGLE  = 140;  // Open
-const int CLAW_CLOSE_ANGLE = 90;   // Closed
+const int CLAW_OPEN_ANGLE  = 160;  // Open
+const int CLAW_CLOSE_ANGLE = 70;   // Closed
 const int SERVO_STEP = 15;         // Pan-tilt step angle per move
 int servoAngle = CLAW_CLOSE_ANGLE; // Current gripper angle, closed on power on
 int panAngle = 90;                 // Current pan-tilt angle, faces straight ahead on power on
@@ -179,10 +179,10 @@ void matrix_write(unsigned char matrix_value[]) {
   IIC_end();
 }
 
-// 0x88: display off, display buffer contents retained
+// 0x80: display off, display buffer contents retained
 void matrix_off() {
   IIC_start();
-  IIC_send(0x88);
+  IIC_send(0x80);
   IIC_end();
 }
 

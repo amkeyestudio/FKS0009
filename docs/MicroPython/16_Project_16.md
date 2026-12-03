@@ -24,8 +24,8 @@ Components used in this lesson:
 | --- | --- |
 | Driving speed | 180 |
 | Pivot speed | 180 |
-| Claw open | 140° (cups the ball) |
-| Claw closed | 90° (shoots) |
+| Claw open | 160° (cups the ball) |
+| Claw closed | 70° (shoots) |
 | Command timeout | 1500 ms |
 | Celebration duration | 3 s |
 | Score endpoint | `/score` returns **score,state** |
@@ -72,8 +72,8 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 140            # Open: the ball sits inside the claw
-CLAW_CLOSE = 90            # Closed: the ball is squeezed out
+CLAW_OPEN = 160            # Open: the ball sits inside the claw
+CLAW_CLOSE = 70            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
 FACE_SMILE = 1
@@ -281,8 +281,8 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 140            # Open: the ball sits inside the claw
-CLAW_CLOSE = 90            # Closed: the ball is squeezed out
+CLAW_OPEN = 160            # Open: the ball sits inside the claw
+CLAW_CLOSE = 70            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
 FACE_SMILE = 1
@@ -499,4 +499,4 @@ How a match is actually played:
 
 (7) If the ball goes off to the side when you shoot, the front of the car is not square to the goal — the claw closes inward, so an uneven load on the two sides pushes the ball to one side. Reverse and adjust the angle, then shoot once you are lined up.
 
-(8) If the claw does not open and close properly, check that `CLAW_OPEN = 140` and `CLAW_CLOSE = 90` have not been changed; a `NameError` after you add your own code usually means one of these two is used before it is defined, so check the parameter section again.
+(8) If the claw does not open and close properly, check that `CLAW_OPEN = 160` and `CLAW_CLOSE = 70` have not been changed; a `NameError` after you add your own code usually means one of these two is used before it is defined, so check the parameter section again.

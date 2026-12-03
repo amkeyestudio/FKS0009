@@ -11,7 +11,7 @@ Parts used in this lesson:
 | Mini tracked tank robot bottom assembly ×1 | DRV8835 motor expansion board ×1 |
 | :---: | :---: |
 | ![](../media/kit_02.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 5-way IIC line-tracking sensor module ×1 |
+| ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_39.png) |
 
 > ⚠️ **This sensor was already fixed in place and wired when the chassis was assembled in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**

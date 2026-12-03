@@ -139,7 +139,7 @@ void matrix_display(unsigned char matrix_value[]) {
   IIC_end();
   
   IIC_start();
-  IIC_send(0x8A); // Turn on display, maximum brightness
+  IIC_send(0x8A); // Display on
   IIC_end();
 }
 

@@ -100,7 +100,7 @@ void setup() {
   myServo.setPeriodHertz(50);  // Servo 50 Hz
   // Pulse width 500~2400 µs corresponds to 0~180° (SG90 type)
   // For larger servos like MG995, just use attach(servoPin)
-  myServo.attach(servoPin, 500, 2400);
+  myServo.attach(servoPin, 500, 2500);
 
   // Return to center and show the idle pattern
   myServo.write(90);
@@ -116,7 +116,7 @@ void loop() {
   Serial.print(distance);
   Serial.println(" cm");
 
-  if (distance <= closeDistance) {
+  if (distance > 0 && distance <= closeDistance) {
     // Obstacle: stop and show the exclamation mark
     stopCar();
     matrix_display(alert_sign);
@@ -250,7 +250,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
 
-  // 0x8A: turn on display, maximum brightness
+  // 0x8A: display on
   IIC_start();
   IIC_send(0x8A);
   IIC_end();

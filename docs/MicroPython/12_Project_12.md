@@ -1,4 +1,4 @@
-### Project 12: Wi-Fi Dot-Matrix Marquee
+### Project 12: Wi-Fi Dot Matrix Message Display
 
 #### **1. Introduction:**
 

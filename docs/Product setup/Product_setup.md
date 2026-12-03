@@ -133,7 +133,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step41_control_camera_done.jpg)
 
-> Assembling up to here completes Projects 1–15 of the course. The steps below are the additional assembly required by the different projects from 16 to 20.
+- Assembling up to here completes Projects 1–15 of the course. The steps below are the additional assembly required by the different projects from 16 to 20.
 
 ### STEP 13: Project 16 — DIY Soccer Competition Car Assembly
 
@@ -159,9 +159,9 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ## 2.3 Wiring Notes
 
-> Pin assignments follow the silkscreen on the actual boards.
-> Before you start wiring, you can put the batteries you bought into the battery holder and wire everything together, but keep the power switch OFF.
-> Set the power switch to OFF as shown in the figure.
+> ⚠️ Pin assignments follow the silkscreen on the actual boards.
+> ⚠️ Before you start wiring, you can put the batteries you bought into the battery holder and wire everything together, but keep the power switch OFF.
+> ⚠️ Set the power switch to OFF as shown in the figure.
 
 ![](media/2-1.png)
 

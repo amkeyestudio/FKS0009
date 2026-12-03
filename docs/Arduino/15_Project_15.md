@@ -13,7 +13,7 @@ Parts used in this lesson:
 | ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
-| 5-way IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
+| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
 | ![](../media/kit_39.png) |  |  |
 > ⚠️ **All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
 #### **3. Parameters:**
@@ -27,7 +27,7 @@ Parts used in this lesson:
 | Obstacle threshold | Below 15 cm counts as an obstacle |
 | Obstacle-avoidance states | AV_GO → AV_LEFT → AV_RIGHT → AV_TURN → AV_TURNING |
 | Pan-tilt step | 15° per step |
-| Gripper angle | Open 140°, closed 90° |
+| Gripper angle | Open 160°, closed 70° |
 | Dot matrix and line tracking | Share IO8 / IO9, exclusively claimed by mode |
 
 #### **4. Wiring:**
@@ -101,8 +101,8 @@ const int echoPin = 12;  // Echo
 // ===== Servos =====
 const int PAN_PIN  = 42;           // Pan-tilt servo
 const int CLAW_PIN = 11;           // Gripper servo
-const int CLAW_OPEN_ANGLE  = 140;  // Open
-const int CLAW_CLOSE_ANGLE = 90;   // Closed
+const int CLAW_OPEN_ANGLE  = 160;  // Open
+const int CLAW_CLOSE_ANGLE = 70;   // Closed
 const int SERVO_STEP = 15;         // Pan-tilt step angle per move
 int servoAngle = CLAW_CLOSE_ANGLE; // Current gripper angle, closed on power on
 int panAngle = 90;                 // Current pan-tilt angle, faces straight ahead on power on
@@ -243,10 +243,10 @@ void matrix_write(unsigned char matrix_value[]) {
   IIC_end();
 }
 
-// 0x88: display off, display buffer contents retained
+// 0x80: display off, display buffer contents retained
 void matrix_off() {
   IIC_start();
-  IIC_send(0x88);
+  IIC_send(0x80);
   IIC_end();
 }
 
@@ -730,7 +730,7 @@ void showModeIcon() {
 ```
 
 - Blanking needs the dot matrix's software timing, so I2C is stopped first; then `Wire.begin()` hands pins back to line tracking, the bus resets to 400 kHz, the PCF8574 is re-initialized, and the function `return`s — line-tracking mode shows no pattern.
-- `0x88` (in `matrix_off()`) = "display off": content stays in the buffer, just not lit; switching to another mode uses `0x8F` to turn it back on immediately.
+- `0x80` (in `matrix_off()`) = "display off": content stays in the buffer, just not lit; switching to another mode uses `0x8F` to turn it back on immediately.
 
 **(4) `setMode()`: clear leftovers**
 

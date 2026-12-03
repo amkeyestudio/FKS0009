@@ -4,11 +4,13 @@ The main controller board uses its on-board CH340 chip to convert USB to serial;
 
 To check whether the installation worked, there is only one thing to look at: whether a CH340 serial port appears in Device Manager (in Terminal on Mac). This is the port you select in the Arduino IDE.
 
+The driver package is **CH341SER**, which covers the whole CH34x family (CH340 / CH341 / CH342). The chip on the board is a CH340, and Device Manager also shows `USB-SERIAL CH340` once the driver is installed — the package name and the device name mean the same thing, so do not let the two names confuse you.
+
 ## 3.1 Windows
 
 ### Driver Download
 
-[Download the Windows CH340 driver](./Windows.zip)
+[Download the Windows CH34x driver (CH341SER v3.1.2009.06)](./Windows.zip)
 
 ![](media/a51.png)
 
@@ -55,9 +57,9 @@ Windows 10 and later usually install it automatically. If the driver is missing,
 
 ### Driver Download
 
-[Download the macOS CH340 driver](./MAC.zip)
+[Download the macOS CH34x driver](./MAC.zip)
 
-First download the CH340 driver for your system and extract it.
+First download the CH34x driver for your system and extract it.
 
 > After extraction you will find `CH34xVCPDriver.pkg` and `CH34xVCPDriver.dmg`; choose one according to your macOS version and follow the steps below.
 

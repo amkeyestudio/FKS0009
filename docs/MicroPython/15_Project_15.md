@@ -1,4 +1,4 @@
-### Project 15: Wi-Fi Full-Function Car
+### Project 15: Wi-Fi Multi-Function Car
 
 #### **1. Introduction:**
 
@@ -28,7 +28,7 @@ Components used in this lesson:
 | Avoidance threshold | Closer than 15 cm counts as an obstacle |
 | Avoidance states | AV_GO to AV_LEFT to AV_RIGHT to AV_TURN to AV_TURNING |
 | Pan step | 15° per press |
-| Claw angle | Open 140°, closed 90° |
+| Claw angle | Open 160°, closed 70° |
 | Matrix and line sensor | Share IO8 / IO9, exclusive by mode |
 
 #### **4. Wiring:**
@@ -70,8 +70,8 @@ WIFI_PASS = 'your_wifi_password'
 # ==================== Parameters ====================
 MANUAL_TIMEOUT = 1500      # Manual mode command timeout (ms)
 SERVO_STEP = 15            # Pan-tilt step angle per press
-CLAW_OPEN = 140
-CLAW_CLOSE = 90
+CLAW_OPEN = 160
+CLAW_CLOSE = 70
 
 BASE_SPEED = 115           # Line tracking straight speed
 SPIN_SPEED = 125           # Outer wheel speed for sharp turns
@@ -172,7 +172,7 @@ car.Motor_init()
 car.Ultrasonic_init(13, 12)
 car.Servo_init(42)
 car.Claw_init(11)
-car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 90 deg at power-on
+car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 70 deg at power-on
 car.Matrix_init(9, 8)
 car.Matrix_display(smile)
 car.stop_motor()
@@ -452,14 +452,14 @@ car.Motor_init()
 car.Ultrasonic_init(13, 12)
 car.Servo_init(42)
 car.Claw_init(11)
-car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 90 deg at power-on
+car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 70 deg at power-on
 car.Matrix_init(9, 8)
 car.Matrix_display(smile)
 car.stop_motor()
 ```
 
 - The peripherals from four lessons are all brought up here in one go: motors, ultrasonic, pan-tilt, claw and dot matrix are each initialized.
-- At power-on the claw closes to 90°, the matrix shows a smiley and the motors stop, giving manual mode its starting state.
+- At power-on the claw closes to 70°, the matrix shows a smiley and the motors stop, giving manual mode its starting state.
 - Note that `car.Matrix_init(9, 8)` uses IO9/IO8, which — as the next section shows — competes with the line sensor for the same pair of pins.
 
 ```python

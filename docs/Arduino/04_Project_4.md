@@ -155,7 +155,7 @@ void setup() {
   myServo.setPeriodHertz(50);  // Servo 50 Hz
   // Pulse width 500~2400 µs corresponds to 0~180° (SG90 type)
   // For larger servos like MG995, just use attach(servoPin)
-  myServo.attach(servoPin, 500, 2400);
+  myServo.attach(servoPin, 500, 2500);
 
   // Return to center and show the idle pattern
   myServo.write(90);
@@ -171,7 +171,7 @@ void loop() {
   Serial.print(distance);
   Serial.println(" cm");
 
-  if (distance <= closeDistance) {
+  if (distance > 0 && distance <= closeDistance) {
     // Obstacle: stop and show the exclamation mark
     stopCar();
     matrix_display(alert_sign);
@@ -305,7 +305,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
 
-  // 0x8A: turn on display, maximum brightness
+  // 0x8A: display on
   IIC_start();
   IIC_send(0x8A);
   IIC_end();
@@ -409,7 +409,7 @@ int getDistance() {
   myServo.setPeriodHertz(50);  // Servo 50 Hz
   // Pulse width 500~2400 µs corresponds to 0~180° (SG90 type)
   // For larger servos like MG995, just use attach(servoPin)
-  myServo.attach(servoPin, 500, 2400);
+  myServo.attach(servoPin, 500, 2500);
 ```
 
 - `allocateTimer(0)` reserves a hardware timer just for the servo — the motors already occupy the LEDC channels, and without a separate timer they compete, showing up as a jittery servo or erratic motor speed. `setPeriodHertz(50)` is the standard servo period: a 20 ms frame, with pulse width deciding the angle.
@@ -426,11 +426,12 @@ void loop() {
   Serial.print(distance);
   Serial.println(" cm");
 
-  if (distance <= closeDistance) {
+  if (distance > 0 && distance <= closeDistance) {
 ```
 
 - The whole lesson's logic is this one fork: with distance above 15 cm it takes `goForward(150)` in the `else` branch, at 15 cm or less it enters avoidance. `delay(100)` sits at the end of `loop()`, so every round lasts at least 100 ms and the serial port will not be flooded.
-- A zero has two possible sources: something genuinely close ahead, or open space with no echo (the "out of range returns 0" convention from Lesson 3). Both satisfy `<= 15` and both make the car stop and look around — not a bug, ultrasound simply cannot tell them apart. Separating them would need an extra check such as recording whether `pulseIn()` timed out; this course does not go into it.
+- The `distance > 0` in front keeps the no-echo case out: `getDistance()` returns 0 when out of range (the convention from Lesson 3), and without that guard the car reads open space as an obstacle and stops to look around.
+- A real reading never drops below 2 cm — that is the lower limit of the ultrasonic range (2–300 cm in the parameter table) — so `> 0` never hides an obstacle right in front.
 
 **(6) Avoidance: stop, then look left and right once**
 
@@ -488,10 +489,8 @@ If the car steers around an obstacle in front instead of pushing against it, and
 
 #### **9. Troubleshooting:**
 
-(1) The way ahead is plainly clear, yet the car stops, lights the exclamation mark and looks from side to side: `getDistance()` returns 0 when out of range, and 0 also satisfies `<= 15 cm`, so it is read as an obstacle. Change the condition to `distance > 0 && distance <= closeDistance` to keep 0 out.
+(1) The pan-tilt turns but the reading is not straight to the side: you measured before the servo reached its position after `write(180)`. Those two `delay(300)` calls cannot be skipped — wait for the pan-tilt to settle before reading, and the direction will line up.
 
-(2) The pan-tilt turns but the reading is not straight to the side: you measured before the servo reached its position after `write(180)`. Those two `delay(300)` calls cannot be skipped — wait for the pan-tilt to settle before reading, and the direction will line up.
+(2) While driving straight the nose stays crooked and the ultrasonic sensor looks off to an angle: you forgot `write(90)` to recenter after measuring left and right. Add that line after the distance comparison.
 
-(3) While driving straight the nose stays crooked and the ultrasonic sensor looks off to an angle: you forgot `write(90)` to recenter after measuring left and right. Add that line after the distance comparison.
-
-(4) The left/right decision is always backwards: first confirm how the servo is mounted — 180° should point to the car's left and 0° to its right, and the two distance variables are named on that premise. If the servo is mounted the other way round, or the pulse range passed to `attach()` has been changed so the midpoint shifts, the names no longer match the real directions and the side choice flips too. Lift the car off the ground and call `write(180)` manually to see which way the pan-tilt turns — quicker than reading the code.
+(3) The left/right decision is always backwards: first confirm how the servo is mounted — 180° should point to the car's left and 0° to its right, and the two distance variables are named on that premise. If the servo is mounted the other way round, or the pulse range passed to `attach()` has been changed so the midpoint shifts, the names no longer match the real directions and the side choice flips too. Lift the car off the ground and call `write(180)` manually to see which way the pan-tilt turns — quicker than reading the code.

@@ -4,7 +4,7 @@
 
 ## 1.1 Introduction
 
-This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and an AI vision module for object grabbing, color tracking, camera-based line following, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 20 lessons, going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding car, a line-tracking car, a remote-control car, or a soccer robot.
+This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and an AI vision module for object grabbing, color tracking, camera-based line following, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 20 lessons, going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
 
 The robot uses an Espressif ESP32-S3 as its main controller and a chassis with two tracks on the left and right. It can turn in place and handles obstacles and slopes more steadily than wheeled robots. An 8×16 dot matrix display on the front shows expressions and status, so you can tell which step the program is running without connecting to a computer. The motor driver board delivers 3A of current, plenty for the two track motors plus the servos on the pan-tilt and gripper, with headroom for extra modules.
 
@@ -17,7 +17,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 3. **Visible status**: The 8×16 dot matrix display shows expressions and direction icons directly, so you can tell which step the program is on without opening the serial monitor on a computer.
 4. **Sufficient sensing**: Ultrasonic ranging and infrared line tracking form the base; the AI vision module is added for advanced work, so the robot acts on whatever it detects.
 5. **Hands-on capable**: The pan-tilt servo turns the ultrasonic sensor and camera to scan, and the front gripper picks up objects, handling tasks such as color sorting and target transport.
-6. **Phone control**: Connect the phone and the car to the same Wi-Fi network, then open a browser and enter the IP address to control it—no extra app or module required.
+6. **Phone control**: Connect the phone and the robot to the same Wi-Fi network, then open a browser and enter the IP address to control it—no extra app or module required.
 7. **Two languages**: The same hardware comes with two tutorial tracks, Arduino (C/C++) and MicroPython; just pick the language you are more familiar with.
 
 ## 1.3 Parameters
@@ -29,7 +29,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 - Logic level: 3.3V
 - Motor driving method: Dual H-bridge driver (DRV8835)
 - Ultrasonic detection range: 2 cm – 300 cm
-- Infrared remote control range: 5 m
+- Infrared remote control range: 8 m
 
 ## 1.4 Kit Parts List
 
@@ -47,7 +47,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 10 | 8×16 dot matrix mounting <br>bent acrylic plate | 1 | ![](media/kit_10.png) |
 | 11 | Top acrylic plate | 1 | ![](media/kit_11.png) |
 | 12 | Line-tracking and gripper <br>connecting acrylic plate | 1 | ![](media/kit_38.png) |
-| 13 | 5-way IIC line-tracking sensor module | 1 | ![](media/kit_39.png) |
+| 13 | 5-channel IIC line-tracking sensor module | 1 | ![](media/kit_39.png) |
 | 14 | 17-key infrared remote control | 1 | ![](media/kit_12.png) |
 | 15 | Servo | 1 | ![](media/kit_13.png) |
 | 16 | Cable sleeve | 1 | ![](media/kit_14.png) |
@@ -75,6 +75,8 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 38 | M3×45mm hex standoffs (through-hole) | 4 | ![](media/kit_37.png) |
 | 39 | M3×30mm hex standoffs (through-hole) | 2 | ![](media/kit_40.png) |
 
+The kit does not include the QR task cards. Lesson 20 needs four of them; print them yourself — Lesson 20 has the printing instructions.
+
 ## 1.5 Main Controller Board (ESP32-S3)
 
 The main controller board uses the ESP32-S3, with an ESP32-S3-WROOM-1 module in the center, running at 240 MHz with 16 MB of Flash. When writing programs, it mainly does three things: read sensors, work out the next action, and send levels to the motors and servos. Programs are uploaded through the board's USB port, and the same cable opens the serial monitor to view print output, so no extra programmer is needed.
@@ -83,12 +85,16 @@ The main controller board uses the ESP32-S3, with an ESP32-S3-WROOM-1 module in 
 
 Let's go over the board's interfaces in the order you'll use them when wiring:
 
-- **Two USB-C ports**: The one labeled `USB PROG` is for uploading programs and viewing the serial port; the other, labeled `OTG`, is for USB host mode and is not used in this kit. The chip next to the programming port is the CH340, which handles USB-to-serial conversion; the driver installed in the driver-installation chapter is for it.
-- **DC power jack** (silkscreen `DC 7-12V` nearby): External power enters here; the 6-cell AA battery holder included in the kit connects to this port.
+- **Two USB-C ports**: The one labeled `USB PROG` is for uploading programs and viewing the serial port; the other, labeled `OTG`, is for USB host mode and is not used in this kit. The chip next to the programming port is the CH340, which handles USB-to-serial conversion; the CH34x driver installed in the driver-installation chapter is for it.
+- **DC power jack** (silkscreen `DC 7-12V` nearby): External power enters here; the kit's battery holder connects to this port, and the whole robot runs at 7–9V.
 - **RESET / BOOT buttons**: RESET restarts the board; BOOT combined with reset enters download mode, and you don't need to press it for normal programming.
 - **Header pins on both sides**: Digital, analog, I2C, and serial pins are all broken out separately, marked on the board with `DIGITAL` / `ANALOG` / `POWER` / `I2C BUS` silkscreen groups; see the pin diagram below for numbering.
 
-There are two power paths: the DC jack takes 7–12V, and the USB port takes 5V. The kit uses the 6-cell AA holder (about 9V alkaline, about 7.2V Ni-MH), so the parameter table lists 7–9V; the board itself accepts up to 12V, but the kit doesn't include a supply that high. The no-load current is about 80mA, so it draws power even without running a program—remove the batteries when not in use for long periods.
+Power is quoted as 7–9V throughout: the main supply goes in through the DC jack, and the kit uses the 6-cell AA holder (about 9V with alkaline cells, about 7.2V with Ni-MH), which sits inside that range. The `DC 7-12V` silkscreen marks what the board itself can take; the kit does not ship a supply that high. The other path, USB, takes 5V and only powers the board and its logic — it cannot drive the motors.
+
+The kit includes two battery holders; pick one. The 6-cell AA holder is the default; the two-cell 18650 holder (7.4V) is the alternative. Do not connect both at once.
+
+The no-load current is about 80mA, so it draws power even without running a program—remove the batteries when not in use for long periods.
 
 See this diagram for the pin definitions; every wiring table that follows has a corresponding silkscreen label on it:
 
@@ -125,7 +131,7 @@ Reference table:
 | --- | --- | --- |
 | Four motor socket groups at the bottom | `B` `B1` `A1` `A` | Each H-bridge has two parallel ports; this tank uses only `A` and `B` |
 | Motor control pins | `AIN:38` `BIN:40` `AEN:21` `BEN:41` | Correspond to controller IO38 / IO40 and IO21 / IO41 |
-| Red terminal at lower left | `BAT:6-9V` `+` `-` | Battery input here; main power for the whole robot |
+| Red terminal at lower left | `BAT:6-9V` `+` `-` | Battery input here; main power for the whole robot, used at 7–9V |
 | Toggle switch at lower left | `ON` | Master on/off for the board; switch off when unused for long periods |
 | 4P socket at the top | `G` `IO12` `IO13` `V` | Dedicated ultrasonic port; plug the four wires in this order |
 | Three 3P socket groups at the top | `P1` `P2` `P3`, each with `G` `V` plus a free IO (`IO47`, `IO14`) | XH2.54 expansion ports, left empty in this kit |

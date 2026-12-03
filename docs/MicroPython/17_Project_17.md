@@ -1,4 +1,4 @@
-### Project 17: AI Vision Module: Color Tracking and Picking
+### Project 17: AI Vision Module: Color Tracking and Grabbing
 
 #### **1. Introduction:**
 
@@ -34,7 +34,7 @@ Components used in this lesson:
 
 #### **4. Wiring:**
 
-The modules of the last four lessons are all mounted on the pan-tilt and turn with the servo, and only the lens direction changes: Lessons 19 and 20 use mounting method B with the lens facing horizontally forward, while Lessons 17 and 18 use mounting method A with the lens facing the ground. Remount the module as described in 2.2.9 when switching lessons, and the UART wires stay on the pin header on the right side of the expansion board, so they do not need reconnecting when the orientation changes.
+The modules of the last four lessons are all mounted on the pan-tilt and turn with the servo, and only the lens direction changes: Lessons 19 and 20 use mounting method B with the lens facing horizontally forward, while Lessons 17 and 18 use mounting method A with the lens facing the ground. Remount the module as described in Chapter 2 when switching lessons, and the UART wires stay on the pin header on the right side of the expansion board, so they do not need reconnecting when the orientation changes.
 
 
 
@@ -87,8 +87,8 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 SPEED_APPROACH = 150
 
-CLAW_OPEN = 140
-CLAW_CLOSE = 90
+CLAW_OPEN = 160
+CLAW_CLOSE = 70
 PAN_CENTER = 90
 
 T_APPROACH = 350           # Approach time (ms)
@@ -233,8 +233,8 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 SPEED_APPROACH = 150
 
-CLAW_OPEN = 140
-CLAW_CLOSE = 90
+CLAW_OPEN = 160
+CLAW_CLOSE = 70
 PAN_CENTER = 90
 
 T_APPROACH = 350           # Approach time (ms)

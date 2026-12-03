@@ -9,8 +9,8 @@ WIFI_PASS = 'your_wifi_password'
 # ==================== Parameters ====================
 MANUAL_TIMEOUT = 1500      # Manual mode command timeout (ms)
 SERVO_STEP = 15            # Pan-tilt step angle per press
-CLAW_OPEN = 140
-CLAW_CLOSE = 90
+CLAW_OPEN = 160
+CLAW_CLOSE = 70
 
 BASE_SPEED = 115           # Line tracking straight speed
 SPIN_SPEED = 125           # Outer wheel speed for sharp turns
@@ -111,7 +111,7 @@ car.Motor_init()
 car.Ultrasonic_init(13, 12)
 car.Servo_init(42)
 car.Claw_init(11)
-car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 90 deg at power-on
+car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 70 deg at power-on
 car.Matrix_init(9, 8)
 car.Matrix_display(smile)
 car.stop_motor()

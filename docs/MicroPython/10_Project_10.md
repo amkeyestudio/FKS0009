@@ -1,4 +1,4 @@
-### Project 10: Infrared Receiving
+### Project 10: IR Receiving
 
 #### **1. Introduction:**
 

@@ -1,10 +1,10 @@
-### Project 9: Gripper Control and Grasping
+### Project 9: Gripper Control and Grabbing
 
 #### **1. Introduction:**
 
 ![](media/intro_09.jpg)
 
-A gripper is mounted on the front of the car: two 3D-printed jaws driven by a 9G servo, with only two postures — closed at 90° and open at 140° — and the later object grabbing and ball kicking both rely on these two angles. Open and close it a few times while it is still empty, see what opening each angle gives, then put something in and try holding it.
+A gripper is mounted on the front of the car: two 3D-printed jaws driven by a 9G servo, with only two postures — closed at 70° and open at 160° — and the later object grabbing and ball kicking both rely on these two angles. Open and close it a few times while it is still empty, see what opening each angle gives, then put something in and try holding it.
 
 
 #### **2. Parts List:**
@@ -23,10 +23,10 @@ Components used in this lesson:
 | Signal pin | IO11 |
 | Control frequency | 50 Hz |
 | Pulse width range | 500–2500 µs |
-| Closed angle | 90° |
-| Open angle | 140° |
+| Closed angle | 70° |
+| Open angle | 160° |
 | Open/close step | One degree per step, 15 ms between steps |
-| Time per direction | About 0.75 s (50 degrees × 15 ms) |
+| Time per direction | About 1.35 s (90 degrees × 15 ms) |
 
 #### **4. Wiring:**
 
@@ -54,8 +54,8 @@ from mini_tracked_tank_robot import MiniTrackedTankRobot
 import time
 
 STEP_MS = 15               # Delay for each degree of rotation, smaller is faster
-CLAW_OPEN = 140
-CLAW_CLOSE = 90
+CLAW_OPEN = 160
+CLAW_CLOSE = 70
 
 car = MiniTrackedTankRobot()
 
@@ -71,12 +71,12 @@ car.Claw_set_angle(CLAW_CLOSE)
 time.sleep(1)
 
 while True:
-    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):     # 90 deg -> 140 deg: open
+    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):     # 70 deg -> 160 deg: open
         car.Claw_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
 
-    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1): # 140 deg -> 90 deg: close
+    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1): # 160 deg -> 70 deg: close
         car.Claw_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
@@ -90,13 +90,13 @@ from mini_tracked_tank_robot import MiniTrackedTankRobot
 import time
 
 STEP_MS = 15               # Delay for each degree of rotation, smaller is faster
-CLAW_OPEN = 140
-CLAW_CLOSE = 90
+CLAW_OPEN = 160
+CLAW_CLOSE = 70
 
 car = MiniTrackedTankRobot()
 ```
 
-- `CLAW_OPEN = 140` and `CLAW_CLOSE = 90` promote the open and closed angles to constants, so changing the opening touches only these two lines.
+- `CLAW_OPEN = 160` and `CLAW_CLOSE = 70` promote the open and closed angles to constants, so changing the opening touches only these two lines.
 - `STEP_MS` is again the delay per degree; smaller moves the jaws faster. Gripper and pan-tilt share the same library and servo type, only the angle range differs.
 
 **(2) Hold motors and pan-tilt fixed**
@@ -113,7 +113,7 @@ car.Servo_set_angle(90)
 - Mirror image of Lesson 8: the gripper is the star, motors and pan-tilt must be held steady.
 - `car.Motor_init()` with `car.stop_motor()` stops the B-channel wheels spinning while floating; `car.Servo_init(42)` with `car.Servo_set_angle(90)` pins the pan-tilt at 90° so its floating signal is not disturbed by the gripper PWM.
 
-**(3) Init gripper, close to 90°**
+**(3) Init gripper, close to 70°**
 
 ```python
 car.Claw_init(11)
@@ -121,52 +121,52 @@ car.Claw_set_angle(CLAW_CLOSE)
 time.sleep(1)
 ```
 
-- `car.Claw_init(11)` sets the gripper signal pin to IO11 and `car.Claw_set_angle(CLAW_CLOSE)` closes it to 90° at power-on.
+- `car.Claw_init(11)` sets the gripper signal pin to IO11 and `car.Claw_set_angle(CLAW_CLOSE)` closes it to 70° at power-on.
 - 90° is the mechanical clamping position; never write 0°, the dead point where the gears fight each other continuously. `sleep(1)` waits one second.
 
-**(4) Open 90° to 140°**
+**(4) Open 70° to 160°**
 
 ```python
 while True:
-    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):     # 90 deg -> 140 deg: open
+    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):     # 70 deg -> 160 deg: open
         car.Claw_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
 ```
 
-- `range(CLAW_CLOSE, CLAW_OPEN + 1)` counts 90 to 140 (hence the +1, so 140 is included), calling `car.Claw_set_angle(angle)` per degree with `sleep_ms(STEP_MS)` so the jaws open smoothly.
+- `range(CLAW_CLOSE, CLAW_OPEN + 1)` counts 70 to 160 (hence the +1, so 160 is included), calling `car.Claw_set_angle(angle)` per degree with `sleep_ms(STEP_MS)` so the jaws open smoothly.
 - Pauses 500 ms at the end of travel.
 
-**(5) Close 140° back to 90°**
+**(5) Close 160° back to 70°**
 
 ```python
-    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1): # 140 deg -> 90 deg: close
+    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1): # 160 deg -> 70 deg: close
         car.Claw_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
 ```
 
-- The step of −1 counts 140 down to 90 (`CLAW_CLOSE - 1` so 90 is included); the two loops together make the endless open-and-close cycle.
+- The step of −1 counts 160 down to 70 (`CLAW_CLOSE - 1` so 70 is included); the two loops together make the endless open-and-close cycle.
 - Lower `CLAW_CLOSE` to 85 for a firmer grip, but never below the servo's mechanical limit.
 
 #### **8. Expected Behavior:**
 
 | Stage | Behavior |
 | --- | --- |
-| At power-on | Closes to 90°, the jaws fully shut |
-| 90° → 140° | Opens, in about 0.75 s |
-| At 140° | Pauses 0.5 s |
-| 140° → 90° | Closes, in about 0.75 s |
+| At power-on | Closes to 70°, the jaws fully shut |
+| 70° → 160° | Opens, in about 1.35 s |
+| At 160° | Pauses 0.5 s |
+| 160° → 70° | Closes, in about 1.35 s |
 | Loop | Opens and closes continuously |
 
 ![](media/A9.gif)
 
 #### **9. Troubleshooting:**
 
-(1) The Shell reports `NameError: name 'CLAW_OPEN' isn't defined`, which means an angle constant is being used before it is defined at the top; add `CLAW_OPEN = 140` and `CLAW_CLOSE = 90` above the code that uses them.
+(1) The Shell reports `NameError: name 'CLAW_OPEN' isn't defined`, which means an angle constant is being used before it is defined at the top; add `CLAW_OPEN = 160` and `CLAW_CLOSE = 70` above the code that uses them.
 
 (2) The jaws do nothing at all at power-on. First check whether the gripper servo signal wire is on IO11 — `car.Claw_init(11)` recognizes only that pin, so a wrong pin or a missing connection means the jaws will not move.
 
 (3) Running the code reports `ImportError: no module named 'mini_tracked_tank_robot'`, which means the board-level library is not on the board; use Thonny's **Save to board** to put the library file into the `lib/` directory and run it again.
 
-(4) The jaws open so wide that nothing is held. Bring `CLAW_OPEN` down from 140 a little, say to 130, so the opening is narrower and the grip steadier; do not take `CLAW_CLOSE` below 85, because at the mechanical limit the servo keeps fighting and heating up.
+(4) The jaws open so wide that nothing is held. Bring `CLAW_OPEN` down from 160 a little, say to 150, so the opening is narrower and the grip steadier; do not take `CLAW_CLOSE` below 65, because at the mechanical limit the servo keeps fighting and heating up.

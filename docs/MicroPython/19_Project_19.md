@@ -28,7 +28,7 @@ Components used in this lesson:
 
 #### **4. Wiring:**
 
-This lesson goes back to mounting method B: the module sits on the pan-tilt with the lens facing straight ahead and is locked together with the pan-tilt bracket as described in 2.2.9. At the start of the program `car.Servo_set_angle(PAN_CENTER)` turns the pan-tilt to 90° and leaves it there, and left/right following is left to the speed difference between the two wheels — whichever side of the picture the target is on, that is the side the car corrects towards.
+This lesson goes back to mounting method B: the module sits on the pan-tilt with the lens facing straight ahead and is locked together with the pan-tilt bracket as described in Chapter 2. At the start of the program `car.Servo_set_angle(PAN_CENTER)` turns the pan-tilt to 90° and leaves it there, and left/right following is left to the speed difference between the two wheels — whichever side of the picture the target is on, that is the side the car corrects towards.
 
 
 | Vision module | Controller | Description |

@@ -57,7 +57,7 @@ For macOS choose the matching dmg; the download procedure is the same as on Wind
 
 ## 5.3 Flashing the MicroPython Firmware
 
-> ⚠️ **Before you begin**: The controller board uses an onboard CH340 chip for USB-to-serial communication. Before connecting it to your computer for the first time, install the CH340 driver as described in the **Driver Installation** chapter, otherwise no COM port will appear in the port list below.
+> ⚠️ **Before you begin**: The controller board uses an onboard CH340 chip for USB-to-serial communication. Before connecting it to your computer for the first time, install the CH34x driver as described in the **Driver Installation** chapter, otherwise no COM port will appear in the port list below.
 
 The board ships without MicroPython firmware, so Thonny cannot connect to it until the firmware has been flashed once.
 

@@ -27,7 +27,7 @@ Parts used in this lesson:
 
 #### **4. Wiring:**
 
-This lesson returns to mounting B: the module sits on the pan-tilt with the lens facing straight ahead, locked to the bracket as described in 2.2.9. `setup()` turns the pan-tilt to 90° and leaves it there; left/right following is handled by the differential speed of the two wheels — whichever side of the frame the target is on, the car corrects toward that side.
+This lesson returns to mounting B: the module sits on the pan-tilt with the lens facing straight ahead, locked to the bracket as described in Chapter 2. `setup()` turns the pan-tilt to 90° and leaves it there; left/right following is handled by the differential speed of the two wheels — whichever side of the frame the target is on, the car corrects toward that side.
 
 | Vision module | Controller | Description |
 | --- | :---: | --- |
@@ -241,7 +241,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
 
-  // 0x8A: display on, maximum brightness
+  // 0x8A: display on
   IIC_start();
   IIC_send(0x8A);
   IIC_end();

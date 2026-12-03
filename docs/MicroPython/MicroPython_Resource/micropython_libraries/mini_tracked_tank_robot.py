@@ -121,7 +121,7 @@ class MiniTrackedTankRobot:
         self.claw = PWM(Pin(CLAW_PIN), freq=50)
 
     def Claw_set_angle(self, angle):
-        # 90 deg closed, 140 deg open
+        # 70 deg closed, 160 deg open
         angle = max(0, min(180, angle))
         pulse = 500 + angle * 2000 / 180
         self.claw.duty_u16(int(pulse / 20000 * 65535))
@@ -187,13 +187,13 @@ class MiniTrackedTankRobot:
         self._iic_end()
 
         self._iic_start()
-        self._iic_send(0x8A)                 # 0x8A: display on, brightness 8/16
+        self._iic_send(0x8A)                 # 0x8A: display on (0x88 dimmest, 0x8F brightest)
         self._iic_end()
 
     def Matrix_off(self):
-        # 0x88: display off, display RAM is kept
+        # 0x80: display off, display RAM is kept
         self._iic_start()
-        self._iic_send(0x88)
+        self._iic_send(0x80)
         self._iic_end()
 
     def Matrix_clear(self):

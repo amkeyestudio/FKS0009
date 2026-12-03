@@ -3,15 +3,15 @@ import time
 from mini_tracked_tank_robot import MiniTrackedTankRobot
 from mini_tracked_tank_robot_web import WebServer
 
-WIFI_SSID = 'Lance'
-WIFI_PASS = 'MZW123456'
+WIFI_SSID = 'your_wifi_ssid'
+WIFI_PASS = 'your_wifi_password'
 
 SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 140            # Open: the ball sits inside the claw
-CLAW_CLOSE = 90            # Closed: the ball is squeezed out
+CLAW_OPEN = 160            # Open: the ball sits inside the claw
+CLAW_CLOSE = 70            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
 FACE_SMILE = 1

@@ -1,4 +1,4 @@
-### Project 7: Line Following
+### Project 7: Line Tracking
 
 #### **1. Introduction:**
 

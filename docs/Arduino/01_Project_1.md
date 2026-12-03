@@ -22,7 +22,7 @@ The parts used in this lesson:
 | Display spec | 8×16 LED dot matrix (8 rows × 16 columns) |
 | Signal pins | CLK = IO9, DIN = IO8 |
 | Font bitmap format | 16 bytes, one byte for the 8 rows of one column, bit0 at the top row |
-| Brightness control | Command 0x8A, brightness 8/16 |
+| Brightness control | `0x80` turns the display off; `0x88` is dimmest, `0x8F` brightest; the example uses `0x8A` |
 | Display sequence | Heart 3 s → smiley 2 s → scrolling smiley (150 ms per frame) |
 
 #### **4. Wiring:**
@@ -111,7 +111,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
   
-  // 0x8A: turn on display, brightness 8/16
+  // 0x8A: display on (0x88 dimmest, 0x8F brightest)
   IIC_start();
   IIC_send(0x8A);
   IIC_end();
@@ -300,7 +300,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
   
-  // 0x8A: turn on display, brightness 8/16
+  // 0x8A: display on (0x88 dimmest, 0x8F brightest)
   IIC_start();
   IIC_send(0x8A);
   IIC_end();

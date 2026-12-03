@@ -1,4 +1,4 @@
-### Project 16: DIY Soccer Robot
+### Project 16: DIY Soccer Competition Car
 
 #### **1. Introduction:**
 
@@ -24,8 +24,8 @@ Parts used in this lesson:
 | --- | --- |
 | Driving speed | 180 |
 | Spin-in-place speed | 180 |
-| Gripper open | 140° (hold the ball) |
-| Gripper closed | 90° (shoot) |
+| Gripper open | 160° (hold the ball) |
+| Gripper closed | 70° (shoot) |
 | Command timeout | 1500 ms |
 | Celebration duration | 3 s |
 | Score endpoint | `/score` returns **score,status** |
@@ -92,8 +92,8 @@ const char* WIFI_PASS = "Your WiFi password";
 #define SPEED_TURN  180  // Spot-turn speed
 
 // ===== Gripper angles =====
-#define CLAW_OPEN   140  // Open
-#define CLAW_CLOSE   90  // Closed
+#define CLAW_OPEN   160  // Open
+#define CLAW_CLOSE   70  // Closed
 
 // ===== Timeout protection =====
 #define STOP_AFTER 1500  // Auto-stop on command timeout (ms)
@@ -230,8 +230,8 @@ String runCmd(String d) {
 
 // ===== Gripper usage =====
 // Two states correspond to two actions:
-//   Open 140°: ball held in the gripper, dribble while moving
-//   Closed 90°: gripper arms close and push the ball out, i.e. shoot
+//   Open 160°: ball held in the gripper, dribble while moving
+//   Closed 70°: gripper arms close and push the ball out, i.e. shoot
 
 // ===== Goal celebration =====
 void celebrate() {
@@ -275,7 +275,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
 
-  // 0x8A: display on, maximum brightness
+  // 0x8A: display on
   IIC_start();
   IIC_send(0x8A);
   IIC_end();
@@ -380,13 +380,13 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define SPEED_TURN  180  // Spot-turn speed
 
 // ===== Gripper angles =====
-#define CLAW_OPEN   140  // Open
-#define CLAW_CLOSE   90  // Closed
+#define CLAW_OPEN   160  // Open
+#define CLAW_CLOSE   70  // Closed
 ```
 
 - Motor pins same as Lessons 2 and 11; gripper verified in Lesson 9 — carried over.
 - Speed 180 matches Lesson 11's remote car: a soccer match wants quick reactions, not line tracking's delicate corrections.
-- `CLAW_OPEN 140` / `CLAW_CLOSE 90` are Lesson 9's two angles: fully open / fully closed.
+- `CLAW_OPEN 160` / `CLAW_CLOSE 70` are Lesson 9's two angles: fully open / fully closed.
 
 **(2) Expression constants and state**
 

@@ -212,7 +212,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
 
-  // 0x8A: display on, brightness 8/16
+  // 0x8A: display on (0x88 dimmest, 0x8F brightest)
   IIC_start();
   IIC_send(0x8A);
   IIC_end();

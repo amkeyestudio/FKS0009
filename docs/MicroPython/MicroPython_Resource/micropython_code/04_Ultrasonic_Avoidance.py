@@ -33,7 +33,7 @@ while True:
     distance = car.Ultrasonic_distance()
     print('Distance ahead: ', distance, 'cm')
 
-    if distance <= CLOSE_DISTANCE:
+    if 0 < distance <= CLOSE_DISTANCE:
         # Obstacle: stop first and show the exclamation mark
         car.stop_motor()
         car.Matrix_display(alert)

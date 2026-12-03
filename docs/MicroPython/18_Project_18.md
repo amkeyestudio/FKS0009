@@ -1,4 +1,4 @@
-### Project 18: AI Vision Module: Camera Line Following
+### Project 18: AI Vision Module: Camera Line Tracking
 
 #### **1. Introduction:**
 

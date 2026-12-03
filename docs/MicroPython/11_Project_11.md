@@ -1,4 +1,4 @@
-### Project 11: Infrared Remote-Controlled Car
+### Project 11: IR Remote Control Car
 
 #### **1. Introduction:**
 

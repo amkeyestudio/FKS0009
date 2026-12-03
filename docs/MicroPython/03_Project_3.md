@@ -1,4 +1,4 @@
-### Project 3: Ultrasonic Ranging
+### Project 3: Ultrasonic Distance Measurement
 
 #### **1. Introduction:**
 

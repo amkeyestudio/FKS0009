@@ -78,7 +78,7 @@ Open the IDE and take a tour of the window first. The 2.x layout is fixed: a row
 
 ## 4.3 Board configuration
 
-### 4.3.1 Installing the CH340 driver
+### 4.3.1 Installing the CH34x driver
 
 The controller board uses an on-board CH340 chip for USB-to-serial conversion. Install the driver before your first session; the Windows and macOS steps are in the **Driver Installation** chapter.
 
@@ -91,6 +91,7 @@ A freshly installed Arduino IDE only knows AVR boards, and **Tools → Board** w
 1. Open **File → Preferences**, paste one of the two URLs below into **Additional boards manager URLs** (if one doesn't work, use the other), and click **OK**:
 
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
+   
    `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`
 
    ![](media/a31.png)

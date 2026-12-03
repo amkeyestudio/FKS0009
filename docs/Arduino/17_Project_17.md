@@ -106,8 +106,8 @@ The eight actions after a color is recognized run in order, five on the outbound
 #define SPEED_APPROACH 150  // Approach speed (low)
 
 // ===== Angles =====
-#define CLAW_OPEN   140  // Open
-#define CLAW_CLOSE   90  // Closed
+#define CLAW_OPEN   160  // Open
+#define CLAW_CLOSE   70  // Closed
 #define PAN_CENTER   90  // Pan-tilt centered
 
 // ===== Action durations (ms, fine-tune for field and voltage) =====
@@ -311,7 +311,7 @@ void matrix_display(unsigned char matrix_value[]) {
   }
   IIC_end();
 
-  // 0x8A: display on, maximum brightness
+  // 0x8A: display on
   IIC_start();
   IIC_send(0x8A);
   IIC_end();
@@ -431,8 +431,8 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define SPEED_APPROACH 150  // Approach speed (low)
 
 // ===== Angles =====
-#define CLAW_OPEN   140  // Open
-#define CLAW_CLOSE   90  // Closed
+#define CLAW_OPEN   160  // Open
+#define CLAW_CLOSE   70  // Closed
 #define PAN_CENTER   90  // Pan-tilt centered
 
 // ===== Action durations (ms, fine-tune for field and voltage) =====
