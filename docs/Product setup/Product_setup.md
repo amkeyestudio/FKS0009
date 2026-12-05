@@ -1,16 +1,16 @@
 # 2. Product Setup
 
-- Servo centering code: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`)
+- Servo centering program: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`)
 
 ## 2.1 Before You Start
 
 Before assembling, read the following carefully — it will save you rework and damaged parts:
 
-1. **Center the servos first**: Power the pan-tilt and gripper servos and return them to the middle position (90°) before fitting the horns and linkages. If you install them while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind.
+1. **Center the pan-tilt servo first**: Power the pan-tilt servo and return it to the middle position (90°) before fitting the servo horn. If you fit it while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind. The gripper servo is already fitted at the factory, so it does not need centering.
 
-- If you have used Arduino before, you can download the servo centering code directly, connect it following the wiring diagram, and upload the code.
-- If you are new to Arduino, install the Arduino IDE first, then download the servo centering code, connect it following the wiring diagram, and upload the code.
-- ⚠️ Make sure the servos are centered before installing them.
+- If you have used Arduino before, download the centering program below, wire the servo as shown in the diagram and upload it.
+- If you are new to Arduino, install the Arduino IDE first (see Section 4.2), then download and upload the centering program.
+- ⚠️ Fit the horn only after the servo has been centered.
 
 ![](media/PRO8.png)
 
@@ -21,11 +21,11 @@ Before assembling, read the following carefully — it will save you rework and 
 3. **Check the parts**: Compare what you have against the kit list. Sort screws and standoffs by size so you don't mix them up and strip the threads.
 4. **Leave the batteries out**: Do not install batteries during assembly and wiring. Fit them only after everything has been checked.
 
-> ⚠️ The kit does not include batteries — you need to buy them yourself!
+> ⚠️ The kit includes the battery holders only, not the batteries; you need 6 AA cells (or two 18650 cells if you use that holder).
 
 ## 2.2 Assembly Steps
 
-### STEP 1:
+### STEP 1: Mount the line-tracking module onto the acrylic plate
 
 ![](media/step02_plate_parts.jpg)
 
@@ -33,7 +33,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step04_plate_done.jpg)
 
-### STEP 2:
+### STEP 2: Fit that plate onto the chassis
 
 ![](media/step05_chassis_parts.jpg)
 
@@ -41,7 +41,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step07_chassis_done.jpg)
 
-### STEP 3:
+### STEP 3: Install the mechanical gripper
 
 ![](media/step08_gripper_parts.jpg)
 
@@ -49,7 +49,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step10_gripper_done.jpg)
 
-### STEP 4:
+### STEP 4: Install the battery holder
 
 ![](media/step11_battery_box_layout.jpg)
 
@@ -59,7 +59,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step14_battery_box_mount.jpg)
 
-### STEP 5:
+### STEP 5: Install the standoffs
 
 ![](media/step15_battery_box_fixed.jpg)
 
@@ -71,7 +71,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step17_body_done.jpg)
 
-### STEP 6:
+### STEP 6: Install the dot matrix display
 
 ![](media/step18_matrix_parts.jpg)
 
@@ -79,7 +79,9 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step20_matrix_done.jpg)
 
-### STEP 7:
+### STEP 7: Install the servo
+
+- Confirm the pan-tilt is centered before fitting the horn (see 2.1, item 1).
 
 ![](media/step21_servo_parts.jpg)
 
@@ -87,7 +89,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step23_servo_done.jpg)
 
-### STEP 8:
+### STEP 8: Join the display acrylic and the top acrylic
 
 ![](media/step24_battery_case_parts.jpg)
 
@@ -95,7 +97,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step26_battery_case_done.jpg)
 
-### STEP 9:
+### STEP 9: Install the standoffs
 
 ![](media/step26a_bracket_parts.jpg)
 
@@ -103,7 +105,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step26c_standoff_servo.jpg)
 
-### STEP 10:
+### STEP 10: Join the chassis and the top acrylic
 
 ![](media/step27_top_prep.jpg)
 
@@ -111,7 +113,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step29_top_done.jpg)
 
-### STEP 11:
+### STEP 11: Install the ultrasonic module
 
 ![](media/step30_sensor_prep.jpg)
 
@@ -119,7 +121,29 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step32_camera_done.jpg)
 
-### STEP 12:
+### STEP 12: Route the cables in advance
+
+- Route the cables up to the upper deck first: dot matrix, ultrasonic, line-tracking, pan-tilt servo, gripper servo, both motors and the battery. The electrical connections are left to Section 2.3.
+
+![](media/S12-1.png)
+
+![](media/S12-2.png)
+
+![](media/S12-3.png)
+
+![](media/S12-4.png)
+
+![](media/S12-5.png)
+
+![](media/S12-6.png)
+
+![](media/S12-7.png)
+
+![](media/S12-8.png)
+
+![](media/S12-9.png)
+
+### STEP 13: Install the development board and expansion board
 
 ![](media/step36_control_parts.jpg)
 
@@ -135,13 +159,13 @@ Before assembling, read the following carefully — it will save you rework and 
 
 - Assembling up to here completes Projects 1–15 of the course. The steps below are the additional assembly required by the different projects from 16 to 20.
 
-### STEP 13: Project 16 — DIY Soccer Competition Car Assembly
+### STEP 14: Project 16 — DIY Soccer Competition Car Assembly
 
 ![](media/step42_arm_assembly.jpg)
 
 ![](media/step43_arm_done.jpg)
 
-### STEP 14: Method A Assembly for Projects 17 and 18
+### STEP 15: Method A Assembly for Projects 17 and 18
 
 ![](media/step44_full_overview.jpg)
 
@@ -149,7 +173,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step46_screen_semi.jpg)
 
-### STEP 15: Method B Assembly for Projects 19 and 20
+### STEP 16: Method B Assembly for Projects 19 and 20
 
 ![](media/step49_body_side.jpg)
 
@@ -167,29 +191,39 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ### 2.3.1 Physical Wiring
 
-**Step 1**
+**Step 1: Ultrasonic module wiring**
+
+![](media/img-20261205090513.png)
 
 ![](media/2-2.png)
 
-**Step 2**
+**Step 2: Pan-tilt servo wiring**
+
+![](media/img-20261205090542.png)
 
 ![](media/2-3.png)
 
 ![](media/2-4.png)
 
-**Step 3**
+**Step 3: Dot matrix display wiring**
+
+![](media/img-20261205090614.png)
 
 ![](media/2-5.png)
 
 ![](media/2-6.png)
 
-**Step 4**
+**Step 4: Gripper servo wiring**
+
+![](media/img-20261205090638.png)
 
 ![](media/2-7.png)
 
 ![](media/2-8.png)
 
-**Step 5**
+**Step 5: Battery holder wiring**
+
+![](media/img-20261205090702.png)
 
 ![](media/2-9.png)
 
@@ -197,7 +231,9 @@ Before assembling, read the following carefully — it will save you rework and 
 
 > Whether or not the battery holder already has batteries in it, the power switch must stay OFF. Power on only after all wiring is finished and checked.
 
-**Step 6**
+**Step 6: Motor B wiring**
+
+![](media/img-20261205090828.png)
 
 ![](media/2-11.png)
 
@@ -205,7 +241,9 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/2-13.png)
 
-**Step 7**
+**Step 7: Motor A wiring**
+
+![](media/img-20261205090836.png)
 
 ![](media/2-14.png)
 
@@ -213,15 +251,17 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/2-16.png)
 
-**Step 8**
+**Step 8: Line-tracking module wiring**
 
-![](media/2-17.png)
+![](media/img-20261205090909.png)
 
-![](media/2-18.png)
+![](media/S12-8.png)
 
-![](media/2-19.png)
+![](media/S12-9.png)
 
-**Step 9: Cable Management**
+![](media/S12-10.png)
+
+**Step 9: Cable management**
 
 > The cable routing shown is only a suggestion — its purpose is to keep the wiring tidy. If you have a better way, route the cables as you see fit.
 
@@ -229,6 +269,6 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/2-21.png)
 
-**Step 10: Connecting the AI Module**
+**Step 10: Connecting the AI module**
 
 ![](media/2-22.png)

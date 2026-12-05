@@ -10,7 +10,7 @@ From this lesson on, the car can see colors. The small camera on the pan-tilt do
 #### **2. Parts List:**
 Components used in this lesson:
 
-| TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical claw (semi-finished) ×1 |
+| TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical gripper (partly assembled) ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
@@ -51,7 +51,7 @@ The modules of the last four lessons are all mounted on the pan-tilt and turn wi
 | Right wheel BIN / BEN | IO40 / IO41 |
 | Matrix CLK / DIN | IO9 / IO8 |
 | Pan servo | IO42 |
-| Claw servo | IO11 |
+| Gripper servo | IO11 |
 
 **Mounting method A:**
 
@@ -167,7 +167,7 @@ def pick_and_deliver(color):
     time.sleep_ms(T_DELIVER)
     car.stop_motor()
 
-    print('5 Opening the claw to unload')
+    print('5 Opening the gripper to unload')
     car.Claw_set_angle(CLAW_OPEN)
     time.sleep_ms(300)
 
@@ -288,7 +288,7 @@ cam.begin(tx=17, rx=18)
 cam.setMode(cam.COLOR)
 ```
 
-- The pan servo is on 42 and the claw on 11, and the pan is centered, the claw opened and the motors stopped first.
+- The pan servo is on 42 and the gripper on 11, and the pan is centered, the gripper opened and the motors stopped first.
 - `cam.begin(tx=17, rx=18)` takes the serial pin numbers on the controller side; with the crossing wiring, the module's TX goes to IO18 and its RX to IO17, at 9600 baud.
 - `setMode(cam.COLOR)` puts the module into color recognition mode, and only then does `cam.color()` return a color name.
 - A different recognition task means a different mode here, and the returned data structure changes with it.
@@ -340,7 +340,7 @@ def pick_and_deliver(color):
     time.sleep_ms(T_DELIVER)
     car.stop_motor()
 
-    print('5 Opening the claw to unload')
+    print('5 Opening the gripper to unload')
     car.Claw_set_angle(CLAW_OPEN)
     time.sleep_ms(300)
 
@@ -366,9 +366,9 @@ def pick_and_deliver(color):
     print('Delivery finished, back at the start')
 ```
 
-- This is the core of the lesson: the outbound trip is "approach slowly, close the claw, turn left or right by color, drive forward to deliver, open the claw".
+- This is the core of the lesson: the outbound trip is "approach slowly, close the gripper, turn left or right by color, drive forward to deliver, open the gripper".
 - The return walks the outbound trip backwards — reverse, turn back the other way to straighten up, reverse again to the start — so the car ends at its starting position and can look for the next block.
-- Every step is timed with `sleep_ms(T_*)` and no sensor confirms "did I really grip it" or "am I really there", so if the surface or friction changes these duration constants need adjusting; the 400 ms after closing the claw is set aside for the servo to travel.
+- Every step is timed with `sleep_ms(T_*)` and no sensor confirms "did I really grip it" or "am I really there", so if the surface or friction changes these duration constants need adjusting; the 400 ms after closing the gripper is set aside for the servo to travel.
 - Red turning left and yellow turning right is decided by `color == 'RED'`; to swap the color duties change both checks (steps 3 and 7 must change together, otherwise the car cannot straighten up).
 
 **(6) Accepting only red and yellow**

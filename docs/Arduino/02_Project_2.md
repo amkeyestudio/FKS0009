@@ -370,7 +370,7 @@ void stopCar() {
 }
 ```
 
-- Each function changes the dot-matrix pattern, then assigns speeds to the two wheels. `spinRight` passes (−speed, +speed): the right wheel reverses and the left goes forward, turning right on the spot, yet it shows a left arrow — when the body turns right the direction looks left from the car's point of view.
+- Each function changes the dot matrix pattern, then assigns speeds to the two wheels. `spinRight` passes (−speed, +speed): the right wheel reverses and the left goes forward, turning right on the spot, yet it shows a left arrow — when the body turns right the direction looks left from the car's point of view.
 - The four actions differ only in signs; learn these four lines and the later obstacle-avoidance and line-tracking lessons are all about calling them.
 - `stopCar()` passes `(0, 0)`, writing zero to both PWM channels while leaving the direction pins as they were.
 
@@ -412,7 +412,7 @@ void stopCar() {
 ```
 
 - `duty` rises by 5 every 20 ms, climbing from 0 to 255 in about a second — "easing on the throttle". The deceleration section simply changes `duty += 5` to `-= 5`.
-- `duty % 20 == 0` changes the dot-matrix frame only every 20 steps; without it, 51 loop rounds would roll through the 16 frames more than three times and look like random flashing. `matrix_display_scroll()` uses the same modulo logic as Lesson 1's scrolling, with the frame calculation pulled into a function and `scroll_step` passed in.
+- `duty % 20 == 0` changes the dot matrix frame only every 20 steps; without it, 51 loop rounds would roll through the 16 frames more than three times and look like random flashing. `matrix_display_scroll()` uses the same modulo logic as Lesson 1's scrolling, with the frame calculation pulled into a function and `scroll_step` passed in.
 
 #### **8. Expected Behavior:**
 

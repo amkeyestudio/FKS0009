@@ -50,7 +50,7 @@ For the last four lessons the modules all sit on the pan-tilt and turn with the 
 | Right wheel BIN / BEN | IO40 / IO41 |
 | Matrix CLK / DIN | IO9 / IO8 |
 | Pan servo | IO42 |
-| Claw servo | IO11 |
+| Gripper servo | IO11 |
 
 **Mounting A:**
 
@@ -502,8 +502,8 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
   showFace(FACE_HEART); // Show heart
 ```
 
-- `write()` only issues the command; the 400 ms gives the claw time to close.
-- Lesson 9's degree-by-degree close took 0.75 s; a single jump is faster but still needs enough time, or the car turns before the claw has the ball.
+- `write()` only issues the command; the 400 ms gives the gripper time to close.
+- Lesson 9's degree-by-degree close took 0.75 s; a single jump is faster but still needs enough time, or the car turns before the gripper has the ball.
 
 **(8) Outbound 3–5: turn, carry, unload**
 

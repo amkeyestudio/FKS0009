@@ -55,8 +55,8 @@ STEP_MS = 15               # Delay for each degree of rotation, smaller is faste
 
 car = MiniTrackedTankRobot()
 
-# This lesson only moves the pan-tilt servo, but the motors and the claw still need fixed levels:
-# With floating driver inputs the B-channel wheels creep, and a floating claw signal picks up interference from the pan-tilt PWM
+# This lesson only moves the pan-tilt servo, but the motors and the gripper still need fixed levels:
+# With floating driver inputs the B-channel wheels creep, and a floating gripper signal picks up interference from the pan-tilt PWM
 car.Motor_init()
 car.stop_motor()
 car.Claw_init(11)
@@ -93,18 +93,18 @@ car = MiniTrackedTankRobot()
 - `MiniTrackedTankRobot` already wraps the PWM drive for the pan-tilt servo, so no manual pulse-width calculation.
 - `STEP_MS` is the pause per degree of travel: smaller sweeps faster, larger sweeps slower.
 
-**(2) Hold motors and claw at fixed levels**
+**(2) Hold motors and gripper at fixed levels**
 
 ```python
-# This lesson only moves the pan-tilt servo, but the motors and the claw still need fixed levels:
-# With floating driver inputs the B-channel wheels creep, and a floating claw signal picks up interference from the pan-tilt PWM
+# This lesson only moves the pan-tilt servo, but the motors and the gripper still need fixed levels:
+# With floating driver inputs the B-channel wheels creep, and a floating gripper signal picks up interference from the pan-tilt PWM
 car.Motor_init()
 car.stop_motor()
 car.Claw_init(11)
 car.Claw_set_angle(70)
 ```
 
-- Only the pan-tilt turns here, but motors and gripper cannot be ignored: floating driver inputs make the B-channel wheels creep, and a floating claw signal picks up interference from the pan-tilt PWM.
+- Only the pan-tilt turns here, but motors and gripper cannot be ignored: floating driver inputs make the B-channel wheels creep, and a floating gripper signal picks up interference from the pan-tilt PWM.
 - `car.Motor_init()` plus `car.stop_motor()` brakes the motors; `car.Claw_init(11)` plus `car.Claw_set_angle(70)` holds the gripper closed at 70°.
 - Not the star of the lesson, but the precondition for the car not driving off by itself.
 

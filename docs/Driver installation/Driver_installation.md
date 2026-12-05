@@ -1,6 +1,6 @@
 # 3. Driver Installation
 
-The main controller board uses its on-board CH340 chip to convert USB to serial; both program uploads and serial print output go through this path. **Connect the board to the computer with a USB cable before installing the driver.** If you install the driver without the board connected, it may not detect the device.
+The development board uses its on-board CH340 chip to convert USB to serial; both program uploads and serial print output go through this path. **Connect the board to the computer with a USB cable before installing the driver.** If you install the driver without the board connected, it may not detect the device.
 
 To check whether the installation worked, there is only one thing to look at: whether a CH340 serial port appears in Device Manager (in Terminal on Mac). This is the port you select in the Arduino IDE.
 

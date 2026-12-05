@@ -295,7 +295,7 @@ def on_cmd(params):
 
     move = params.get('move', '')
 
-    # Pan-tilt and claw: available in every mode
+    # Pan-tilt and gripper: available in every mode
     if move == 'servo_plus':
         pan_angle = min(180, pan_angle + SERVO_STEP)
         car.Servo_set_angle(pan_angle)

@@ -7,8 +7,8 @@ CLAW_CLOSE = 70
 
 car = MiniTrackedTankRobot()
 
-# This lesson only moves the claw, but the motors and the pan-tilt still need fixed levels:
-# With floating driver inputs the B-channel wheels creep, and a floating pan-tilt signal picks up interference from the claw PWM
+# This lesson only moves the gripper, but the motors and the pan-tilt still need fixed levels:
+# With floating driver inputs the B-channel wheels creep, and a floating pan-tilt signal picks up interference from the gripper PWM
 car.Motor_init()
 car.stop_motor()
 car.Servo_init(42)

@@ -77,9 +77,9 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 
 The kit does not include the QR task cards. Lesson 20 needs four of them; print them yourself — Lesson 20 has the printing instructions.
 
-## 1.5 Main Controller Board (ESP32-S3)
+## 1.5 ESP32-S3 Development Board
 
-The main controller board uses the ESP32-S3, with an ESP32-S3-WROOM-1 module in the center, running at 240 MHz with 16 MB of Flash. When writing programs, it mainly does three things: read sensors, work out the next action, and send levels to the motors and servos. Programs are uploaded through the board's USB port, and the same cable opens the serial monitor to view print output, so no extra programmer is needed.
+The development board uses the ESP32-S3, with an ESP32-S3-WROOM-1 module in the center, running at 240 MHz with 16 MB of Flash. When writing programs, it mainly does three things: read sensors, work out the next action, and send levels to the motors and servos. Programs are uploaded through the board's USB port, and the same cable opens the serial monitor to view print output, so no extra programmer is needed.
 
 ![](media/ks5034_board.jpg)
 

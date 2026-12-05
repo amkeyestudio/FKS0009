@@ -5,8 +5,8 @@ STEP_MS = 15               # Delay for each degree of rotation, smaller is faste
 
 car = MiniTrackedTankRobot()
 
-# This lesson only moves the pan-tilt servo, but the motors and the claw still need fixed levels:
-# With floating driver inputs the B-channel wheels creep, and a floating claw signal picks up interference from the pan-tilt PWM
+# This lesson only moves the pan-tilt servo, but the motors and the gripper still need fixed levels:
+# With floating driver inputs the B-channel wheels creep, and a floating gripper signal picks up interference from the pan-tilt PWM
 car.Motor_init()
 car.stop_motor()
 car.Claw_init(11)

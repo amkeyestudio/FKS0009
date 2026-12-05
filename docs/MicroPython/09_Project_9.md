@@ -59,8 +59,8 @@ CLAW_CLOSE = 70
 
 car = MiniTrackedTankRobot()
 
-# This lesson only moves the claw, but the motors and the pan-tilt still need fixed levels:
-# With floating driver inputs the B-channel wheels creep, and a floating pan-tilt signal picks up interference from the claw PWM
+# This lesson only moves the gripper, but the motors and the pan-tilt still need fixed levels:
+# With floating driver inputs the B-channel wheels creep, and a floating pan-tilt signal picks up interference from the gripper PWM
 car.Motor_init()
 car.stop_motor()
 car.Servo_init(42)
@@ -102,8 +102,8 @@ car = MiniTrackedTankRobot()
 **(2) Hold motors and pan-tilt fixed**
 
 ```python
-# This lesson only moves the claw, but the motors and the pan-tilt still need fixed levels:
-# With floating driver inputs the B-channel wheels creep, and a floating pan-tilt signal picks up interference from the claw PWM
+# This lesson only moves the gripper, but the motors and the pan-tilt still need fixed levels:
+# With floating driver inputs the B-channel wheels creep, and a floating pan-tilt signal picks up interference from the gripper PWM
 car.Motor_init()
 car.stop_motor()
 car.Servo_init(42)
@@ -122,7 +122,8 @@ time.sleep(1)
 ```
 
 - `car.Claw_init(11)` sets the gripper signal pin to IO11 and `car.Claw_set_angle(CLAW_CLOSE)` closes it to 70° at power-on.
-- 90° is the mechanical clamping position; never write 0°, the dead point where the gears fight each other continuously. `sleep(1)` waits one second.
+- 70° is the mechanical clamping position; never write 0°, the dead point where the gears fight each other continuously. `sleep(1)` waits one second.
+- The library names these methods `Claw_*` (`Claw_init`, `Claw_set_angle`); the part itself is the gripper, and that is the name used throughout this book.
 
 **(4) Open 70° to 160°**
 

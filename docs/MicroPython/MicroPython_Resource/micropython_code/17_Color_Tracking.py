@@ -86,7 +86,7 @@ def pick_and_deliver(color):
     time.sleep_ms(T_DELIVER)
     car.stop_motor()
 
-    print('5 Opening the claw to unload')
+    print('5 Opening the gripper to unload')
     car.Claw_set_angle(CLAW_OPEN)
     time.sleep_ms(300)
 

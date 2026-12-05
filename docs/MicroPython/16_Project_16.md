@@ -10,12 +10,12 @@ One car, a 3D-printed ball and a goal make a match — and if a friend has a car
 #### **2. Parts List:**
 Components used in this lesson:
 
-| Large mechanical claw (semi-finished) ×1 | 3D-printed soccer ball (31.25 mm diameter) ×1 | 9G servo (180°, with cross arm) ×1 |
+| Large mechanical gripper (partly assembled) ×1 | 3D-printed soccer ball (31.25 mm diameter) ×1 | 9G servo (180°, with cross arm) ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_08.png) | ![](../media/kit_27.png) | ![](../media/kit_13.png) |
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
-| Large mechanical claw launcher set (one left, one right) ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
+| Large mechanical gripper launcher set (one left, one right) ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
 | ![](../media/kit_07.png) |  |  |
 > ⚠️ **Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
@@ -24,8 +24,8 @@ Components used in this lesson:
 | --- | --- |
 | Driving speed | 180 |
 | Pivot speed | 180 |
-| Claw open | 160° (cups the ball) |
-| Claw closed | 70° (shoots) |
+| Gripper open | 160° (cups the ball) |
+| Gripper closed | 70° (shoots) |
 | Command timeout | 1500 ms |
 | Celebration duration | 3 s |
 | Score endpoint | `/score` returns **score,state** |
@@ -37,13 +37,13 @@ Components used in this lesson:
 | --- | --- | :---: |
 | Left wheel AIN / AEN | Direction / speed | IO38 / IO21 |
 | Right wheel BIN / BEN | Direction / speed | IO40 / IO41 |
-| Claw servo | Signal | IO11 |
+| Gripper servo | Signal | IO11 |
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 
 
 ![](media/PRO16.png)
 
-**Mechanical claw assembly steps**
+**Mechanical gripper assembly steps**
 ![](media/IMG_9130.jpg)
 
 ![](media/IMG_9130-2.jpg)
@@ -72,7 +72,7 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 160            # Open: the ball sits inside the claw
+CLAW_OPEN = 160            # Open: the ball sits inside the gripper
 CLAW_CLOSE = 70            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
@@ -138,7 +138,7 @@ p{font-size:13px;color:#888;margin:8px 0 0}
 <button class="k" onclick="go('goal')">Score a goal</button>
 <button class="k" onclick="go('reset')">Reset score</button>
 </div>
-<p>Press "Carry" to open the claw and hold the ball; press "Shoot" to close the claw and squeeze the ball out</p>
+<p>Press "Carry" to open the gripper and hold the ball; press "Shoot" to close the gripper and squeeze the ball out</p>
 </div>
 
 <script>
@@ -281,7 +281,7 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 160            # Open: the ball sits inside the claw
+CLAW_OPEN = 160            # Open: the ball sits inside the gripper
 CLAW_CLOSE = 70            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
@@ -290,7 +290,7 @@ FACE_SMILE = 1
 
 - The network part is the same setup used in Lessons 13 and 14: `network` handles the Wi-Fi connection and `WebServer` comes from the board-level library `mini_tracked_tank_robot_web`, which takes care of the HTTP requests coming from the browser.
 - Both library files must be uploaded to `lib/` on the board.
-- The speeds, claw angles and expression numbers are all pulled out into constants, so changing the feel only means touching these few numbers instead of digging through the command branches below.
+- The speeds, gripper angles and expression numbers are all pulled out into constants, so changing the feel only means touching these few numbers instead of digging through the command branches below.
 - `STOP_AFTER` is the link-loss protection: one command from the page only moves the car for 1.5 seconds before it stops by itself, so the car will not keep racing forward if the phone disconnects.
 
 **(2) The two bitmaps**
@@ -345,8 +345,8 @@ car.Claw_set_angle(CLAW_OPEN)
 car.stop_motor()
 ```
 
-- Once `car` exists, the motors, the claw servo (signal pin 11) and the dot matrix (CLK=9, DIN=8) are initialized in turn.
-- Finally the claw is opened and the motors stopped, so the first frame after power-on is the standby state rather than whatever was left over.
+- Once `car` exists, the motors, the gripper servo (signal pin 11) and the dot matrix (CLK=9, DIN=8) are initialized in turn.
+- Finally the gripper is opened and the motors stopped, so the first frame after power-on is the standby state rather than whatever was left over.
 - If you rewire anything, change the arguments of `car.Claw_init` and `car.Matrix_init`.
 
 **(5) Write the display only on change**
@@ -405,7 +405,7 @@ def run_cmd(d):
     return '{},{}'.format(score, face_name())
 ```
 
-- Web commands branch here: `f/b/l/r` drive the car; `carry/shoot` only change the claw angle — the ball is squeezed out by the fingers closing in, not knocked by the motors.
+- Web commands branch here: `f/b/l/r` drive the car; `carry/shoot` only change the gripper angle — the ball is squeezed out by the fingers closing in, not knocked by the motors.
 - `goal` adds a point, lights the smiley and records the moment three seconds ahead; everything else, including the `s` sent on release, stops the car.
 - Every branch refreshes `last_cmd` first so the timeout in the main loop counts from the last valid command.
 - The format of the returned string is agreed with `go()` on the page, so changing the separator means changing both ends.
@@ -463,8 +463,8 @@ The Shell prints `Soccer car ready` and the matrix shows the two square eyes (st
 | Action | Dot matrix | Web page |
 | --- | --- | --- |
 | Press an arrow | Unchanged (standby eyes) | Car moves |
-| Press **Carry** | Unchanged | Claw opens, ready to cup the ball |
-| Press **Shoot** | Unchanged | Claw closes, ball is squeezed out |
+| Press **Carry** | Unchanged | Gripper opens, ready to cup the ball |
+| Press **Shoot** | Unchanged | Gripper closes, ball is squeezed out |
 | Press **Goal** | Smiley immediately, back to eyes after 3 s | Score +1, shows **Goal!** |
 | Press **Reset** | Unchanged | Score back to 0 |
 
@@ -474,9 +474,9 @@ The Shell prints `Soccer car ready` and the matrix shows the two square eyes (st
 
 How a match is actually played:
 
-1. Press **Carry** to open the claw and cup the ball into it.
+1. Press **Carry** to open the gripper and cup the ball into it.
 2. Drive the ball in front of the goal with the arrows and line it up.
-3. Press **Shoot** and the claw closes to squeeze the ball out.
+3. Press **Shoot** and the gripper closes to squeeze the ball out.
 4. Once the ball crosses the goal line, press **Goal** to add a point and celebrate on the matrix.
 
 #### **9. Troubleshooting:**
@@ -497,6 +497,6 @@ How a match is actually played:
 
 (6) An `ImportError` right after starting, saying `mini_tracked_tank_robot` or `mini_tracked_tank_robot_web` cannot be found, means the library files are not in the board's `lib/` directory. Use Thonny to save both files into `lib/` on the board's file system, then **Run/Save to the board** and the error goes away.
 
-(7) If the ball goes off to the side when you shoot, the front of the car is not square to the goal — the claw closes inward, so an uneven load on the two sides pushes the ball to one side. Reverse and adjust the angle, then shoot once you are lined up.
+(7) If the ball goes off to the side when you shoot, the front of the car is not square to the goal — the gripper closes inward, so an uneven load on the two sides pushes the ball to one side. Reverse and adjust the angle, then shoot once you are lined up.
 
-(8) If the claw does not open and close properly, check that `CLAW_OPEN = 160` and `CLAW_CLOSE = 70` have not been changed; a `NameError` after you add your own code usually means one of these two is used before it is defined, so check the parameter section again.
+(8) If the gripper does not open and close properly, check that `CLAW_OPEN = 160` and `CLAW_CLOSE = 70` have not been changed; a `NameError` after you add your own code usually means one of these two is used before it is defined, so check the parameter section again.

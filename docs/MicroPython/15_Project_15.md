@@ -2,7 +2,7 @@
 
 #### **1. Introduction:**
 
-The code of the previous fourteen lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and claw adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
+The code of the previous fourteen lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and gripper adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
 
 
 #### **2. Parts List:**
@@ -28,7 +28,7 @@ Components used in this lesson:
 | Avoidance threshold | Closer than 15 cm counts as an obstacle |
 | Avoidance states | AV_GO to AV_LEFT to AV_RIGHT to AV_TURN to AV_TURNING |
 | Pan step | 15° per press |
-| Claw angle | Open 160°, closed 70° |
+| Gripper angle | Open 160°, closed 70° |
 | Matrix and line sensor | Share IO8 / IO9, exclusive by mode |
 
 #### **4. Wiring:**
@@ -41,7 +41,7 @@ Components used in this lesson:
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 | Line-tracking I2C | SCL / SDA | IO9 / IO8 |
 | Pan servo | Signal | IO42 |
-| Claw servo | Signal | IO11 |
+| Gripper servo | Signal | IO11 |
 
 > **Note**: the components in the wiring diagram only illustrate the connections; there is no need to take the ultrasonic module's housing apart for the actual wiring.
 
@@ -356,7 +356,7 @@ def on_cmd(params):
 
     move = params.get('move', '')
 
-    # Pan-tilt and claw: available in every mode
+    # Pan-tilt and gripper: available in every mode
     if move == 'servo_plus':
         pan_angle = min(180, pan_angle + SERVO_STEP)
         car.Servo_set_angle(pan_angle)
@@ -432,7 +432,7 @@ from mini_tracked_tank_robot import MiniTrackedTankRobot
 from mini_tracked_tank_robot_web import WebServer
 ```
 
-- `network` handles Wi-Fi, `WebServer` serves the pages and `MiniTrackedTankRobot` wraps every driver — motors, line sensor, ultrasonic, pan-tilt, claw and dot matrix — in a single class, so all six modules share one `car` object.
+- `network` handles Wi-Fi, `WebServer` serves the pages and `MiniTrackedTankRobot` wraps every driver — motors, line sensor, ultrasonic, pan-tilt, gripper and dot matrix — in a single class, so all six modules share one `car` object.
 - Both library files have to be uploaded to `lib/` on the board first.
 
 ```python
@@ -458,8 +458,8 @@ car.Matrix_display(smile)
 car.stop_motor()
 ```
 
-- The peripherals from four lessons are all brought up here in one go: motors, ultrasonic, pan-tilt, claw and dot matrix are each initialized.
-- At power-on the claw closes to 70°, the matrix shows a smiley and the motors stop, giving manual mode its starting state.
+- The peripherals from four lessons are all brought up here in one go: motors, ultrasonic, pan-tilt, gripper and dot matrix are each initialized.
+- At power-on the gripper closes to 70°, the matrix shows a smiley and the motors stop, giving manual mode its starting state.
 - Note that `car.Matrix_init(9, 8)` uses IO9/IO8, which — as the next section shows — competes with the line sensor for the same pair of pins.
 
 ```python
@@ -652,7 +652,7 @@ def on_cmd(params):
 - If the URL carries a `mode` parameter it switches mode and returns immediately; otherwise it reads the `move` parameter to see which action is wanted.
 
 ```python
-    # Pan-tilt and claw: available in every mode
+    # Pan-tilt and gripper: available in every mode
     if move == 'servo_plus':
         pan_angle = min(180, pan_angle + SERVO_STEP)
         car.Servo_set_angle(pan_angle)
@@ -672,7 +672,7 @@ def on_cmd(params):
             car.forward(180, 180)
 ```
 
-- The pan and claw commands come first so they work in any mode — `min`/`max` clamp the angle to 0–180 and each press moves by `SERVO_STEP` (15°), one step per tap.
+- The pan and gripper commands come first so they work in any mode — `min`/`max` clamp the angle to 0–180 and each press moves by `SERVO_STEP` (15°), one step per tap.
 - Driving commands fall into the `else` branch, which first checks whether the mode is manual: if not, `set_mode('manual')` takes back control, so touching an arrow during an automatic mode hands control straight to you instead of fighting the line following or avoidance.
 - Changing `SERVO_STEP` changes the angle per press.
 
@@ -710,7 +710,7 @@ The Shell prints:
 
 ![](media/P_15.png)
 
-The phone page has four mode buttons along the top and the arrow, pan and claw buttons below.
+The phone page has four mode buttons along the top and the arrow, pan and gripper buttons below.
 
 | Mode | Dot matrix | Behavior |
 | --- | --- | --- |

@@ -10,7 +10,7 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 160            # Open: the ball sits inside the claw
+CLAW_OPEN = 160            # Open: the ball sits inside the gripper
 CLAW_CLOSE = 70            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
@@ -76,7 +76,7 @@ p{font-size:13px;color:#888;margin:8px 0 0}
 <button class="k" onclick="go('goal')">Score a goal</button>
 <button class="k" onclick="go('reset')">Reset score</button>
 </div>
-<p>Press "Carry" to open the claw and hold the ball; press "Shoot" to close the claw and squeeze the ball out</p>
+<p>Press "Carry" to open the gripper and hold the ball; press "Shoot" to close the gripper and squeeze the ball out</p>
 </div>
 
 <script>
