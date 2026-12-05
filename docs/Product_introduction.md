@@ -113,7 +113,7 @@ Here are the groups most often used in this kit, explained clearly:
 | Serial `TX` `RX` | IO17 / IO18 | AI vision module |
 | I2C `SCL` `SDA` `V` `G` | IO9 / IO8 | Line-tracking sensor (PCF8574, address 0x20), socket on the expansion board |
 
-## 1.6 Expansion Board (DRV8835)
+## 1.6 Expansion Board
 
 The expansion board stacks onto the main controller. It does three things: carries the motors' high current, turns the controller's dense header pins into pluggable sockets, and distributes battery power to the motors and servos.
 
