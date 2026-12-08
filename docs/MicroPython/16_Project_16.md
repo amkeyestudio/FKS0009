@@ -16,7 +16,7 @@ Components used in this lesson:
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
 | Large mechanical gripper launcher set (one left, one right) ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
-| ![](../media/kit_07.png) |  |  |
+| ![](../media/kit_07.png) | ![](media/wifi.png) |  |
 > ⚠️ **Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -24,8 +24,8 @@ Components used in this lesson:
 | --- | --- |
 | Driving speed | 180 |
 | Pivot speed | 180 |
-| Gripper open | 160° (cups the ball) |
-| Gripper closed | 70° (shoots) |
+| Gripper open | 125° (cups the ball) |
+| Gripper closed | 65° (shoots) |
 | Command timeout | 1500 ms |
 | Celebration duration | 3 s |
 | Score endpoint | `/score` returns **score,state** |
@@ -72,8 +72,8 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 160            # Open: the ball sits inside the gripper
-CLAW_CLOSE = 70            # Closed: the ball is squeezed out
+CLAW_OPEN = 125            # Open: the ball sits inside the gripper
+CLAW_CLOSE = 65            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
 FACE_SMILE = 1
@@ -281,8 +281,8 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 160            # Open: the ball sits inside the gripper
-CLAW_CLOSE = 70            # Closed: the ball is squeezed out
+CLAW_OPEN = 125            # Open: the ball sits inside the gripper
+CLAW_CLOSE = 65            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
 FACE_SMILE = 1
@@ -499,4 +499,4 @@ How a match is actually played:
 
 (7) If the ball goes off to the side when you shoot, the front of the car is not square to the goal — the gripper closes inward, so an uneven load on the two sides pushes the ball to one side. Reverse and adjust the angle, then shoot once you are lined up.
 
-(8) If the gripper does not open and close properly, check that `CLAW_OPEN = 160` and `CLAW_CLOSE = 70` have not been changed; a `NameError` after you add your own code usually means one of these two is used before it is defined, so check the parameter section again.
+(8) If the gripper does not open and close properly, check that `CLAW_OPEN = 125` and `CLAW_CLOSE = 65` have not been changed; a `NameError` after you add your own code usually means one of these two is used before it is defined, so check the parameter section again.

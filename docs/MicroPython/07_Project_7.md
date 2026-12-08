@@ -8,11 +8,11 @@ Put the car on a black track, press reset, and it completes a lap on its own: fa
 #### **2. Parts List:**
 Components used in this lesson:
 
-| Mini Tracked Tank Robot bottom assembly ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_02.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
-| 5-channel IIC line-tracking sensor module ×1 |  |  |
-| ![](../media/kit_39.png) |  |  |
+| Mini Tracked Tank Robot bottom assembly ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: |
+| ![](../media/kit_02.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
+| ![](../media/kit_03.png) | ![](../media/kit_39.png) |
 > ⚠️ **This lesson adds no new components; everything was already installed in Chapter 2, so nothing needs to be removed. The wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**

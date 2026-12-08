@@ -16,7 +16,7 @@ Parts used in this lesson:
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
 | Large gripper launcher sleeve (one left, one right) ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
-| ![](../media/kit_07.png) |  |  |
+| ![](../media/kit_07.png) | ![](media/wifi.png) |  |
 > ⚠️ **All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
 
 #### **3. Parameters:**
@@ -24,8 +24,8 @@ Parts used in this lesson:
 | --- | --- |
 | Driving speed | 180 |
 | Spin-in-place speed | 180 |
-| Gripper open | 160° (hold the ball) |
-| Gripper closed | 70° (shoot) |
+| Gripper open | 125° (hold the ball) |
+| Gripper closed | 65° (shoot) |
 | Command timeout | 1500 ms |
 | Celebration duration | 3 s |
 | Score endpoint | `/score` returns **score,status** |
@@ -92,8 +92,8 @@ const char* WIFI_PASS = "Your WiFi password";
 #define SPEED_TURN  180  // Spot-turn speed
 
 // ===== Gripper angles =====
-#define CLAW_OPEN   160  // Open
-#define CLAW_CLOSE   70  // Closed
+#define CLAW_OPEN   125  // Open
+#define CLAW_CLOSE   65  // Closed
 
 // ===== Timeout protection =====
 #define STOP_AFTER 1500  // Auto-stop on command timeout (ms)
@@ -230,8 +230,8 @@ String runCmd(String d) {
 
 // ===== Gripper usage =====
 // Two states correspond to two actions:
-//   Open 160°: ball held in the gripper, dribble while moving
-//   Closed 70°: gripper arms close and push the ball out, i.e. shoot
+//   Open 125°: ball held in the gripper, dribble while moving
+//   Closed 65°: gripper arms close and push the ball out, i.e. shoot
 
 // ===== Goal celebration =====
 void celebrate() {
@@ -380,13 +380,13 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define SPEED_TURN  180  // Spot-turn speed
 
 // ===== Gripper angles =====
-#define CLAW_OPEN   160  // Open
-#define CLAW_CLOSE   70  // Closed
+#define CLAW_OPEN   125  // Open
+#define CLAW_CLOSE   65  // Closed
 ```
 
 - Motor pins same as Lessons 2 and 11; gripper verified in Lesson 9 — carried over.
 - Speed 180 matches Lesson 11's remote car: a soccer match wants quick reactions, not line tracking's delicate corrections.
-- `CLAW_OPEN 160` / `CLAW_CLOSE 70` are Lesson 9's two angles: fully open / fully closed.
+- `CLAW_OPEN 125` / `CLAW_CLOSE 65` are Lesson 9's two angles: 125° cups the ball, 65° squeezes it out.
 
 **(2) Expression constants and state**
 

@@ -33,7 +33,7 @@ Parts used in this lesson:
 | Power | Red | 5V |
 | Ground | Brown / black | GND |
 
-![](media/7201.png)
+![](media/7201.jpg)
 
 ![](media/PRO8.png)
 

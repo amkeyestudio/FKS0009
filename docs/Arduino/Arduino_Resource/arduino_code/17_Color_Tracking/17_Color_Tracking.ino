@@ -26,8 +26,8 @@
 #define SPEED_APPROACH 150  // Approach speed (low)
 
 // ===== Angles =====
-#define CLAW_OPEN   160  // Open
-#define CLAW_CLOSE   70  // Closed
+#define CLAW_OPEN   125  // Open
+#define CLAW_CLOSE   65  // Closed
 #define PAN_CENTER   90  // Pan-tilt centered
 
 // ===== Action durations (ms, fine-tune for field and voltage) =====

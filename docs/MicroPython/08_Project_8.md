@@ -34,7 +34,7 @@ Components used in this lesson:
 | Power | Red | 5V |
 | Ground | Brown / black | GND |
 
-![](media/7201.png)
+![](media/7201.jpg)
 
 ![](media/PRO8.png)
 
@@ -60,7 +60,7 @@ car = MiniTrackedTankRobot()
 car.Motor_init()
 car.stop_motor()
 car.Claw_init(11)
-car.Claw_set_angle(70)
+car.Claw_set_angle(65)
 
 car.Servo_init(42)
 car.Servo_set_angle(0)
@@ -101,11 +101,11 @@ car = MiniTrackedTankRobot()
 car.Motor_init()
 car.stop_motor()
 car.Claw_init(11)
-car.Claw_set_angle(70)
+car.Claw_set_angle(65)
 ```
 
 - Only the pan-tilt turns here, but motors and gripper cannot be ignored: floating driver inputs make the B-channel wheels creep, and a floating gripper signal picks up interference from the pan-tilt PWM.
-- `car.Motor_init()` plus `car.stop_motor()` brakes the motors; `car.Claw_init(11)` plus `car.Claw_set_angle(70)` holds the gripper closed at 70°.
+- `car.Motor_init()` plus `car.stop_motor()` brakes the motors; `car.Claw_init(11)` plus `car.Claw_set_angle(65)` holds the gripper closed at 65°.
 - Not the star of the lesson, but the precondition for the car not driving off by itself.
 
 **(3) Init pan-tilt, home to 0°**

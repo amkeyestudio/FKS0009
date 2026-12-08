@@ -14,7 +14,7 @@ Components used in this lesson:
 | Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
 | 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
-| ![](../media/kit_39.png) |  |  |
+| ![](../media/kit_39.png) | ![](media/wifi.png) |  |
 > ⚠️ **Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -28,7 +28,7 @@ Components used in this lesson:
 | Avoidance threshold | Closer than 15 cm counts as an obstacle |
 | Avoidance states | AV_GO to AV_LEFT to AV_RIGHT to AV_TURN to AV_TURNING |
 | Pan step | 15° per press |
-| Gripper angle | Open 160°, closed 70° |
+| Gripper angle | Open 125°, closed 65° |
 | Matrix and line sensor | Share IO8 / IO9, exclusive by mode |
 
 #### **4. Wiring:**
@@ -70,8 +70,8 @@ WIFI_PASS = 'your_wifi_password'
 # ==================== Parameters ====================
 MANUAL_TIMEOUT = 1500      # Manual mode command timeout (ms)
 SERVO_STEP = 15            # Pan-tilt step angle per press
-CLAW_OPEN = 160
-CLAW_CLOSE = 70
+CLAW_OPEN = 125
+CLAW_CLOSE = 65
 
 BASE_SPEED = 115           # Line tracking straight speed
 SPIN_SPEED = 125           # Outer wheel speed for sharp turns
@@ -172,7 +172,7 @@ car.Motor_init()
 car.Ultrasonic_init(13, 12)
 car.Servo_init(42)
 car.Claw_init(11)
-car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 70 deg at power-on
+car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 65 deg at power-on
 car.Matrix_init(9, 8)
 car.Matrix_display(smile)
 car.stop_motor()
@@ -452,14 +452,14 @@ car.Motor_init()
 car.Ultrasonic_init(13, 12)
 car.Servo_init(42)
 car.Claw_init(11)
-car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 70 deg at power-on
+car.Claw_set_angle(CLAW_CLOSE)     # Same as the Arduino version: clamp to 65 deg at power-on
 car.Matrix_init(9, 8)
 car.Matrix_display(smile)
 car.stop_motor()
 ```
 
 - The peripherals from four lessons are all brought up here in one go: motors, ultrasonic, pan-tilt, gripper and dot matrix are each initialized.
-- At power-on the gripper closes to 70°, the matrix shows a smiley and the motors stop, giving manual mode its starting state.
+- At power-on the gripper closes to 65°, the matrix shows a smiley and the motors stop, giving manual mode its starting state.
 - Note that `car.Matrix_init(9, 8)` uses IO9/IO8, which — as the next section shows — competes with the line sensor for the same pair of pins.
 
 ```python

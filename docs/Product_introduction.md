@@ -57,23 +57,24 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 20 | Cable ties | 5 | ![](media/kit_18.png) |
 | 21 | USB Type-C cable | 1 | ![](media/kit_19.jpg) |
 | 22 | M2+M3 small wrench | 1 | ![](media/kit_20.png) |
-| 23 | 4P double-ended XH2.54 cable | 2 | ![](media/kit_21.png) |
-| 24 | 4P double-ended HX-2.54 cable | 1 | ![](media/kit_22.png) |
-| 25 | LEGO 5×7 frame hole arm | 1 | ![](media/kit_23.png) |
-| 26 | LEGO friction pin, black | 6 | ![](media/kit_24.png) |
-| 27 | MX1.25 to Dupont female cable | 1 | ![](media/kit_25.png) |
-| 28 | Hook-and-loop tape | 3 | ![](media/kit_26.png) |
-| 29 | 3D-printed soccer ball | 1 | ![](media/kit_27.png) |
-| 30 | Line-following track | 1 | ![](media/kit_28.png) |
-| 31 | M2 nuts | 8 | ![](media/kit_29.png) |
-| 32 | M2×8mm round-head Phillips screws | 8 | ![](media/kit_30.png) |
-| 33 | M3×6mm round-head Phillips screws | 22 | ![](media/kit_32.png) |
-| 34 | M3×10mm round-head Phillips screws | 3 | ![](media/kit_33.png) |
-| 35 | M3×10mm flat-head Phillips screws | 5 | ![](media/kit_34.png) |
-| 36 | M3 nuts | 7 | ![](media/kit_35.png) |
-| 37 | M3×10mm hex standoffs (through-hole) | 4 | ![](media/kit_36.png) |
-| 38 | M3×45mm hex standoffs (through-hole) | 4 | ![](media/kit_37.png) |
-| 39 | M3×30mm hex standoffs (through-hole) | 2 | ![](media/kit_40.png) |
+| 23 | 4P HX2.54 Dual, 26AWG (G/B/R/Bk) | 1 | ![](media/kit_41.png) |
+| 24 | 4P XH2.54 Dual, 200mm White | 1 | ![](media/kit_21.png) |
+| 25 | 4P HX2.54 Dual, 26AWG (Bk/Br/W/R) | 1 | ![](media/kit_22.png) |
+| 26 | LEGO 5×7 frame hole arm | 1 | ![](media/kit_23.png) |
+| 27 | LEGO friction pin, black | 6 | ![](media/kit_24.png) |
+| 28 | MX1.25 to Dupont female cable | 1 | ![](media/kit_25.png) |
+| 29 | Hook-and-loop tape | 3 | ![](media/kit_26.png) |
+| 30 | 3D-printed soccer ball | 1 | ![](media/kit_27.png) |
+| 31 | Line-following track | 1 | ![](media/kit_28.png) |
+| 32 | M2 nuts | 8 | ![](media/kit_29.png) |
+| 33 | M2×8mm round-head Phillips screws | 8 | ![](media/kit_30.png) |
+| 34 | M3×6mm round-head Phillips screws | 22 | ![](media/kit_32.png) |
+| 35 | M3×10mm round-head Phillips screws | 3 | ![](media/kit_33.png) |
+| 36 | M3×10mm flat-head Phillips screws | 5 | ![](media/kit_34.png) |
+| 37 | M3 nuts | 7 | ![](media/kit_35.png) |
+| 38 | M3×10mm hex standoffs (through-hole) | 4 | ![](media/kit_36.png) |
+| 39 | M3×45mm hex standoffs (through-hole) | 4 | ![](media/kit_37.png) |
+| 40 | M3×30mm hex standoffs (through-hole) | 2 | ![](media/kit_40.png) |
 
 The kit does not include the QR task cards. Lesson 20 needs four of them; print them yourself — Lesson 20 has the printing instructions.
 

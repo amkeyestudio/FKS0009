@@ -14,7 +14,7 @@ Parts used in this lesson:
 | Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
 | 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
-| ![](../media/kit_39.png) |  |  |
+| ![](../media/kit_39.png) | ![](media/wifi.png) |  |
 > ⚠️ **All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
 #### **3. Parameters:**
 | Item | Parameter |
@@ -27,7 +27,7 @@ Parts used in this lesson:
 | Obstacle threshold | Below 15 cm counts as an obstacle |
 | Obstacle-avoidance states | AV_GO → AV_LEFT → AV_RIGHT → AV_TURN → AV_TURNING |
 | Pan-tilt step | 15° per step |
-| Gripper angle | Open 160°, closed 70° |
+| Gripper angle | Open 125°, closed 65° |
 | Dot matrix and line tracking | Share IO8 / IO9, exclusively claimed by mode |
 
 #### **4. Wiring:**
@@ -101,8 +101,8 @@ const int echoPin = 12;  // Echo
 // ===== Servos =====
 const int PAN_PIN  = 42;           // Pan-tilt servo
 const int CLAW_PIN = 11;           // Gripper servo
-const int CLAW_OPEN_ANGLE  = 160;  // Open
-const int CLAW_CLOSE_ANGLE = 70;   // Closed
+const int CLAW_OPEN_ANGLE  = 125;  // Open
+const int CLAW_CLOSE_ANGLE = 65;   // Closed
 const int SERVO_STEP = 15;         // Pan-tilt step angle per move
 int servoAngle = CLAW_CLOSE_ANGLE; // Current gripper angle, closed on power on
 int panAngle = 90;                 // Current pan-tilt angle, faces straight ahead on power on

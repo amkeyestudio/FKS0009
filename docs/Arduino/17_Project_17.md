@@ -106,8 +106,8 @@ The eight actions after a color is recognized run in order, five on the outbound
 #define SPEED_APPROACH 150  // Approach speed (low)
 
 // ===== Angles =====
-#define CLAW_OPEN   160  // Open
-#define CLAW_CLOSE   70  // Closed
+#define CLAW_OPEN   125  // Open
+#define CLAW_CLOSE   65  // Closed
 #define PAN_CENTER   90  // Pan-tilt centered
 
 // ===== Action durations (ms, fine-tune for field and voltage) =====
@@ -431,8 +431,8 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 #define SPEED_APPROACH 150  // Approach speed (low)
 
 // ===== Angles =====
-#define CLAW_OPEN   160  // Open
-#define CLAW_CLOSE   70  // Closed
+#define CLAW_OPEN   125  // Open
+#define CLAW_CLOSE   65  // Closed
 #define PAN_CENTER   90  // Pan-tilt centered
 
 // ===== Action durations (ms, fine-tune for field and voltage) =====
@@ -503,7 +503,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 ```
 
 - `write()` only issues the command; the 400 ms gives the gripper time to close.
-- Lesson 9's degree-by-degree close took 0.75 s; a single jump is faster but still needs enough time, or the car turns before the gripper has the ball.
+- Lesson 9's degree-by-degree close took 0.9 s; a single jump is faster but still needs enough time, or the car turns before the gripper has the ball.
 
 **(8) Outbound 3–5: turn, carry, unload**
 

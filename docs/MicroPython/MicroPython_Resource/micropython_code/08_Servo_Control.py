@@ -10,7 +10,7 @@ car = MiniTrackedTankRobot()
 car.Motor_init()
 car.stop_motor()
 car.Claw_init(11)
-car.Claw_set_angle(70)
+car.Claw_set_angle(65)
 
 car.Servo_init(42)
 car.Servo_set_angle(0)

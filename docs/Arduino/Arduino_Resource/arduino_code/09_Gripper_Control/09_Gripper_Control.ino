@@ -18,22 +18,22 @@ void setup() {
   clawServo.setPeriodHertz(50);
   clawServo.attach(CLAW_SERVO_PIN, 500, 2500);
 
-  // Start closed at 70°
-  clawServo.write(70);
-  Serial.println("Gripper servo started, opening and closing repeatedly between 70° and 160°...");
+  // Start closed at 65°
+  clawServo.write(65);
+  Serial.println("Gripper servo started, opening and closing repeatedly between 65° and 125°...");
   delay(1000);
 }
 
 void loop() {
-  // 70° → 160°
-  for (int pos = 70; pos <= 160; pos += 1) {
+  // 65° → 125°
+  for (int pos = 65; pos <= 125; pos += 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }
   delay(500); // Pause 0.5 s
 
-  // 160° → 70°
-  for (int pos = 160; pos >= 70; pos -= 1) {
+  // 125° → 65°
+  for (int pos = 125; pos >= 65; pos -= 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }

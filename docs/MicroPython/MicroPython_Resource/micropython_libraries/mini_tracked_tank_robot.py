@@ -121,7 +121,7 @@ class MiniTrackedTankRobot:
         self.claw = PWM(Pin(CLAW_PIN), freq=50)
 
     def Claw_set_angle(self, angle):
-        # 70 deg closed, 160 deg open
+        # 65 deg closed, 125 deg open
         angle = max(0, min(180, angle))
         pulse = 500 + angle * 2000 / 180
         self.claw.duty_u16(int(pulse / 20000 * 65535))

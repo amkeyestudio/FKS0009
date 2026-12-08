@@ -10,8 +10,8 @@ SPEED_RUN = 180
 SPEED_TURN = 180
 STOP_AFTER = 1500          # Auto stop when a command times out (ms)
 
-CLAW_OPEN = 160            # Open: the ball sits inside the gripper
-CLAW_CLOSE = 70            # Closed: the ball is squeezed out
+CLAW_OPEN = 125            # Open: the ball sits inside the gripper
+CLAW_CLOSE = 65            # Closed: the ball is squeezed out
 
 FACE_EYES = 0
 FACE_SMILE = 1

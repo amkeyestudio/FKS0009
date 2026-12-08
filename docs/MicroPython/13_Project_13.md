@@ -14,7 +14,7 @@ Components used in this lesson:
 | :---: | :---: | :---: |
 | ![](../media/kit_13.png) | ![](../media/kit_05.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
-| ![](../media/kit_03.png) |  |  |
+| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
 > ⚠️ **The pan-tilt and the ultrasonic sensor were installed back in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**

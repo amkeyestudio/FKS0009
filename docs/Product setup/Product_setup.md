@@ -143,6 +143,8 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/S12-9.png)
 
+![](media/S12-11.png)
+
 ### STEP 13: Install the development board and expansion board
 
 ![](media/step36_control_parts.jpg)
@@ -157,35 +159,13 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step41_control_camera_done.jpg)
 
-- Assembling up to here completes Projects 1–15 of the course. The steps below are the additional assembly required by the different projects from 16 to 20.
-
-### STEP 14: Project 16 — DIY Soccer Competition Car Assembly
-
-![](media/step42_arm_assembly.jpg)
-
-![](media/step43_arm_done.jpg)
-
-### STEP 15: Method A Assembly for Projects 17 and 18
-
-![](media/step44_full_overview.jpg)
-
-![](media/step45_screen_parts.jpg)
-
-![](media/step46_screen_semi.jpg)
-
-### STEP 16: Method B Assembly for Projects 19 and 20
-
-![](media/step49_body_side.jpg)
-
-![](media/step50_camera_module.jpg)
-
-![](media/step51_final_with_camera.jpg)
+- Installed here, all Lessons 1–15 projects are ready to run. Projects 16–20 require optional add-on installation, so let's do the wiring first. For Projects 16–20, complete the wiring and then follow the corresponding steps at the end.
 
 ## 2.3 Wiring Notes
 
-> ⚠️ Pin assignments follow the silkscreen on the actual boards.
-> ⚠️ Before you start wiring, you can put the batteries you bought into the battery holder and wire everything together, but keep the power switch OFF.
-> ⚠️ Set the power switch to OFF as shown in the figure.
+⚠️ Pin assignments follow the silkscreen on the actual boards.
+⚠️ Before you start wiring, you can put the batteries you bought into the battery holder and wire everything together, but keep the power switch OFF.
+⚠️ Set the power switch to OFF as shown in the figure.
 
 ![](media/2-1.png)
 
@@ -259,6 +239,8 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/S12-9.png)
 
+![](media/S12-12.png)
+
 ![](media/S12-10.png)
 
 **Step 9: Cable management**
@@ -269,6 +251,30 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/2-21.png)
 
-**Step 10: Connecting the AI module**
+## 2.4 Project-Specific Installation Methods
+
+### 2.4.1 Project 16 — DIY Soccer Competition Car Assembly
+
+![](media/step42_arm_assembly.jpg)
+
+![](media/step43_arm_done.jpg)
+
+### 2.4.2 Method A Assembly for Projects 17 and 18
+
+![](media/step44_full_overview.jpg)
+
+![](media/step45_screen_parts.jpg)
+
+![](media/step46_screen_semi.jpg)
+
+### 2.4.3 Method B Assembly for Projects 19 and 20
+
+![](media/step49_body_side.jpg)
+
+![](media/step50_camera_module.jpg)
+
+![](media/step51_final_with_camera.jpg)
+
+### 2.4.4 Connecting the AI module
 
 ![](media/2-22.png)

@@ -26,8 +26,8 @@ const char* WIFI_PASS = "Your WiFi password";
 #define SPEED_TURN  180  // Spot-turn speed
 
 // ===== Gripper angles =====
-#define CLAW_OPEN   160  // Open
-#define CLAW_CLOSE   70  // Closed
+#define CLAW_OPEN   125  // Open
+#define CLAW_CLOSE   65  // Closed
 
 // ===== Timeout protection =====
 #define STOP_AFTER 1500  // Auto-stop on command timeout (ms)
@@ -164,8 +164,8 @@ String runCmd(String d) {
 
 // ===== Gripper usage =====
 // Two states correspond to two actions:
-//   Open 160°: ball held in the gripper, dribble while moving
-//   Closed 70°: gripper arms close and push the ball out, i.e. shoot
+//   Open 125°: ball held in the gripper, dribble while moving
+//   Closed 65°: gripper arms close and push the ball out, i.e. shoot
 
 // ===== Goal celebration =====
 void celebrate() {
