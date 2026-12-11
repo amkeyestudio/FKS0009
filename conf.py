@@ -72,3 +72,8 @@ html_theme = 'sphinx_rtd_theme'
 html_static_path = ['_static']
 # 预览工程追加：排掉非文档文件，避免出现孤立页面
 exclude_patterns = exclude_patterns + ['requirements.txt', 'README.md']
+
+# 加载自定义 CSS
+html_css_files = [
+    'custom.css',
+]
