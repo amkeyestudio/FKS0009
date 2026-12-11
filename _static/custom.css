@@ -1,0 +1,11 @@
+/* 代码块固定高度，超出后显示滚动条 */
+div.highlight pre {
+    max-height: 300px;
+    overflow-y: auto;
+    overflow-x: auto;
+}
+
+/* 保留代码格式 */
+div.highlight pre code {
+    white-space: pre;
+}
