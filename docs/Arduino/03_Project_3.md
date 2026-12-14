@@ -13,7 +13,7 @@ The parts used in this lesson:
 | Ultrasonic module ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_05.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
-> ⚠️ **The ultrasonic module was already installed together with the pan-tilt in Chapter 2. This table is for reference only — nothing needs to be removed; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
+**⚠️The ultrasonic module was already installed together with the pan-tilt in Chapter 2. This table is for reference only — nothing needs to be removed; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -37,7 +37,7 @@ The parts used in this lesson:
 
 ![](media/HC-SR04.png)
 
-#### **5. Flowchart:**
+#### **5. Schematic:**
 
 A single measurement is built from three timed stages, and the width of the Echo pulse is the **round-trip time of the sound**:
 
@@ -94,7 +94,7 @@ void loop() {
 
 #### **7. Code Explanation:**
 
-**(1) Trigger: a 10 µs HIGH pulse**
+**(1) A 10 microsecond high pulse is the trigger**
 
 ```cpp
   // Pull low first for a clean start level
@@ -107,25 +107,21 @@ void loop() {
   digitalWrite(trigPin, LOW);
 ```
 
-- The module recognizes just one signal — HIGH for at least 10 µs — on seeing which it emits eight 40 kHz ultrasonic cycles.
-- The 2 µs pull-low beforehand forces the pin to a definite LOW: where it ended the previous round is uncertain, and without this pull the module might mistake a leftover level for a trigger.
+The module emits eight 40 kHz pulses when Trig stays high for at least 10 microseconds. The 2 microsecond low before that is not filler: the pin's level at the end of the previous reading is uncertain, and pulling it low gives the module a clean starting edge.
 
-**(2) Reading the echo: `pulseIn()` counts the HIGH width**
+**(2) pulseIn() measures the round-trip time**
 
 ```cpp
   // Echo HIGH pulse width is the round-trip time
   duration = pulseIn(echoPin, HIGH);
-```
 
-- `pulseIn()` waits for Echo to go HIGH, then counts how many microseconds the HIGH level lasts and returns that number. The default timeout is 1 second; if nothing arrives it returns 0.
-- The call is **blocking**: with open space ahead and no echo it waits out the full second and the main loop stalls. Lesson 13 rewrites it with a 25 ms timeout precisely so the web page is not held up.
-
-**(3) The conversion: 0.034, then divide by 2**
-
-```cpp
   // Speed of sound 0.034 cm/µs, divide by 2 to remove the return trip
   distance = duration * 0.034 / 2;
 ```
+
+`pulseIn()` waits for Echo to go high, then counts how many microseconds it stays high; with no echo it returns 0 after a one-second timeout. That wait is blocking — with nothing ahead, the main loop stalls for a full second. Sound travels about 0.034 cm per microsecond, but the wave makes a round trip, so multiply and then divide by 2 for the one-way distance (10 cm is about 588 microseconds).
+
+**(3) Out-of-range readings become 0 — exclude it next lesson**
 
 ```cpp
   // Measuring range 2~300 cm, set 0 if out of range
@@ -134,21 +130,7 @@ void loop() {
   }
 ```
 
-- The speed of sound is about 340 m/s = 0.034 cm/µs. `duration` is the round-trip time, so after multiplying you still divide by 2 for the one-way distance. Worked values: 10 cm ≈ 588 µs; 1 m ≈ 5882 µs; 3 m ≈ 17.6 ms. `pulseIn()` times out after 1 s by default, so a genuinely lost echo stalls that round for a full second — acceptable in Lesson 3, but Lesson 4 has to avoid it.
-- The module is rated for 2–300 cm. Values outside that range — a bogus 170 cm from a missing echo, or 0.5 cm with the sensor against a wall — are untrustworthy and all become 0. Lesson 3 only prints them; Lesson 4's obstacle avoidance takes 0 as "obstacle ahead", so keep that convention in mind.
-
-**(4) What the three kinds of reading mean**
-
-```cpp
-  // Serial output
-  Serial.print("Distance: ");
-  Serial.print(distance);
-  Serial.println(" cm");
-```
-
-- `0` means invalid: out of range, no echo, or an object so close it absorbs the sound.
-- `2–300` is the valid, normal range.
-- Jumping up and down means interference: a slanted target surface, soft fabric absorbing the sound, or another ultrasonic module emitting nearby.
+The module is specified for 2-300 cm; values outside that range (a phantom distance with no echo, or 0.5 cm against a wall) are not trustworthy, so the code reports 0. The avoidance program in the next lesson must exclude 0 before treating it as an obstacle, or an empty road will trigger avoidance.
 
 #### **8. Expected Behavior:**
 

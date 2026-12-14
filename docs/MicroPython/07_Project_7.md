@@ -13,7 +13,7 @@ Components used in this lesson:
 | ![](../media/kit_02.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_39.png) |
-> ⚠️ **This lesson adds no new components; everything was already installed in Chapter 2, so nothing needs to be removed. The wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️This lesson adds no new components; everything was already installed in Chapter 2, so nothing needs to be removed. The wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -42,7 +42,7 @@ The five-bit code `state` is the fork in the whole program; look at this diagram
 ![](media/track_car_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -119,42 +119,11 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Import library, init tracking and motors**
+
+**(1) Pack five channels into a byte; clear the timer on line**
 
 ```python
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-import time
-
-car = MiniTrackedTankRobot()
-car.Motor_init()
-car.Line_init(9, 8)
-```
-
-- `MiniTrackedTankRobot` packs motors, line tracking and the servo into one class; `car.Motor_init()` sets up the motor pins first, then `car.Line_init(9, 8)` sets tracking SCL on IO9 and SDA on IO8.
-- The order cannot be reversed; change these two numbers if you rewire it.
-
-**(2) Speed constants, lost state, start delay**
-
-```python
-BASE_SPEED = 115           # Base speed for driving straight
-RECOVER_IN = 95            # Inner wheel reverse speed for sharp turns
-RECOVER_OUT = 125          # Outer wheel forward speed for sharp turns
-
-last_dir = 0               # 0 = straight, 1 = line on the left, 2 = line on the right
-lost_start = 0             # Time the line was first lost, 0 means the line is not lost
-
-car.stop_motor()
-print('Line tracking started')
-time.sleep(2)              # Same as the Arduino version: start tracking 2 seconds after power-on
-```
-
-- Three speed constants at the top: `BASE_SPEED` rules the straights, `RECOVER_IN` / `RECOVER_OUT` the inner-wheel reverse and outer-wheel forward speeds in a sharp turn.
-- `last_dir` remembers which side the line was last on (0 straight, 1 left, 2 right); `lost_start` records when the line was lost, with 0 meaning not lost.
-- Starting with `car.stop_motor()` and then `sleep(2)` gives two seconds to get your hands clear so the car does not shoot off at power-on, same as the Arduino version.
-
-**(3) Pack five readings into 5 bits**
-
-```python
+while True:
     A, B, C, D, E = car.Line_get()
     state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E
 
@@ -162,11 +131,9 @@ time.sleep(2)              # Same as the Arduino version: start tracking 2 secon
         lost_start = 0     # On the line: clear the lost-line timer
 ```
 
-- `car.Line_get()` returns the 0/1 value of all five probes; shifting and OR-ing builds a `state` from 0 to 31, A the most significant bit and E the least, so the 1s show which channels are on the line.
-- Every decision below looks only at this one number.
-- While `state != 0` (still on the line), `lost_start` is reset to 0, canceling the current line-lost timing.
+The library's readings are already inverted. A is the highest bit and E the lowest, so shifting and OR-ing produces a 0-31 `state` that every later branch inspects. As long as `state` is not zero, `lost_start` is cleared — that round of line-loss counting is cancelled.
 
-**(4) Straight, then staged left corrections**
+**(2) Left and right each have three levels of correction**
 
 ```python
     if state in (0b00100, 0b01110, 0b11111):
@@ -184,15 +151,7 @@ time.sleep(2)              # Same as the Arduino version: start tracking 2 secon
     elif state in (0b11000, 0b10000):
         car.drive(-RECOVER_IN, RECOVER_OUT)        # Far left: spin left in place
         last_dir = 1
-```
 
-- `car.drive(left, right)` takes left and right wheel speeds, negative means reverse; middle three channels on the line (`0b00100` etc.) means centered, both wheels at `BASE_SPEED`.
-- Drifting left, corrected in three stages: left wheel down to 85 (gentle); then left to 45 with right up to 125; worst case left reverses at 95 (`-RECOVER_IN`) while right runs forward at 125 to pivot left in place.
-- Each stage records `last_dir = 1` so the lost-line search knows which way to look; changing these speeds changes how sharply the car steers.
-
-**(5) Staged right corrections**
-
-```python
     elif state == 0b00110:
         car.drive(BASE_SPEED, 85)                  # Drifting right: slow the right wheel
         last_dir = 2
@@ -206,10 +165,9 @@ time.sleep(2)              # Same as the Arduino version: start tracking 2 secon
         last_dir = 2
 ```
 
-- Exactly symmetrical: right wheel drops to 85, then to 45, then reverses at 95 while the left holds or rises to 125, with `last_dir = 2`.
-- Argument order of `car.drive()` is `car.drive(left, right)`; swap them and the car turns the wrong way.
+`car.drive(left, right)` takes signed wheel speeds; negatives mean reverse. Three channels on the line means the car is centered, so both wheels run at `BASE_SPEED`. A small left deviation drops the left wheel to 85; more drops it to 45 and raises the right to 125; severe deviation reverses the left at 95 while the right runs at 125, pivoting left. Right-side groups mirror this — **the argument order is left wheel first**, and swapping it makes the car turn the wrong way. Each branch writes 1 or 2 into `last_dir` for the lost-line search.
 
-**(6) Search for lost line, control period**
+**(3) All five off line: search in the remembered direction for 1.5 s**
 
 ```python
     elif state == 0b00000:
@@ -226,16 +184,17 @@ time.sleep(2)              # Same as the Arduino version: start tracking 2 secon
                 car.stop_motor()                       # Was driving straight: stop
         else:
             car.stop_motor()                           # Timed out without finding the line: stop
+```
 
-    # Other combinations (e.g. 0b01111, 0b11110) are sensor transitions: keep the last motor command
+The first all-zero frame records `time.ticks_ms()`; `time.ticks_diff()` computes elapsed time and remains correct across timer wraparound. Within 1500 ms the car keeps turning in the direction `last_dir` remembers; after that it stops. Unlisted transition states (such as `0b01111`) do nothing and keep the previous motor command, so the body does not jerk.
 
+**(4) 5 ms control period**
+
+```python
     time.sleep_ms(5)
 ```
 
-- All five at 0 means the line is lost; the first time this branch is entered `time.ticks_ms()` records the moment.
-- `time.ticks_diff()` measures how long ago: under 1500 ms keep turning in the remembered direction (`last_dir` 1 = line was on the left, 2 = on the right, 0 = was straight, stop); beyond that `car.stop_motor()` gives up. `ticks_ms/ticks_diff` are MicroPython's standard-library ms timers and compute the difference correctly across overflow.
-- Unlisted transition states (e.g. `0b01111`) do nothing, keeping the previous motor command so the body does not jitter and stall.
-- `sleep_ms(5)` fixes a 5 ms control period: smaller for sharper steering, larger for steadier but slower reactions.
+`sleep_ms(5)` fixes a 5 ms (200 Hz) cycle: smaller makes steering more sensitive, larger makes it calmer but slower to react. The speeds in the branches were tuned for this period, so changing it means revisiting them.
 
 #### **8. Expected Behavior:**
 The Shell below Thonny prints **Line following started** once at the beginning and nothing afterwards — the main loop contains no `print()`, and the 5 ms cycle is left to the motors.

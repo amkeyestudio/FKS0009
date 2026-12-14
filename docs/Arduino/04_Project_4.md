@@ -15,7 +15,7 @@ The parts used in this lesson:
 | ![](../media/kit_05.png) | ![](../media/kit_13.png) | ![](../media/kit_04.png) |
 | Mini tracked tank robot bottom assembly ×1 | 8×16 LED dot matrix display ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_02.png) | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-> ⚠️ **These parts were already fitted on the car in Chapter 2. This table is for reference only — nothing needs to be taken off and put back; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
+** ⚠️ These parts were already fitted on the car in Chapter 2. This table is for reference only — nothing needs to be taken off and put back; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -356,52 +356,7 @@ void IIC_end() {
 
 #### **7. Code Explanation:**
 
-**(1) The servo object and its dedicated pin**
-
-```cpp
-#include <ESP32Servo.h>  // Servo library
-
-Servo myServo;  // Pan-tilt servo
-
-// ===== Dot matrix display pins =====
-#define CLK_Pin 9   // Clock, connect to dot matrix CLK
-#define DIN_Pin 8   // Data, connect to dot matrix DIN
-
-// ===== Ultrasonic module pins =====
-const int trigPin = 13;  // Trigger, IO13
-const int echoPin = 12;  // Echo, IO12
-
-// Servo signal, GPIO42
-const int servoPin = 42;
-```
-
-- `Servo myServo;` declares a servo object and every servo action below goes through it.
-- The ESP32 has no hardware Servo timer like the Arduino Uno's, so you must use `ESP32Servo.h` — including `Servo.h` instead makes the compile fail immediately.
-
-**(2) One threshold, two distance variables**
-
-```cpp
-const long closeDistance = 15;
-
-long rightDistance = 0;  // Right-side distance
-long leftDistance = 0;   // Left-side distance
-```
-
-- `closeDistance = 15` is the only decision line: at 15 cm or less the code takes the avoidance branch, otherwise it goes straight. Lesson 5's following car works with four thresholds; here it is the simple "either go or dodge" model.
-- The two variables use `long` rather than `int` to match the intermediate values inside `getDistance()` — `duration` there is a `long`, so the wider type avoids converting back and forth.
-
-**(3) `getDistance()`: Lesson 3's measurement as a function**
-
-```cpp
-int getDistance() {
-  long duration;  // Round-trip time (µs)
-  int distance;   // Distance (cm)
-```
-
-- Inside, the function follows the previous lesson: pull low → 10 µs pulse → `pulseIn()` → ×0.034÷2 → out-of-range readings set to 0, plus a final `return distance;`.
-- It is a function because this lesson needs **three measurements in a row** — front, left and right. Written out flat you would have three identical blocks, and changing one would easily leave the other two untouched. `duration` and `distance` are declared inside the function, so each call gets fresh copies that cannot contaminate one another.
-
-**(4) Servo setup: timer, 50 Hz, 500–2400 µs**
+**(1) The servo needs its own timer**
 
 ```cpp
   // Dedicated servo timer to avoid conflict with motor PWM
@@ -412,13 +367,25 @@ int getDistance() {
   myServo.attach(servoPin, 500, 2500);
 ```
 
-- `allocateTimer(0)` reserves a hardware timer just for the servo — the motors already occupy the LEDC channels, and without a separate timer they compete, showing up as a jittery servo or erratic motor speed. `setPeriodHertz(50)` is the standard servo period: a 20 ms frame, with pulse width deciding the angle.
-- `attach(pin, 500, 2400)` sets the pulse-width range. Small servos like the SG90 commonly use 500–2400 or 500–2500 µs; with 500–2400 you cannot reach the extreme angles, but neither do you grind the gears against the mechanical stops. With a larger servo such as the MG995 you can simply call `attach(servoPin)` and take the library's defaults.
+The motors already use LEDC channels and the servo runs at 50 Hz, so they compete for the same hardware timers; the result is a jittering servo or erratic motor speed. `allocateTimer()` reserves one before `attach()` — without it, `attach()` may fail silently and the servo never moves. `setPeriodHertz(50)` is the standard 20 ms period; `attach(pin, 500, 2500)` maps 500-2500 microseconds to 0-180 degrees. Use `ESP32Servo.h` on the ESP32, not `Servo.h`.
 
-**(5) `loop()`: measure once, then fork**
+**(2) getDistance() is a function because it is called three times**
 
 ```cpp
-void loop() {
+  // Set 0 if outside 2~300 cm
+  if (distance < 2 || distance > 300) {
+    distance = 0;
+  }
+
+  return distance;
+}
+```
+
+The body is identical to lesson 3 — pull low, 10 microsecond pulse, `pulseIn()`, multiply by 0.034 and divide by 2, out-of-range to 0 — so it is not repeated here. Wrapping it in a function lets the loop measure front, left and right with three calls; written inline, that would be three copies of the same code and you would forget to update one.
+
+**(3) Check the front first; `> 0` filters invalid readings**
+
+```cpp
   // Measure the distance ahead
   long distance = getDistance();
 
@@ -429,40 +396,25 @@ void loop() {
   if (distance > 0 && distance <= closeDistance) {
 ```
 
-- The whole lesson's logic is this one fork: with distance above 15 cm it takes `goForward(150)` in the `else` branch, at 15 cm or less it enters avoidance. `delay(100)` sits at the end of `loop()`, so every round lasts at least 100 ms and the serial port will not be flooded.
-- The `distance > 0` in front keeps the no-echo case out: `getDistance()` returns 0 when out of range (the convention from Lesson 3), and without that guard the car reads open space as an obstacle and stops to look around.
-- A real reading never drops below 2 cm — that is the lower limit of the ultrasonic range (2–300 cm in the parameter table) — so `> 0` never hides an obstacle right in front.
+`closeDistance = 15` is the only threshold: above 15 cm the `else` branch drives forward, at or below it the car avoids. `distance > 0` blocks lesson 3's convention that an out-of-range reading returns 0 — without it, an empty road looks like an obstacle and the car stops to look around. Real readings cannot fall below 2 cm, so this check never hides a genuinely close obstacle.
 
-**(6) Avoidance: stop, then look left and right once**
+**(4) Wait for the servo before measuring**
 
 ```cpp
-    stopCar();
-    matrix_display(alert_sign);
-    delay(150);
-
+    // Turn pan-tilt to one side and measure that side
     matrix_display(look_left);
     myServo.write(180);            // Pan-tilt turns to 180°
     delay(300);                    // Wait for the servo to reach position
     leftDistance = getDistance();
     delay(100);
-
-    matrix_display(look_right);
-    myServo.write(0);              // Pan-tilt turns to 0°
-    delay(300);
-    rightDistance = getDistance();
-    delay(100);
-
-    myServo.write(90);             // Return to face forward
 ```
 
-- Stop first, switch the dot matrix to the exclamation mark, and wait 150 ms for the car to settle — it has inertia, and turning the head before it has stopped gives a slanted measuring direction.
-- `write(180)` pairs with `look_left` (looking left), yet the value read goes into `rightDistance`; `write(0)` pairs with `look_right` and the variable `leftDistance`. **One of the two names is backwards** — no error is raised, but the side-picking decision below is affected. To check, lift the car and manually call `write(180)` to see which way the pan-tilt turns; that is quicker than reading the code.
-- Neither `delay(300)` can be dropped: `myServo.write()` only tells the servo its target angle; a 9G servo takes about 0.3 s to swing 180°. Measure before it arrives and you still get the previous direction's distance.
-- The two `delay(100)` calls that follow are a second wait: after the servo has settled, the last ultrasonic pulse still echoes in the cavity, so give the sound a moment to die away or the reading comes out low.
+`write()` only sets a target angle; a 9G servo needs about 0.3 s to swing 180 degrees, so measuring immediately gives the previous direction. The `delay(100)` that follows lets the last ultrasonic ping fade so the next reading is not skewed. Do the same on the right, then `write(90)` to recenter — otherwise the car drives with a crooked head.
 
-**(7) Pick the side with more space**
+**(5) Pick a side, turn by time**
 
 ```cpp
+    // Turn toward the side with more space
     if (rightDistance > leftDistance) {
       spinRight(255);
     } else {
@@ -471,8 +423,7 @@ void loop() {
     delay(500);
 ```
 
-- Compare the two readings and turn toward the larger one at full speed 255. On a tie it takes the `else` — turning left. That is no typo: it gives the car a definite behavior when both sides are blocked, better than standing still.
-- `delay(500)` is the duration of the turn. With no encoder, how far it turns can only be estimated as speed × time: 500 ms at full speed comes out around 60–90°; as the battery drops or the floor gets slippery the same time produces a smaller angle. This is the only adjustable quantity — add time if the turn falls short.
+Turn toward the larger reading at full speed 255; a tie falls to `else` (turn left), giving a definite behavior when both sides are blocked. With no encoder, the angle is estimated as speed multiplied by time: 500 ms at full speed is roughly 60-90 degrees. Low battery or a slippery floor reduces the angle; increase the time if the turn falls short.
 
 #### **8. Expected Behavior:**
 

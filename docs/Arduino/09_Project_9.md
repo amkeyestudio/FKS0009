@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_08.png) | ![](../media/kit_13.png) |
 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
-> ⚠️ **The gripper was already installed in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
+**⚠️The gripper was already installed in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -92,81 +92,40 @@ void loop() {
 
 #### **7. Code Explanation:**
 
-**(1) Two constants**
+**(1) Home at 65 degrees, not 0**
 
 ```cpp
-const int CLAW_SERVO_PIN = 11; // Gripper servo signal
-const int STEP_DELAY     = 15; // Delay per degree (ms), smaller is faster
-```
-
-- Compared with Lesson 8's pan-tilt servo, only the pin changes: 42 for the pan-tilt, 11 for the gripper.
-- `STEP_DELAY` is still 15, so the degree-by-degree speed is unchanged.
-
-**(2) All four timers go to the servos**
-
-```cpp
-  ESP32PWM::allocateTimer(0);
-  ESP32PWM::allocateTimer(1);
-  ESP32PWM::allocateTimer(2);
-  ESP32PWM::allocateTimer(3);
-```
-
-- These four lines are in `setup()`. The ESP32-S3 has four hardware timers in total; assign all of them to the servo library before `attach()` so they don't compete with the motors' LEDC.
-- Attach without allocating and the servo may jitter or simply not move.
-
-**(3) 50 Hz and 500–2500 µs**
-
-```cpp
-  clawServo.setPeriodHertz(50);
-  clawServo.attach(CLAW_SERVO_PIN, 500, 2500);
-```
-
-- 50 Hz is the standard servo period: one 20 ms frame, with the HIGH width deciding the angle. The three arguments of `attach()` are the pin, the minimum pulse width and the maximum.
-- Lesson 4's pan-tilt, Lesson 8 and this lesson all drive the same 9G servo with the same 500–2500 µs range; not reaching the extreme angles is a matter of mechanical travel, not of the pulse width being too narrow.
-
-**(4) Write 65° at power-on**
-
-```cpp
+  // Start closed at 65°
   clawServo.write(65);
 ```
 
-- The gripper's mechanics decide it: **at 65° the two fingers are closest — go lower and they run into the dead point**. 125° is the open position used here, wide enough for an object to get in.
-- Power-on writes 65° rather than 0° because 0° pushes the fingers onto a dead point, leaving the gears straining and eventually stripping them. For the same reason, never force the fingers by hand while powered — the gears are under load and teeth can break. To check mechanical travel, cut the power first: with no torque you can move the fingers freely.
+The mechanism makes 65 degrees the closest the jaws can close; below that they hit a hard stop. Writing 0 keeps the gears pushing against the stop and strips them over time. Do not force the jaws by hand while powered — check the mechanical range with the power off. The timer setup and pulse range are the same as lesson 8's pan servo; only the pin changes.
 
-**(5) 65° → 125°: opening one degree at a time**
+**(2) Open slowly so the ball can roll in**
 
 ```cpp
+  // 65° → 125°
   for (int pos = 65; pos <= 125; pos += 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }
+  delay(500); // Pause 0.5 s
 ```
 
-- Add 1° each round and pause 15 ms after each write; 60 steps take about 0.9 seconds. The pan-tilt moves slowly to avoid wobbling; the gripper opens slowly to **give the ball time to roll into the fingers** — a direct `write(125)` snaps the jaws open with a "pop" and stops before the ball has arrived.
-- `delay(15)` isn't "waiting for the servo to arrive" — the servo moves itself. It puts a gap between each degree's PWM update; issue commands too fast and the servo jitters.
+One degree per step, 15 ms apart, takes about 0.9 s for 60 degrees. The delay is not waiting for the servo to arrive — it moves by itself — it gives the ball time to roll into the claw. A direct `write(125)` snaps the jaws open before the ball is in place; commanding too fast also makes the servo shake.
 
-**(6) 125° → 65°: closing one degree at a time**
+**(3) Close slowly; grip comes from torque, not angle**
 
 ```cpp
+  // 125° → 65°
   for (int pos = 125; pos >= 65; pos -= 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }
-```
-
-- The return is exactly symmetrical, only reversed: `pos` steps from 125 down to 65 with the same `write()` and `delay(STEP_DELAY)` each round.
-- Closing slowly also gives the ball time to settle — close quickly and it gets flicked away, or you clamp on empty air.
-- Gripping force comes from the servo's stall torque, not the angle: once the ball is held, writing 65° and writing 60° apply the same force — both end in a stall. Don't lower the angle to "grip tighter"; push it too far and all you get is stripped gears.
-
-**(7) Two 500 ms pauses**
-
-```cpp
   delay(500); // Pause 0.5 s
 ```
 
-- Half a second at full open and another at full close make the movement easy to follow.
-- One cycle = 900 + 500 + 900 + 500 = 2.8 seconds, or about 21 open-close cycles a minute.
-- This lesson only verifies the mechanism; its real use is "grip → lift → release". Lessons 16 and 17 bring the gripper into actual tasks — once it has grabbed something it moves on to the next step instead of swinging back and forth.
+The return is equally slow so the ball is not flicked out or missed. Gripping force comes from the servo's stall torque, not the commanded angle: writing 65 or 60 gives the same force once the ball is trapped. Pushing the angle lower only strips the gears. The half-second pauses at each end simply make the motion visible.
 
 #### **8. Expected Behavior:**
 

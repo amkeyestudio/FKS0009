@@ -15,7 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | 8×16 LED dot matrix display ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-> ⚠️ **The motors are installed on the chassis at the factory; Chapter 2 only stacks the expansion board onto the controller. This table is for reference only, so there is no need to disassemble anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️The motors are installed on the chassis at the factory; Chapter 2 only stacks the expansion board onto the controller. This table is for reference only, so there is no need to disassemble anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -47,7 +47,7 @@ The speed is signed; a single branch decides both the direction pin and the duty
 ![](media/motor_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -139,40 +139,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Import the library, create the object**
 
-```python
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-import time
-
-car = MiniTrackedTankRobot()
-```
-
-- The `MiniTrackedTankRobot` class from the board-level library wraps the dot matrix, motors, ultrasonic sensor, servos and line tracking; upload the file to the board's `lib/` first or the import fails.
-- `time` handles delays.
-- Create a `car` object; every action afterwards is issued through it.
-
-**(2) Init motors and dot matrix**
-
-```python
-car.Motor_init()
-car.Matrix_init(9, 8)
-```
-
-- `car.Motor_init()` configures the four motor pins (AIN/AEN/BIN/BEN) as outputs and allocates PWM channels for speed control; without it the motors will not turn.
-- `car.Matrix_init(9, 8)` sets dot matrix CLK on IO9 and DIN on IO8, CLK first, DIN second; change both numbers if rewired.
-
-**(3) Speeds as constants, font bitmaps**
-
-```python
-SPEED_RUN = 150
-SPEED_TURN = 150
-```
-
-- Straight and turning speeds promoted to constants: change one place and every action changes. Range −255 to +255; 150 is a measured value that overcomes the starting dead zone — too low and the wheels buzz without turning.
-- The `bytes` bitmaps below (heart, direction arrows, smiley) use Lesson 1's format: 16 bytes for 16 columns, giving each action its own icon.
-
-**(4) Drive forward and backward**
+**(1) Every action needs its own stop**
 
 ```python
 while True:
@@ -184,24 +152,9 @@ while True:
     time.sleep_ms(500)
 ```
 
-- `car.forward(left, right)` takes the duty cycles of the left and right wheels; both positive means forward, equal here means a straight line.
-- `time.sleep(2)` keeps it moving for 2 s; `car.stop_motor()` zeroes both duty cycles — omit it and the car keeps rushing forward. `sleep_ms(500)` is the pause between segments.
-- Backward: replace `car.forward` with `car.back(SPEED_RUN, SPEED_RUN)`; the library inverts the direction pins internally and everything else stays the same.
+`car.forward(left, right)` takes two duty cycles; both positive drives forward, and equal values go straight. You must call `car.stop_motor()` afterwards or the car keeps going — `time.sleep()` only decides how long this iteration waits. Backward uses `car.back()`, which reverses the direction pins inside the library; `car.right()` and `car.left()` reverse the two wheels to pivot rather than turn in a wide arc. Speed 150 is the measured value that overcomes the startup dead zone; values in the tens make the wheels hum without moving.
 
-**(5) Turn in place**
-
-```python
-    print('Turn right in place')
-    car.Matrix_display(arrow_right)
-    car.right(SPEED_TURN, SPEED_TURN)
-    time.sleep_ms(1500)
-    car.stop_motor()
-```
-
-- `car.right()` / `car.left()` drive the two wheels in opposite directions (right turn: left wheel forward, right wheel backward), so the car spins in place instead of a wide arc; parameters are still left/right speeds.
-- After 1.5 s of turning you must call `car.stop_motor()` or it keeps turning; raise `sleep_ms(1500)` to turn about half a circle more.
-
-**(6) Duty-cycle speed sweep**
+**(2) Speed ramp and frame changes**
 
 ```python
     # Speed sweep: duty 0 -> 255 -> 0 with the matrix scrolling in sync
@@ -214,8 +167,7 @@ while True:
         time.sleep_ms(20)
 ```
 
-- `range(0, 256, 5)` raises duty from 0 to 255 in steps of 5, fed to both wheels via `car.forward(duty, duty)` — used because it also sets the direction forward; the car speeds up smoothly.
-- Updated every 20 ms; `step` cycles 0 to 15 with the duty, slicing and wrapping `heart` so it scrolls. Deceleration reverses with `range(255, -1, -5)`; lower `sleep_ms(20)` if the demo feels too slow.
+`range(0, 256, 5)` raises the duty cycle by 5 to 255, so speed climbs smoothly; `car.forward()` is used because it also sets the direction to forward. Every 20 ms the code updates, and `step` cycles 0-15 to slice the heart bitmap for the scrolling display. `duty % 20 == 0` changes the frame only every 20 steps — changing it every iteration would roll all 16 frames several times and look like flicker. Deceleration uses `range(255, -1, -5)`.
 
 #### **8. Expected Behavior:**
 After power-on the smiley is displayed and the car stays stopped; one second later the loop starts and executes in order:

@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | ESP32-S3 development board ×1 | 2.4 GHz wireless router or phone hotspot ×1 |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |
-> ⚠️ **All parts were installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
+**⚠️All parts were installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -181,9 +181,11 @@ void stopCar()             { driveMotors(0, 0); }
 ```
 
 #### **7. Code Explanation:**
+
 **(1) One endpoint for five actions**
 
 ```cpp
+  // Single entry point for web page buttons; d is the direction
   server.on("/cmd", []() {
     String d = server.arg("d");
     runCmd(d);
@@ -191,67 +193,31 @@ void stopCar()             { driveMotors(0, 0); }
   });
 ```
 
-- One path `/cmd` for all actions; parameter `d` distinguishes them: `f` forward, `b` backward, `l` left, `r` right, `s` stop (undefined letters also stop).
-- Project 13 used one path per feature (`/pan`, `/distance`); here many actions of a line or two each make a single entry point simpler.
+Instead of one path per direction, everything goes to `/cmd` with parameter `d`: `f` forward, `b` backward, `l` left, `r` right, anything else stop. Lesson 13 used one path per feature; here actions are numerous and each is a single line, so one entry point is simpler. The page uses asynchronous `fetch` GET requests and swallows errors, so a dropped network packet never freezes the UI.
 
-**(2) One line on the web side**
-
-```javascript
-function go(d){
-  fetch('/cmd?d='+d).catch(e=>{});
-}
-```
-
-- `fetch` sends GET with parameters appended to the URL; `.catch(e=>{})` swallows errors (lost connection or board reboot) — without it the console turns red but the car keeps doing whatever it was doing.
-- The request is asynchronous (`fetch` doesn't wait for a response), so holding a button doesn't stutter waiting for the previous one.
-- GET over POST: parameters sit in the URL and one line of `server.arg()` retrieves them, no request-body parsing; the cost is parameters in history and logs — control commands aren't sensitive, so GET is the easy choice.
-
-**(3) Refresh `lastCmdTime` before branches**
+**(2) lastCmdTime is refreshed before the branches**
 
 ```cpp
+// Command dispatch
 void runCmd(String d) {
   lastCmdTime = millis();   // Refresh the timeout timer
-
-  if (d == "f") {
 ```
 
-- The line sits before the first `if`, not inside branches: **any** `d` counts as "car still reachable", including stop and undefined letters.
-- Inside a branch, `s` wouldn't refresh the timer and the 1.5 s timeout would call `stopCar()` again — same result, muddled meaning.
-- Opposite of Project 11's IR car: there only **known keys** refreshed the timer (a number key is an accidental touch); here the buttons are fixed, so any request means the phone is still connected.
+The assignment sits before the first `if`, so any `d` counts as 'the phone is still connected', including stop and unknown letters. This is the opposite of lesson 11's infrared car: there, pressing an unassigned key was a mis-press and did not extend the timeout; here the buttons are fixed, so a request proves the phone is connected.
 
-**(4) The `if` chain for five actions**
-
-```cpp
-  if (d == "f") {
-    Serial.println("Forward");
-    goForward(SPEED_RUN);
-  } else if (d == "b") {
-    Serial.println("Backward");
-    goBackward(SPEED_RUN);
-  } else if (d == "l") {
-    Serial.println("Turn left");
-    spinLeft(SPEED_TURN);
-  } else if (d == "r") {
-    Serial.println("Turn right");
-    spinRight(SPEED_TURN);
-```
-
-- Four directions each get a branch, chained with `else if`.
-- `d` is a `String`, so compare with `"f"` (double quotes), not `'f'` — single quotes cause a C++ type mismatch.
-
-**(5) `s` falls into `else`**
+**(3) Unknown commands fall through to stop**
 
 ```cpp
   } else {
     Serial.println("Stop");
     stopCar();
   }
+}
 ```
 
-- No `if (d == "s")` branch: every button sends `s` on `onpointerup` (release), which falls through to the final `else` and stops.
-- Any mistyped letter also stops — **the default fails safe**.
+There is no `if (d == "s")` branch: releasing a button sends `s`, which reaches the final `else` and stops; a mistyped letter does the same, failing safe. `d` is a `String`, so comparisons need double-quoted `"f"` — a single-quoted character is a type error in C++.
 
-**(6) `loop()`: same two tasks as IR lesson**
+**(4) Timeout and the trailing-risk window**
 
 ```cpp
 void loop() {
@@ -264,10 +230,7 @@ void loop() {
 }
 ```
 
-- First handles network requests, second checks the timeout; two sibling `if`s; `STOP_AFTER` = 1500 ms as in the IR lesson.
-- Timeout matters more than with IR: leaving Wi-Fi coverage, locking the screen or backgrounding the browser stops `fetch`, and the car only sees "no more `/cmd` requests" — after 1.5 s it stops instead of driving into a wall.
-- Normal release sends `s` and stops at once; the timeout is link-loss protection for that 1.5 s window while the car is still moving — a prime rear-end moment, so keep the phone connected while testing.
-- On a phone, long press triggers the browser's "select text / copy" menu and a page-scroll gesture; `touch-action:none` disables those so `onpointerdown` keeps the command active, and the two `user-select:none` rules stop a long press from selecting the button label.
+Two peer tasks: handle web requests, then check the timeout. When the phone leaves Wi-Fi range, locks or switches tabs, `fetch` stops sending and the car only observes 'no more `/cmd` requests'; after 1.5 s it stops, avoiding a run into a wall. A normal release sends `s` and stops immediately; only network failure waits the full 1.5 s, and that window is when collisions happen — do not test with the phone disconnected. On the page, `touch-action:none` disables long-press selection and scroll gestures so the buttons stay held.
 
 #### **8. Expected Behavior:**
 

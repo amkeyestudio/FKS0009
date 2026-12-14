@@ -14,7 +14,7 @@ Parts used in this lesson:
 | ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_39.png) |
 
-> ⚠️ **This sensor was already fixed in place and wired when the chassis was assembled in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
+⚠️ **This sensor was already fixed in place and wired when the chassis was assembled in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -89,19 +89,7 @@ void loop() {
 
 #### **7. Code Explanation:**
 
-**(1) Two headers and one PCF8574 object**
-
-```cpp
-#include <Wire.h>
-#include <PCF8574.h>
-
-PCF8574 pcf8574(0x20);
-```
-
-- The five infrared pairs of the line-tracking sensor don't connect to the controller directly; they all go to a single PCF8574, an 8-bit I2C-to-parallel port. `0x20` is its slave address — there are jumpers on the board to change it, so change this number too if you move them.
-- With just the SDA/SCL two wires, the controller can read all eight pins at once.
-
-**(2) The five pins are not in sequential order**
+**(1) The five channels are not in pin order**
 
 ```cpp
 #define OUTA P4  // Far left
@@ -111,22 +99,14 @@ PCF8574 pcf8574(0x20);
 #define OUTE P3  // Far right
 ```
 
-- The far-left channel is **P4**; the other four are P0 to P3, fixed by the expansion board's wiring and unchangeable.
-- Mapping P0–P4 to "left to right" in order puts every position off by one, and Lesson 7's line tracking will immediately run off the track.
+The leftmost sensor is wired to P4; only then do P0-P3 follow, because of the expansion board's routing. Treating P0-P4 as left-to-right shifts every channel by one position and the car runs off the line in lesson 7.
 
-**(3) Raise I2C to 400 kHz**
+**(2) Set inputs first, then speed up I2C**
 
 ```cpp
   Wire.begin();
   Wire.setClock(400000);
-```
 
-- These lines are in `setup()` and run once at power-on. With no arguments `Wire.begin()` uses the default pins IO8/IO9 — exactly those shared with the dot matrix. Fine when lessons run separately; in Lesson 15 `Wire.end()` hands the bus back and forth.
-- `setClock(400000)` raises I2C to 400 kHz fast mode, the PCF8574's upper limit. At the default 100 kHz a read takes 0.9 ms against a 5 ms line-tracking cycle; after the speed-up one byte takes only about 45 µs.
-
-**(4) Declare the pins as inputs before reading**
-
-```cpp
   pcf8574.begin();
   pcf8574.pinMode(OUTA, INPUT);
   pcf8574.pinMode(OUTB, INPUT);
@@ -135,21 +115,13 @@ PCF8574 pcf8574(0x20);
   pcf8574.pinMode(OUTE, INPUT);
 ```
 
-- These six lines are also in `setup()`, right after `Wire.begin()`. PCF8574 pins are quasi-bidirectional: strong as outputs, but as inputs you must first write a 1 for a high-impedance state so an external circuit can pull the line low — `pinMode(pin, INPUT)` writes that 1 for you.
-- **Skip this and every reading comes back 0**, as if all five sensors were on the line, when in fact the pins are holding themselves down. None of the five lines can be omitted.
+PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must first be written high to release the line so the external circuit can pull it low. `pinMode(pin, INPUT)` does that — miss any of the five and you read all zeros, which looks like 'all sensors on the line' but is really you holding the pins yourself. `Wire.begin()` uses the default IO8/IO9, shared with the matrix; lesson 15 puts both in one sketch and must hand the bus back and forth. `setClock(400000)` runs at the PCF8574's maximum, cutting one byte read from about 0.9 ms to about 45 microseconds, fast enough for a moving car.
 
-**(5) Read all 8 bits in one I2C transaction**
+**(3) Read all eight bits once, then invert each channel**
 
 ```cpp
   PCF8574::DigitalInput val = pcf8574.digitalReadAll();
-```
 
-- `digitalReadAll()` issues one I2C read and returns all eight pins packed into a struct, one bit per pin (`val.p0` … `val.p7`). Bit-by-bit `digitalRead()` also works, but that is five I2C transactions and five times slower.
-- P5 to P7 are unused; their readings are meaningless, so ignore them.
-
-**(6) Every channel needs a `!`**
-
-```cpp
   int A = !val.p4; // Far left
   int B = !val.p0; // Left
   int C = !val.p1; // Center
@@ -157,26 +129,7 @@ PCF8574 pcf8574(0x20);
   int E = !val.p3; // Far right
 ```
 
-- When an infrared pair is over a black line the reflection is weak and the module reads it as LOW — **seeing a line returns 0**.
-- Feeding 0 straight into your logic would invert everything downstream, so all five are negated here to make "1 = line detected".
-
-**(7) `printf` prints the five values**
-
-```cpp
-  Serial.printf("A:%d  B:%d  C:%d  D:%d  E:%d\n", A, B, C, D, E);
-```
-
-- `printf` is C's formatted output; `%d` is the placeholder for an integer.
-- The five `%d`s match the five variables that follow in order, and the two spaces between them keep the numbers aligned in the Serial Monitor so you can see at a glance which channel changed.
-
-**(8) One read every 200 ms**
-
-```cpp
-  delay(200);
-```
-
-- Five lines per second make it easy to see which channel changes first as you draw a line.
-- Remove the delay and the Serial Monitor scrolls too fast to read, which makes judgement harder, not easier.
+`digitalReadAll()` fetches all eight pins in a single I2C transaction instead of five separate reads; P5-P7 are unused. An infrared pair over a black line reflects little light and the module outputs low, so 'line detected' reads as 0. Applying `!` makes 1 mean 'on the line' and keeps the rest of the logic readable.
 
 #### **8. Expected Behavior:**
 

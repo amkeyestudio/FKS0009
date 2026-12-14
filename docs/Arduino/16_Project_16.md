@@ -17,7 +17,7 @@ Parts used in this lesson:
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
 | Large gripper launcher sleeve (one left, one right) ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
 | ![](../media/kit_07.png) | ![](media/wifi.png) |  |
-> ⚠️ **All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
+**⚠️All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -359,117 +359,27 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 ```
 
 #### **7. Code Explanation:**
-**(1) Pins, speed and gripper angles**
+
+**(1) Two routes: actions and status are separate**
 
 ```cpp
-// ===== Motor pins =====
-#define MOTOR_AIN 38  // Channel A direction: left wheel
-#define MOTOR_AEN 21  // Channel A speed: left wheel
-#define MOTOR_BIN 40  // Channel B direction: right wheel
-#define MOTOR_BEN 41  // Channel B speed: right wheel
-
-// ===== Gripper servo =====
-#define CLAW_SERVO_PIN 11  // Gripper servo, same as Lesson 9
-
-// ===== Dot matrix pins =====
-#define CLK_Pin 9  // Clock, connect to module CLK
-#define DIN_Pin 8  // Data, connect to module DIN
-
-// ===== Speed =====
-#define SPEED_RUN   180  // Driving speed
-#define SPEED_TURN  180  // Spot-turn speed
-
-// ===== Gripper angles =====
-#define CLAW_OPEN   125  // Open
-#define CLAW_CLOSE   65  // Closed
-```
-
-- Motor pins same as Lessons 2 and 11; gripper verified in Lesson 9 — carried over.
-- Speed 180 matches Lesson 11's remote car: a soccer match wants quick reactions, not line tracking's delicate corrections.
-- `CLAW_OPEN 125` / `CLAW_CLOSE 65` are Lesson 9's two angles: 125° cups the ball, 65° squeezes it out.
-
-**(2) Expression constants and state**
-
-```cpp
-#define FACE_EYES  0  // Standby: eyes
-#define FACE_SMILE 1  // Goal scored: smiley
-```
-
-```cpp
-int score = 0;                      // Current score
-unsigned long lastCmdTime = 0;      // Time of the last command
-unsigned long smileUntil = 0;       // Time when the smile ends
-int curFace = -1;                   // Current expression, -1 means not shown
-```
-
-- `score` = score; `lastCmdTime` = timeout moment; `smileUntil` = when the smiley ends; `curFace` = "what is on screen now", `-1` = none shown yet.
-- `eyes[]` and `smile[]` are 16 bytes in Lesson 1's format: one byte per column, bit 0 at the top.
-
-**(3) `setup()`: standby expression**
-
-```cpp
-  pinMode(CLK_Pin, OUTPUT);
-  pinMode(DIN_Pin, OUTPUT);
-  digitalWrite(CLK_Pin, HIGH);
-  digitalWrite(DIN_Pin, HIGH);
-  showFace(FACE_EYES);  // Show standby expression on power on
-```
-
-- Both lines pulled HIGH to idle the bus, then eyes drawn immediately.
-- Uses `showFace()`, not `matrix_display()`: it also records `curFace = FACE_EYES`, so later calls don't refresh the display again.
-
-**(4) `setup()`: open gripper, then Wi-Fi**
-
-```cpp
-  clawServo.write(CLAW_OPEN);  // Open on power on
-  delay(300);
-```
-
-- Gripper opens at power-on, ready for the ball; `delay(300)` lets the servo reach position — in `setup()` before the web server starts, so this blocking wait has no side effects.
-- The Wi-Fi `while` loop is the same as Lessons 13 and 14; once connected it prints the IP for the phone.
-
-**(5) Two routes: `/cmd`, `/score`**
-
-```cpp
+  // Command endpoint, d is the action name
   server.on("/cmd", []() {
     String d = server.arg("d");
     server.send(200, "text/plain", runCmd(d));  // Return "score,status" for direct use by the web page
   });
 
+  // Score query, polled once per second by the web page
   server.on("/score", []() {
     server.send(200, "text/plain", String(score) + "," + faceName());
   });
 ```
 
-- `/cmd` accepts actions; `/score` only reports status. Separate routes let several phones watch the same score: phone A scores, phone B picks it up on its next poll, at most a second later.
-- The score must live on the board: in the page it resets on every refresh; on the board, a phone and a computer see the same number. Any state "multiple devices must agree on" belongs on the board.
+`/cmd` accepts actions; `/score` only reports status. The score must live on the board — stored in a web page it would reset on refresh, while on the board every phone sees the same number. Any state that several clients must agree on belongs on the server side.
 
-**(6) `runCmd()`: execute and report**
-
-```cpp
-String runCmd(String d) {
-  lastCmdTime = millis();  // Refresh the timeout timer
-```
+**(2) One response carries both score and expression**
 
 ```cpp
-  return String(score) + "," + faceName();
-```
-
-- `runCmd()` returns `String`, not `void`; its last statement is `return String(score) + "," + faceName();`.
-- When the page sends "shoot", the same response carries the latest score and expression state — no second "what is the score now" request, saving a round trip and making the scoreboard feel more responsive.
-- `lastCmdTime` is still updated first, so any command means "the car is still reachable".
-
-**(7) Eight branches of `runCmd()`**
-
-```cpp
-  if (d == "f") {
-    goForward(SPEED_RUN);
-  } else if (d == "b") {
-    goBackward(SPEED_RUN);
-  } else if (d == "l") {
-    spinLeft(SPEED_TURN);
-  } else if (d == "r") {
-    spinRight(SPEED_TURN);
   } else if (d == "carry") {
     clawServo.write(CLAW_OPEN);   // Dribbling: open
   } else if (d == "shoot") {
@@ -482,69 +392,43 @@ String runCmd(String d) {
   } else {
     stopCar();                      // Stop for all other commands
   }
+
+  return String(score) + "," + faceName();
+}
 ```
 
-- First four branches drive, middle two gripper, last two scoring, final `else` stops.
-- `carry` / `shoot` only write servo angles — no motor PWM; scoring is the mechanical sequence "open to pocket → drive over → close to squeeze out", no sprint needed.
-- For "a little nudge forward at shooting", add `goForward()` plus a timed stop inside `shoot` — careful not to push the ball out of bounds.
+The first two branches are the claw: `carry` opens it to scoop the ball, `shoot` closes it to squeeze the ball out; no PWM goes to the motors — the shot is mechanical. `goal` increments the score and starts the celebration, `reset` clears it. `runCmd()` returns a `String` with score and expression in one response, so the page does not need a second request to ask 'what is the score now'. `lastCmdTime` is refreshed first, so any command counts as 'still connected'.
 
-**(8) De-duplication in `showFace()`**
+**(3) showFace() writes the display only when it changes**
 
 ```cpp
+// ===== Dot matrix display =====
+// Only refresh the display when the expression changes
 void showFace(int face) {
   if (face == curFace) return;  // Expression unchanged
   curFace = face;
-```
 
-- One refresh sends 19 bytes, three level changes per bit, over 400 GPIO toggles plus three I²C transactions; `loop()` runs thousands of times a second, so without de-duplication thousands of refreshes are wasted and the web response slows.
-- `curFace` records "what is on screen", `-1` = nothing; the first call always refreshes (no expression matches `-1`), later calls with the same expression just return.
-
-**(9) `faceName()`: expression → page text**
-
-```cpp
-String faceName() {
-  if (curFace == FACE_SMILE) return "Goal!";
-  return "Standby";
+  if (face == FACE_EYES) {
+    matrix_display(eyes);   // Standby
+  } else {
+    matrix_display(smile);  // Smiley
+  }
 }
 ```
 
-- The page's status line comes from here: `curFace` = "what expression is on screen"; `faceName()` turns it into words — smiley = "Goal!", everything else = "Standing by".
-- Only the smiley is checked (just two expressions). It ignores `smileUntil`: after 3 s `loop()` calls `showFace(FACE_EYES)`, `curFace` changes, and this function naturally returns to "Standing by" without a second time check.
+One refresh sends 19 bytes with three level changes per bit — over four hundred toggles plus three I2C transactions. With a loop running thousands of times a second, no deduplication means thousands of useless redraws and slower web responses. `curFace` records what is on screen; `-1` means nothing has been drawn yet, so the first call always draws.
 
-**(10) `celebrate()` and `smileUntil`**
-
-```cpp
-void celebrate() {
-  showFace(FACE_SMILE);        // Switch to smiley
-  smileUntil = millis() + 3000;  // Restore after 3 s
-}
-```
+**(4) The smile expires by timestamp, not delay**
 
 ```cpp
+  // Smiley returns to standby after 3 s
   if (smileUntil != 0 && millis() > smileUntil) {
     smileUntil = 0;
     showFace(FACE_EYES);
   }
 ```
 
-- `delay(3000)` would freeze `handleClient()` for 3 s: the phone page stalls and a teammate pressing shoot again gets no response. Recording a "due time" and checking it in `loop()` is this tutorial's standard "wait a while" pattern — Lesson 7's lost-line timer and Lesson 15's avoidance state machine use it too.
-- `smileUntil = 0` is the reset flag ("no celebration pending"), so the next round does not test for expiry again.
-
-**(11) `loop()`: timed tasks**
-
-```cpp
-void loop() {
-  server.handleClient();  // Must be called continuously
-
-  // Stop on timeout
-  if (millis() - lastCmdTime > STOP_AFTER) {
-    stopCar();
-  }
-```
-
-- `STOP_AFTER 1500` follows Lessons 11 and 14: stop if no command within 1.5 s.
-- Three tasks sit at the same level in `loop()` — handle requests, check timeout, check smiley expiry — none blocks another.
-- Hence no `delay()` anywhere: a blocking call in any one place drags the other two down with it.
+`celebrate()` sets `smileUntil = millis() + 3000` and `loop()` checks it. Using `delay(3000)` would stop `handleClient()` for three seconds, freezing the page and ignoring the teammate's next shot. After expiry, zeroing `smileUntil` marks 'no celebration pending' so it is not checked again. Timeout, request handling and smile expiry are three peer tasks; none blocks the others.
 
 #### **8. Expected Behavior:**
 

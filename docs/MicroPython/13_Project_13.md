@@ -15,7 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_13.png) | ![](../media/kit_05.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |  |
-> ⚠️ **The pan-tilt and the ultrasonic sensor were installed back in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️The pan-tilt and the ultrasonic sensor were installed back in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -46,7 +46,7 @@ When a web request arrives, `server.handle()` looks up the matching callback by 
 ![](media/wifi_web_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import network
@@ -152,40 +152,9 @@ while True:
 
 #### **7. Code Explanation:**
 
-**(1) Three libraries**
+**(1) `/pan`: the address bar can break the servo**
 
 ```python
-import network
-import time
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-from mini_tracked_tank_robot_web import WebServer
-```
-
-- Just as in Lesson 12: `network` gets the board onto Wi-Fi, and `WebServer` from `mini_tracked_tank_robot_web` provides the web service.
-- Both library files (`mini_tracked_tank_robot.py`, `mini_tracked_tank_robot_web.py`) have to be uploaded to `lib/` on the board first.
-- `time` is a standard library, used here mainly for the connection wait.
-
-**(2) Servo and ultrasonic ready**
-
-```python
-car = MiniTrackedTankRobot()
-car.Servo_init(PAN_SERVO_PIN)
-car.Ultrasonic_init(TRIG_PIN, ECHO_PIN)
-
-pan_angle = 90
-```
-
-- `car.Servo_init(42)` sets the pan servo signal pin to IO42 and `car.Ultrasonic_init(13, 12)` sets Trig=IO13, Echo=IO12; if you rewire, change the three pin constants at the top.
-- `pan_angle` remembers the current pan angle, starting at 90°, and both the page display and the movement use it.
-- This lesson does not initialize the motors — which is exactly why the main loop needs `car.quiet_motor()`.
-
-**(3) The three web callbacks**
-
-```python
-def on_index(params):
-    return INDEX_HTML
-
-
 def on_pan(params):
     global pan_angle
     try:
@@ -199,36 +168,23 @@ def on_pan(params):
     pan_angle = angle
     car.Servo_set_angle(angle)
     return str(angle)
+```
 
+The `angle` parameter is parsed as an integer, falling back to 90 on `ValueError`, then clamped to 0-180 so the servo cannot hit its mechanical stop. The page buttons only send 180/90/0, but anyone can edit the URL, so clamping is not optional. The new angle is returned to the page for display and stored in `pan_angle`.
 
+**(2) `/distance` returns one number**
+
+```python
 def on_distance(params):
     return str(car.Ultrasonic_distance())
 ```
 
-- `params` is the dictionary `WebServer` parsed out of the URL; `on_index()` returns the whole HTML page on a home request.
-- `on_pan()` handles `/pan?angle=N`: it converts `angle` to an integer, falling back to 90 on `ValueError`, then clamps it to 0–180 so the servo cannot pass its mechanical stop — the page only sends 180/90/0, but typing a random value in the address bar works too.
-- Finally `car.Servo_set_angle()` does the actual movement and the angle is returned to the page for display.
-- `on_distance()` is even simpler: take one ultrasonic reading and return it as a string.
+One ultrasonic reading is converted with `str()` and returned as plain text; the page's `fetch` gets that text and `parseInt` turns it into a number — no HTML wrapper needed.
 
-**(4) How the page sends requests**
-
-```javascript
-function pan(v){
-  fetch('/pan?angle='+v).then(r=>r.text()).then(t=>document.getElementById('a').innerText=t);
-}
-function readD(){
-  document.getElementById('d').innerText='...';
-  fetch('/distance').then(r=>r.text()).then(t=>document.getElementById('d').innerText=t);
-}
-```
-
-- This sits inside `INDEX_HTML` and is the browser-side logic.
-- Tapping **Left 180** calls `pan(180)`, which fetches `/pan?angle=180`; the text the board returns (the new angle) is written straight back into the page, so the number updates.
-- The measure button shows `...` first and fills in the real value once `/distance` comes back — the complete **page → hardware → page** chain.
-
-**(5) Connecting to Wi-Fi**
+**(3) Wi-Fi and routes, same as lesson 12**
 
 ```python
+# ==================== Connect to Wi-Fi ====================
 wlan = network.WLAN(network.STA_IF)
 wlan.active(True)
 print('Connecting to', WIFI_SSID)
@@ -239,30 +195,24 @@ while not wlan.isconnected():
 print()
 print('WiFi connected')
 print('Board IP: ' + wlan.ifconfig()[0])
-```
 
-- `STA_IF` is client mode, which joins the board to a router; `active(True)` powers the interface up and `connect()` takes the SSID and password.
-- The loop prints a dot every half second until `isconnected()` becomes true — if it cannot connect (wrong password, 5 GHz band) it keeps printing dots here forever.
-- `ifconfig()[0]` fetches the board's IP; it may change on every power-on, so trust whatever the Shell prints.
-
-**(6) Routes and the main loop**
-
-```python
 server = WebServer(80)
 server.route('/', on_index)
 server.route('/pan', on_pan)
 server.route('/distance', on_distance)
+```
 
-print('Web server started')
+`STA_IF` client mode, `active(True)`, `connect()` with the credentials, and a dot-printing loop until connected; `ifconfig()[0]` is the phone's destination. Three `route()` calls bind the home page, pan and distance endpoints; `server.handle()` must run every iteration for the page to respond.
 
+**(4) quiet_motor() cancels servo interference**
+
+```python
 while True:
     server.handle()
     car.quiet_motor()          # Keep forcing the motors low while idle to cancel the crosstalk caused by servo movement
 ```
 
-- `WebServer(80)` starts the service on port 80, and `route()` hands the three URLs to the three callbacks: `/` returns the page, `/pan` turns the pan-tilt and `/distance` reads the distance; add an endpoint by writing a function and hooking it up with `route()`.
-- The main loop has to keep calling `server.handle()` or web requests are never handled.
-- `car.quiet_motor()` is the important line: the current surge when the servo moves couples into the motor driver and makes the wheels twitch, and holding the motors down repeatedly while idle cancels that interference — the car is not meant to drive in this lesson, and this line keeps it from wandering off.
+This lesson never initializes the motors, yet the loop calls `car.quiet_motor()` every time — the current surge when the servo moves couples into the motor driver and makes the wheels twitch. Holding the motors quiet each iteration cancels that interference. Without it the symptom is 'the car drives itself even though no drive command was sent'.
 
 #### **8. Expected Behavior:**
 After power-on the Shell prints:

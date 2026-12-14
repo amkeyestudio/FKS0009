@@ -15,7 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_05.png) | ![](../media/kit_13.png) | ![](../media/kit_04.png) |
 | Mini Tracked Tank Robot bottom assembly ×1 | 8×16 LED dot matrix display ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_02.png) | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-> ⚠️ **These components were already installed on the car in Chapter 2. This table is for reference only, so there is no need to remove and reinstall them; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️These components were already installed on the car in Chapter 2. This table is for reference only, so there is no need to remove and reinstall them; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -53,7 +53,7 @@ The main loop has only one decision chain: first measure ahead, and if it is far
 ![](media/avoid_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -128,32 +128,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Import the library, init four paths**
 
-```python
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-import time
-
-car = MiniTrackedTankRobot()
-car.Motor_init()
-car.Ultrasonic_init(13, 12)
-car.Servo_init(42)
-car.Matrix_init(9, 8)
-```
-
-- After creating the `car` object, initialize four components in turn: `car.Motor_init()` for the wheels, `car.Ultrasonic_init(13, 12)` for Trig/Echo, `car.Servo_init(42)` putting the pan-tilt signal pin on IO42, and `car.Matrix_init(9, 8)` for CLK/DIN.
-- First lesson where all four appear together; any component you forget to initialize simply will not move.
-
-**(2) Obstacle threshold, font bitmaps**
-
-```python
-CLOSE_DISTANCE = 15        # Anything closer than 15 cm counts as an obstacle
-```
-
-- `CLOSE_DISTANCE = 15` promotes how close **counts as an obstacle** to a constant: larger makes the car dodge earlier, smaller makes it react only when closer.
-- Four `bytes` bitmaps (heart, alert/exclamation mark, look_left, look_right) match driving straight, hitting an obstacle, and looking left and right, in Lesson 1's format; `car.stop_motor()` and `car.Matrix_display(heart)` before the loop start stopped with a heart.
-
-**(3) Ranging and branching**
+**(1) `0 < distance` filters invalid readings**
 
 ```python
 while True:
@@ -163,30 +139,19 @@ while True:
     if 0 < distance <= CLOSE_DISTANCE:
 ```
 
-- Each round reads the front distance with `car.Ultrasonic_distance()`, stores it in `distance`, and prints it to the Shell.
-- `0 < distance <= CLOSE_DISTANCE` branches: far enough falls through to `else` and drives straight, close enough enters this branch and avoids the obstacle. The leading `0 <` keeps the out-of-range 0 from counting as an obstacle; a real reading never drops below 2 cm, so nothing close in front is missed.
+`car.Ultrasonic_distance()` returns 0 out of range; without this check, an empty road ahead is treated as an obstacle and the car stops to look left and right. The sensor's lower limit is 2 cm, so the check never hides a genuinely close obstacle. Keeping the threshold in `CLOSE_DISTANCE` means changing sensitivity only touches one line.
 
-**(4) Stop with alert, look left**
+**(2) Wait for the servo before measuring**
 
 ```python
-        car.stop_motor()
-        car.Matrix_display(alert)
-        time.sleep_ms(150)
-
         # Swing the pan-tilt servo to one side and measure that side
         car.Matrix_display(look_left)
         car.Servo_set_angle(180)
         time.sleep_ms(300)
         left_distance = car.Ultrasonic_distance()
-```
+        time.sleep_ms(100)
 
-- Once an obstacle is confirmed, `car.stop_motor()` stops the car and `car.Matrix_display(alert)` shows the exclamation mark.
-- `car.Servo_set_angle(180)` turns the pan-tilt to the car's left; `sleep_ms(300)` waits for the servo to reach position — without it you measure the diagonal direction instead.
-- The reading is stored in `left_distance`, so angle and variable name correspond one-to-one and the side selection below reads it directly by name.
-
-**(5) Measure right, return to center**
-
-```python
+        # Swing the pan-tilt servo to the other side and measure that side
         car.Matrix_display(look_right)
         car.Servo_set_angle(0)
         time.sleep_ms(300)
@@ -196,12 +161,12 @@ while True:
         car.Servo_set_angle(90)
 ```
 
-- `car.Servo_set_angle(0)` turns to the other side to measure `right_distance`, again with a 300 ms wait.
-- `time.sleep_ms(100)` leaves an interval between the two ultrasonic measurements; `car.Servo_set_angle(90)` re-centers the pan-tilt so the sensor does not look sideways on the next straight run.
+`car.Servo_set_angle(180)` only sets a target; the `sleep_ms(300)` afterwards gives the pan time to reach it — measuring early reads a diagonal direction. The left reading goes into `left_distance`, and the right side does the same. The `sleep_ms(100)` between readings lets the previous ping fade; `car.Servo_set_angle(90)` recenters the pan so the next forward drive is not looking sideways.
 
-**(6) Choose the wider side**
+**(3) Pick the side with more room**
 
 ```python
+        # Turn towards the side with more space
         if right_distance > left_distance:
             car.right(255, 255)
         else:
@@ -209,8 +174,7 @@ while True:
         time.sleep_ms(500)
 ```
 
-- The larger reading is the more open side: `car.right(255, 255)` / `car.left(255, 255)` spin in place at full speed for 500 ms, and longer means more turn.
-- The other `else` branch is `car.forward(150, 150)` for straight driving with no obstacle, heart kept on the matrix; `time.sleep_ms(100)` at the loop end sets the measurement rhythm.
+Whichever side has the larger reading is clearer, so `car.right(255, 255)` or `car.left(255, 255)` pivots at full speed for 500 ms; a longer time turns further. A tie falls to `else` and turns left, giving a definite behavior when both sides are blocked. The `sleep_ms(100)` at the end of the loop sets the measuring rhythm.
 
 #### **8. Expected Behavior:**
 After power-on the pan-tilt returns to center, the dot matrix shows a heart, the car drives straight, and the Shell prints **Front distance: XX cm** every round:

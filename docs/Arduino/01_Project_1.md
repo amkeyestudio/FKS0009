@@ -15,7 +15,7 @@ The parts used in this lesson:
 | ![](../media/kit_06.png) | ![](../media/kit_10.png) |
 | ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_04.png) |
-> ⚠️ **The dot matrix was already installed in Chapter 2. This table is for reference only — nothing needs to be removed; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
+**⚠️The dot matrix was already installed in Chapter 2. This table is for reference only — nothing needs to be removed; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -163,65 +163,19 @@ void IIC_end() {
 
 #### **7. Code Explanation:**
 
-**(1) Two signal lines, no hardware I2C**
+**(1) Font bitmaps: one byte per column, bit0 at the top**
 
 ```cpp
-#define CLK_Pin 9   // Clock, connect to module CLK
-#define DIN_Pin 8   // Data, connect to module DIN
-```
-
-- The dot matrix uses two ordinary IO pins, not hardware I2C: CLK is the clock, DIN is the data.
-- The three functions below flip these two lines with `digitalWrite()` to generate the timing the panel recognizes — software-simulated I2C.
-
-**(2) Two font bitmaps, 16 bytes each**
-
-```cpp
+// Smile font bitmap: 16 bytes for 16 columns, 8 bits per byte for 8 rows per column
 unsigned char smile[] = {
   0x00, 0x00, 0x1C, 0x02, 0x02, 0x02, 0x5C, 0x40, 
   0x40, 0x5C, 0x02, 0x02, 0x02, 0x1C, 0x00, 0x00
 };
 ```
 
-- 16 columns × 8 rows = 128 LEDs, so the bitmap is 16 bytes: one byte per column, its 8 bits the 8 rows, with bit0 at the very top.
-- `0x00` turns a whole column off; `0x1C` is `0001 1100`, lighting rows 3, 4 and 5. Both pictures are drawn bit by bit like this, not calculated.
+The panel has 8 rows and 16 columns (128 LEDs), so each bitmap is 16 bytes: one byte per column, with its 8 bits representing the 8 rows and bit0 at the very top. `0x00` turns a whole column off; `0x1C` (`0001 1100`) lights rows 3-5. The patterns are drawn pixel by pixel rather than computed; the online generator is covered in section 8.
 
-**(3) setup: pull both lines high, then clear the screen**
-
-```cpp
-void setup() {
-  pinMode(CLK_Pin, OUTPUT);
-  pinMode(DIN_Pin, OUTPUT);
-  
-  // Pull both lines high to leave the bus idle
-  digitalWrite(CLK_Pin, HIGH);
-  digitalWrite(DIN_Pin, HIGH);
-  
-  // Clear display on power on to avoid residue
-  unsigned char clear_data[16] = {0};
-  matrix_display(clear_data);
-}
-```
-
-- Right after `pinMode`, pull both lines high: CLK high + DIN high is the bus idle state, giving the start condition that follows a clear contrast.
-- The display buffer holds random values at power-on, so send 16 zeroes first to avoid a flash of garbage before the first frame.
-
-**(4) First two phases: heart 3 s, smiley 2 s**
-
-```cpp
-void loop() {
-  // Show heart for 3 s
-  matrix_display(heart);
-  delay(3000);
-  
-  // Show smile for 2 s
-  matrix_display(smile);
-  delay(2000);
-```
-
-- `matrix_display()` takes only about 1 ms to send a whole picture; the `delay()` that follows decides how long it stays. During these two phases the controller can do nothing but wait — Lesson 15 rewrites this with `millis()` timing.
-- With the scrolling, one round of `loop()` takes about 3 + 2 + 2.4 ≈ 7.4 seconds.
-
-**(5) Scrolling: wrap-around with the modulo operator**
+**(2) Scrolling: wrap the index around**
 
 ```cpp
   for (int shift = 0; shift < 16; shift++) {
@@ -235,12 +189,12 @@ void loop() {
   }
 ```
 
-- Putting column `i + shift` of `smile` into column `i` shifts the picture left by `shift` columns; `% 16` wraps the index back to 0 once it passes 15, so it scrolls end to end with no black gap. `shift` runs 0 to 15, and after 16 columns the picture is back where it started.
-- 16 steps × `delay(150)` = 2.4 s for one full cycle. Change 150 to 80 and the speed nearly doubles while the picture stays clear — the safest tweak. Change `% 16` to `% 17` and you read past the 16-element `smile[]` into memory outside the array: garbage on screen.
+Putting `smile[i + shift]` into column `i` shifts the picture left by `shift` columns; `% 16` wraps indices past 15 back to 0, so the picture joins seamlessly at the edges. Sixteen shifts of 150 ms make a 2.4 s loop. Never change `% 16` to `% 17`: `smile[]` has only 16 elements, so you would read past the array and get garbage on the screen.
 
-**(6) `IIC_start()` / `IIC_end()`: the start and stop markers**
+**(3) IIC_start()/IIC_end(): the start and stop markers**
 
 ```cpp
+// Start condition: DIN falling edge while CLK is HIGH
 void IIC_start() {
   digitalWrite(CLK_Pin, HIGH);
   delayMicroseconds(3);
@@ -251,12 +205,12 @@ void IIC_start() {
 }
 ```
 
-- Start = DIN goes HIGH→LOW while CLK stays HIGH; stop = DIN goes LOW→HIGH while CLK is HIGH. Seeing these two transitions tells the chip where a command begins and ends.
-- The `delayMicroseconds(3)` gaps give the chip its setup and hold time. Leave them out and short wires may still work, but as wires get longer bytes start going missing and the screen shows garbage.
+A start condition is DIN going high-to-low while CLK stays high; a stop condition is the reverse. The chip uses these edges to know where a command begins and ends. `delayMicroseconds(3)` gives it setup and hold time — short wires may work without it, but longer wires drop bytes and garble the display. `setup()` leaves both lines high so the bus is idle and those transitions have a clear reference.
 
-**(7) `IIC_send()`: least significant bit first**
+**(4) IIC_send(): least-significant bit first, sampled on the rising edge**
 
 ```cpp
+// Send 1 byte, LSB first: set data when CLK is LOW, sample on rising edge
 void IIC_send(unsigned char send_data) {
   for (int i = 0; i < 8; i++) {
     digitalWrite(CLK_Pin, LOW);  // Pull clock low, prepare data
@@ -278,12 +232,12 @@ void IIC_send(unsigned char send_data) {
 }
 ```
 
-- The loop runs eight rounds: each pulls CLK low, sets the current bit on DIN, then pulls CLK high — the chip samples on the rising edge.
-- `send_data & 0x01` picks out the lowest bit and `send_data >> 1` shifts right, so bits are sent **least significant first**. That order cannot be swapped: sending the most significant bit first inverts every bit of the received byte and leaves garbage on screen.
+The code puts the current bit on DIN while CLK is low, then raises CLK and the chip samples it. `& 0x01` takes the lowest bit and `>> 1` shifts for the next one, so bits go out least-significant first. Reverse the order and every byte arrives bit-reversed, showing garbage on the panel.
 
-**(8) `matrix_display()`: four commands write one frame**
+**(5) matrix_display(): three commands write one frame**
 
 ```cpp
+// Write the 16-byte font bitmap to the dot matrix display buffer
 void matrix_display(unsigned char matrix_value[]) {
   // 0x40: write data mode, auto-increment address
   IIC_start();
@@ -307,10 +261,7 @@ void matrix_display(unsigned char matrix_value[]) {
 }
 ```
 
-- Three start-send-stop sequences are three commands: `0x40` switches to write-data mode with auto-increment address, `0xC0` positions the write pointer at column 0 of the display buffer, and `0x8A` turns the display on and sets brightness (`0x88` dimmest, `0x8F` brightest).
-- The 16 bytes in the middle are **sent in the same transfer as `0xC0`, with no new start in between** — the auto-increment address from `0x40` drops them into the 16 columns. Call `IIC_start()` before every byte and only the first column lights.
-- One frame is 19 bytes (1 + 1 + 16 + 1) = 152 clock ticks; each bit takes three ~3 µs steps, about 9 µs, so one frame is about 1.4 ms — far below the eye's 40 ms resolution, which is why the whole panel appears lit at once.
-- `0x8A` → `0x8F` is noticeably brighter but draws more current; `0x88` is the dimmest, comfortable to look at at night.
+Three start/send/stop groups are three commands: `0x40` selects data-write mode with auto-increment, `0xC0` sets the write pointer to column 0, and `0x8A` turns the display on with a brightness level. The 16 bytes must follow `0xC0` in one continuous transfer; inserting another `IIC_start()` midway leaves only the first column lit. One frame is 19 bytes (about 1.4 ms), far below the eye's resolution, so the whole panel appears to light at once. `setup()` sends 16 zeros first to clear random power-on contents.
 
 #### **8.Drawing your own pattern: an online font bitmap tool**
 

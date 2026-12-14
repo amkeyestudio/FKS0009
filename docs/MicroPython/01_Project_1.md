@@ -15,7 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_06.png) | ![](../media/kit_10.png) |
 | ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_04.png) |
-> ⚠️ **The dot matrix was already installed in Chapter 2. This table is for reference only, so there is no need to remove it; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️The dot matrix was already installed in Chapter 2. This table is for reference only, so there is no need to remove it; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -44,7 +44,7 @@ Sending one frame takes four steps: initialize the dot matrix, clear the screen,
 ![](media/matrix_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload the board-level library `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise `from mini_tracked_tank_robot import ...` will raise `ImportError`. Every lesson after this one uses it as well.
+**⚠️Before uploading the code, upload the board-level library `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise `from mini_tracked_tank_robot import ...` will raise `ImportError`. Every lesson after this one uses it as well.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -80,42 +80,20 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Import the board-level library**
+
+**(1) bytes() stores the bitmap**
 
 ```python
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-import time
-```
-
-- The first line takes the `MiniTrackedTankRobot` class from the board-level library; the dot matrix, motors, servos, line tracking and ultrasonic drivers are all wrapped in this class.
-- The file must be uploaded to the board's `lib/` directory first, otherwise the import fails.
-- `time` is a standard library module and handles delays.
-
-**(2) Create the object, init the dot matrix**
-
-```python
-car = MiniTrackedTankRobot()
-car.Matrix_init(9, 8)
-```
-
-- Create a `car` object, then call `car.Matrix_init(9, 8)`: CLK on IO9, DIN on IO8.
-- Internally the library configures both lines as outputs and drives them to their idle state.
-- Rewired? Change these two numbers; the order is CLK first, DIN second.
-
-**(3) Font bitmaps wrapped with `bytes()`**
-
-```python
+# 16 bytes for 16 columns; the 8 bits of each byte are the 8 rows of one column
 heart = bytes([
     0x00, 0x00, 0x00, 0x00, 0x08, 0x1C, 0x3E, 0x7C,
     0x7C, 0x3E, 0x1C, 0x08, 0x00, 0x00, 0x00, 0x00
 ])
 ```
 
-- 16 columns × 8 rows = 128 LEDs, so a bitmap is 16 bytes: one byte per column, its 8 bits covering that column's 8 rows with bit0 at the top.
-- `0x00` means the whole column is off; `0x1C` is `0001 1100`, lighting rows 3, 4 and 5.
-- `bytes([...])` instead of a plain list: `car.Matrix_display()` expects a byte string, and in MicroPython a `bytes` object uses less memory than a `list`.
+The panel is 8 rows by 16 columns (128 LEDs), so a bitmap is 16 bytes: one byte per column, with bit0 at the top of that column. `0x00` blanks a column; `0x1C` lights rows 3-5. `bytes([...])` is used instead of a plain list because `car.Matrix_display()` expects a byte string and `bytes` uses less memory.
 
-**(4) Clear the screen, then loop the display**
+**(2) Clear, then loop**
 
 ```python
 car.Matrix_clear()          # Clear the display at power-on
@@ -128,21 +106,18 @@ while True:
     time.sleep(2)           # Smiley for 2 seconds
 ```
 
-- At power-on the display memory holds random values, so `car.Matrix_clear()` first sends 16 zeros to avoid a garbled flash on the first frame.
-- `car.Matrix_display()` pushes the whole image in; `sleep(3)` / `sleep(2)` hold it for 3 s and 2 s — these delays decide the display time, sending the bitmap itself takes only about 1 ms.
-- `while True` is the MicroPython main loop, equivalent to Arduino's `loop()` but without a separate function: indented lines are the loop body.
+Power-on display memory is random, so `car.Matrix_clear()` sends 16 zeros first to avoid a garbled first frame. `time.sleep()` decides how long an image stays — sending the bitmap takes about 1 ms. `while True` is the MicroPython main loop, the equivalent of Arduino's `loop()`, and everything indented inside it is the loop body.
 
-**(5) Scroll by slicing and wrapping**
+**(3) Scroll by slicing and wrapping**
 
 ```python
+    # Scroll: shift the whole image left 16 times to return to the original
     for i in range(16):
         car.Matrix_display(smile[i:] + smile[:i])
         time.sleep_ms(150)
 ```
 
-- `smile[i:]` takes bytes i to the end, `smile[:i]` the first i bytes; joining them shifts the image left by i columns. As i runs 0→15, a full 16-column shift restores the original with no gap at the seam.
-- `bytes` supports slice-and-concatenate and the result is still `bytes`, so it feeds straight into `car.Matrix_display()`.
-- `time.sleep_ms(150)` rather than `sleep(0.15)` avoids floating point and is lighter in MicroPython; 80 makes scrolling nearly twice as fast while still readable.
+`smile[i:]` takes from byte i to the end and `smile[:i]` takes the first i bytes; concatenated, they shift the picture left by i columns. i runs 0 to 15, so after 16 steps the image wraps to itself with no gap. Slices of `bytes` are still `bytes`, so the result can go straight to `Matrix_display()`. Use `time.sleep_ms(150)` rather than `sleep(0.15)` — the millisecond version avoids floating point and saves resources.
 
 #### **8. Drawing Your Own Pattern: Online Font Bitmap Generator**
 

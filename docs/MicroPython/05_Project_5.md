@@ -15,7 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_04.png) |
 | Mini Tracked Tank Robot bottom assembly ×1 | ESP32-S3 development board ×1 |  |
 | ![](../media/kit_02.png) | ![](../media/kit_03.png) |  |
-> ⚠️ **These components were already installed on the car in Chapter 2. This table is for reference only, so there is no need to remove and reinstall them; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️These components were already installed on the car in Chapter 2. This table is for reference only, so there is no need to remove and reinstall them; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -54,7 +54,7 @@ The main loop has only one decision chain, and each of the four bands correspond
 ![](media/follow_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -117,22 +117,8 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Import library, init three paths**
 
-```python
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-import time
-
-car = MiniTrackedTankRobot()
-car.Motor_init()
-car.Ultrasonic_init(13, 12)
-car.Matrix_init(9, 8)
-```
-
-- Create the `car` object and initialize the motors, the ultrasonic sensor (Trig IO13 / Echo IO12) and the dot matrix (CLK IO9 / DIN IO8) in turn.
-- No servo this lesson, so there is no `car.Servo_init()`; the library file must first be uploaded to the board's `lib/` directory.
-
-**(2) Three distance thresholds**
+**(1) Three thresholds define four zones**
 
 ```python
 SAFE_DISTANCE = 30         # 30-50 cm: follow
@@ -140,67 +126,41 @@ CLOSE_DISTANCE = 10        # Closer than 10 cm: back off
 MAX_DISTANCE = 50          # Farther than 50 cm: target lost
 ```
 
-- Three lines cut the space ahead into four bands.
-- Promoted to constants for easy tuning: raise `MAX_DISTANCE` to 60 to follow from farther away, and neither the display nor the actions in the branches need to change.
+Distance is split into back up under 10 cm, stop at 10-30, follow at 30-50, and target lost above 50. Keeping them as constants makes tuning easy — raise `MAX_DISTANCE` to 60 to follow further without touching any branch.
 
-**(3) Read distance, print to Shell**
-
-```python
-while True:
-    distance = car.Ultrasonic_distance()
-    print('Current distance: ', distance, 'cm')
-```
-
-- Each round reads the distance once with `car.Ultrasonic_distance()`, stores it in `distance`, and prints it to the Shell so the reading can be checked directly.
-- All four branches rely on this value; `time.sleep_ms(100)` at the end of the loop sets a 100 ms measurement period.
-
-**(4) Follow band: move forward**
+**(2) Four branches and the zero trap**
 
 ```python
     if SAFE_DISTANCE < distance <= MAX_DISTANCE:
         # 30-50 cm: follow the target
         car.Matrix_display(heart)
         car.forward(150, 150)
-```
 
-- At 30–50 cm, `car.forward(150, 150)` drives both wheels at the same speed so the car follows the target, and the matrix shows a heart.
-- The chained comparison `< distance <=` writes the band on one line, clearer than splitting it into two conditions.
-
-**(5) Stop band: hold still**
-
-```python
     elif CLOSE_DISTANCE <= distance <= SAFE_DISTANCE:
         # 10-30 cm: good distance, hold still
         car.stop_motor()
         car.Matrix_display(smile)
-```
 
-- 10–30 cm counts as **just right**: `car.stop_motor()` stops the car and the smiley is shown.
-- Both ends are closed, so boundary value 30 belongs to this band; the previous branch uses `< SAFE_DISTANCE` to avoid overlap — otherwise 30 cm would satisfy both bands.
-
-**(6) Back-off band: differential reverse**
-
-```python
     elif 0 < distance < CLOSE_DISTANCE:
         # Too close: reverse with differential speed
         car.Matrix_display(arrow_down)
         car.back(150, 105)
-```
 
-- Closer than 10 cm is too close: `car.back(150, 105)` reverses the two wheels at unequal speeds (150 and 105), so the car backs up drifting slightly instead of reversing in a straight line.
-- The leading `0 <` blocks a reading of 0 (the out-of-range return value), so **no target** is not mistaken for **too close**.
-
-**(7) Target lost: question mark**
-
-```python
     else:
         # Farther than 50 cm or invalid reading: target lost
         car.stop_motor()
         car.Matrix_display(question)
 ```
 
-- Everything else (farther than 50 cm or an invalid reading) stops the car and shows the question mark.
-- This `else` is the fallback that guarantees every reading has a matching action, so the car never rushes off outside the bands.
+`elif` chains short-circuit, so the order cannot change. Bounds are written out as `SAFE_DISTANCE < distance <= MAX_DISTANCE`, so 30 cm lands only in the stop zone. The third branch adds `distance > 0`: out-of-range returns 0, and without that check the car treats 'no target' as 'too close' and backs up hard; with it, 0 falls into `else`, stops and shows a question mark. Backing uses `car.back(150, 105)` with unequal wheel speeds, so the car drifts slightly instead of reversing perfectly straight.
+
+**(3) 100 ms keeps a zone from being skipped**
+
+```python
+    time.sleep_ms(100)
+```
+
+Ten readings per second mean a target approaching at 1 m/s moves only 10 cm between readings, less than the narrowest zone, so the stop zone cannot be skipped. At 300 ms or more, a fast approach jumps straight from follow to too-close and the stop zone never engages.
 
 #### **8. Expected Behavior:**
 

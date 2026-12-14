@@ -16,7 +16,7 @@ Components used in this lesson:
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
 
-> ⚠️ The red and yellow building blocks used in this course need to be prepared by yourself!
+**⚠️The red and yellow building blocks used in this course need to be prepared by yourself!**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -76,7 +76,7 @@ Once a color is recognized the eight steps run in sequence, five on the way out 
 ![](media/color_pick_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import time
@@ -222,13 +222,9 @@ while True:
 
 #### **7. Code Explanation:**
 
-**(1) Vision library and timings**
+**(1) Three durations decide how far and how far around**
 
 ```python
-import time
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-from aicam import AiCam
-
 SPEED_RUN = 180
 SPEED_TURN = 180
 SPEED_APPROACH = 150
@@ -240,79 +236,11 @@ PAN_CENTER = 90
 T_APPROACH = 350           # Approach time (ms)
 T_TURN = 600               # Time to turn 90 deg in place (ms)
 T_DELIVER = 800            # Delivery time (ms)
-
-FACE_EYES = 0
-FACE_SMILE = 1
-FACE_HEART = 2
 ```
 
-- The lesson adds the vision module: `AiCam` comes from the `aicam` library and reads the color the module has recognized.
-- The three `T_*` values are the key to the whole lesson — no motion is confirmed by a sensor, everything is timed as "drive this long, turn that long".
-- If the field size or the battery voltage changes, these three numbers are the main thing to tune; `T_TURN` corresponds to a 90° pivot.
+None of the actions confirms with a sensor whether it has arrived; everything runs for a set time, and the `T_` constants are those times (`T_TURN` corresponds to a 90-degree pivot). Calibrate them on the actual floor: the same 600 ms turns 90 degrees with a full battery and maybe 70 degrees when it is low.
 
-**(2) Three expression bitmaps**
-
-```python
-eyes = bytes([
-    0x00, 0x00, 0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00,
-    0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00, 0x00, 0x00
-])
-smile = bytes([
-    0x00, 0x00, 0x1C, 0x02, 0x02, 0x02, 0x5C, 0x40,
-    0x40, 0x5C, 0x02, 0x02, 0x02, 0x1C, 0x00, 0x00
-])
-heart = bytes([
-    0x00, 0x00, 0x00, 0x00, 0x08, 0x1C, 0x3E, 0x7C,
-    0x7C, 0x3E, 0x1C, 0x08, 0x00, 0x00, 0x00, 0x00
-])
-```
-
-- The format is the same as in Lesson 1: 16 bytes for 16 columns, with the 8 bits of each byte covering the 8 rows of a column.
-- The extra `heart` is for the moment the block is gripped, `smile` means the task is complete and `eyes` is standby.
-
-**(3) Peripherals and vision init**
-
-```python
-car = MiniTrackedTankRobot()
-car.Motor_init()
-car.Servo_init(42)
-car.Claw_init(11)
-car.Matrix_init(9, 8)
-
-car.Servo_set_angle(PAN_CENTER)
-car.Claw_set_angle(CLAW_OPEN)
-car.stop_motor()
-
-cam = AiCam()
-cam.begin(tx=17, rx=18)
-cam.setMode(cam.COLOR)
-```
-
-- The pan servo is on 42 and the gripper on 11, and the pan is centered, the gripper opened and the motors stopped first.
-- `cam.begin(tx=17, rx=18)` takes the serial pin numbers on the controller side; with the crossing wiring, the module's TX goes to IO18 and its RX to IO17, at 9600 baud.
-- `setMode(cam.COLOR)` puts the module into color recognition mode, and only then does `cam.color()` return a color name.
-- A different recognition task means a different mode here, and the returned data structure changes with it.
-
-**(4) Display deduplication**
-
-```python
-def show_face(face):
-    global cur_face
-    if face == cur_face:
-        return
-    cur_face = face
-    if face == FACE_EYES:
-        car.Matrix_display(eyes)
-    elif face == FACE_SMILE:
-        car.Matrix_display(smile)
-    else:
-        car.Matrix_display(heart)
-```
-
-- Same approach as the previous lesson: return straight away when `cur_face` is unchanged, so the main loop does not occupy the bus by writing to the display every round.
-- The three codes pick three bitmaps, with the `else` branch falling back to the heart.
-
-**(5) The pick_and_deliver routine**
+**(2) Red left, yellow right — five steps out, three back**
 
 ```python
 def pick_and_deliver(color):
@@ -366,12 +294,9 @@ def pick_and_deliver(color):
     print('Delivery finished, back at the start')
 ```
 
-- This is the core of the lesson: the outbound trip is "approach slowly, close the gripper, turn left or right by color, drive forward to deliver, open the gripper".
-- The return walks the outbound trip backwards — reverse, turn back the other way to straighten up, reverse again to the start — so the car ends at its starting position and can look for the next block.
-- Every step is timed with `sleep_ms(T_*)` and no sensor confirms "did I really grip it" or "am I really there", so if the surface or friction changes these duration constants need adjusting; the 400 ms after closing the gripper is set aside for the servo to travel.
-- Red turning left and yellow turning right is decided by `color == 'RED'`; to swap the color duties change both checks (steps 3 and 7 must change together, otherwise the car cannot straighten up).
+Outbound: approach slowly, close the claw, turn left or right by color, drive to the drop zone, open the jaws. The return reverses those steps so the car can start looking for the next block from the start point. Change the color rule in **both** the third and seventh steps or the return turn will not undo the outbound one. Each step is timed with `sleep_ms(T_*)`; the 400 ms after closing the claw is reserved for the servo to actually move, otherwise the car turns before the ball is gripped.
 
-**(6) Accepting only red and yellow**
+**(3) Recognize, clear, and cool down**
 
 ```python
 while True:
@@ -388,15 +313,7 @@ while True:
     print('Target detected: ', color)
     show_face(FACE_SMILE)
     cam.clearColor()
-```
 
-- Each round calls `cam.read()` to fetch the module's frame and then `cam.color()` for the color result.
-- `clearColor()` cannot be skipped: the module keeps the last recognition result, so without clearing it the car would still read the old color after the block is gone and would repeat the same task forever.
-- Only `RED` and `YELLOW` are accepted; anything else, or nothing recognized, stops the car in standby.
-
-**(7) Clean-up and cool-down**
-
-```python
     pick_and_deliver(color)
 
     cam.flush()                 # Discard the data buffered during the manoeuvre
@@ -405,9 +322,7 @@ while True:
     time.sleep(2)               # Cool down for 2 seconds before looking for the next target
 ```
 
-- The whole sequence takes two or three seconds, during which the module keeps streaming data.
-- `cam.flush()` throws away the backlog, otherwise the first frame read afterwards would be a stale picture from mid-motion.
-- Then `clearColor()` drops the old color, the standby expression returns and `sleep(2)` cools down, so the car does not pounce on the same block it has just released.
+Each pass calls `cam.read()` for the new frame and `cam.color()` for the result, accepting only red and yellow. `clearColor()` before the action is essential: the module keeps the previous result, so without clearing it the car repeats the same task after the ball is gone. During the two or three seconds of motion the module keeps sending frames, so `cam.flush()` discards the backlog — otherwise the first reading after the action is stale. A second `clearColor()` and a 2 s cool-down give the operator time to remove or replace the block.
 
 #### **8. Expected Behavior:**
 

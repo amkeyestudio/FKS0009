@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_04.png) |
 | Mini tracked tank robot bottom assembly ×1 | ESP32-S3 development board ×1 |  |
 | ![](../media/kit_02.png) | ![](../media/kit_03.png) |  |
-> ⚠️ **These parts were already installed on the car in Chapter 2. This table is for reference only — do not remove and reinstall them. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
+**⚠️These parts were already installed on the car in Chapter 2. This table is for reference only — do not remove and reinstall them. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -286,29 +286,19 @@ void IIC_end() {
 
 #### **7. Code Explanation:**
 
-**(1) Three thresholds define four ranges**
+**(1) Three thresholds define four zones**
 
 ```cpp
+// ===== Distance ranges (cm) =====
+// Following is divided into ranges by three thresholds
 const long safeDistance = 30;   // 30-50: following
 const long closeDistance = 10;  // Less than 10: back up
 const long maxDistance = 50;    // Greater than 50: target lost
 ```
 
-- Three numbers cut distance into four ranges: under 10 backs up, 10–30 stops, 30–50 follows, over 50 is target lost.
-- The order of the numbers is the whole logic; change one and you must rethink whether neighbouring ranges still meet.
+The three constants split distance into four behaviors: back up under 10 cm, stop at 10-30, follow at 30-50, and target lost above 50. Change one and you must re-check that the neighboring zones still meet.
 
-**(2) Distance measurement reuses Lesson 3**
-
-```cpp
-  // Measure the distance ahead
-  long distance = getDistance();
-```
-
-- `getDistance()` sits at the top of `loop()` and runs once per cycle.
-- Inside it is word-for-word Lesson 3: pull low → 10 µs pulse → `pulseIn()` → ×0.034÷2 → out of range set to 0.
-- A return of 0 means the same thing: no echo or too close, both untrustworthy.
-
-**(3) Four `if` checks, only one runs**
+**(2) Four branches — order matters, and 0 must be blocked**
 
 ```cpp
   if (distance > safeDistance && distance <= maxDistance) {
@@ -332,63 +322,41 @@ const long maxDistance = 50;    // Greater than 50: target lost
   }
 ```
 
-- `else if` links them into a chain: once an earlier condition matches, nothing below is read — **the order cannot change**. Put "under 10" first and it swallows part of the 30–50 range.
-- Both bounds are written out (`> 30` paired with `<= 50`), so 30 lands only in the second range, never both.
-- The final `else` covers two cases: over 50 cm, or **a reading of 0**. The third check adds `distance > 0` — without it, 0 satisfies `distance < closeDistance` and the car treats "no echo" as "too close" and jerks backward; with it, 0 falls to `else`: question mark, stand still.
+`elif` chains short-circuit: once a condition matches, later ones are skipped, so the order cannot change. Both bounds are written out (`> 30` with `<= 30`), so 30 cm falls only in the stop zone. The third branch adds `distance > 0`: lesson 3 returns 0 when there is no echo, and without this check the car treats 'no target' as 'too close' and backs up aggressively; with it, 0 falls into `else` and shows a question mark. `getDistance()` is identical to lesson 3, so it is called directly.
 
-**(4) `setMotor()` only writes PWM**
+**(3) The caller sets direction; setMotor() only writes PWM**
 
 ```cpp
+// ===== Motor control =====
+
+// Directly write left/right wheel PWM (0-255)
 void setMotor(int rightSpeed, int leftSpeed) {
   ledcWrite(MOTOR_BEN, rightSpeed);
   ledcWrite(MOTOR_AEN, leftSpeed);
 }
 ```
 
-- Low-level layer with one job: write two absolute values to PWM. It never touches a direction pin, so both arguments must be positive — `ledcWrite()` with a negative number overflows into a huge value.
-- Unlike `driveMotors()` in Lesson 2, there is **no sign check** here; direction is decided above: `forward()` pulls both pins HIGH, `back()` pulls them LOW.
+`setMotor()` writes two absolute values to PWM and never touches the direction pins, so its parameters must be positive (`ledcWrite()` overflows on negatives). Direction is set in `forward()` and `back()` by pulling the pins high or low; calling only `setMotor()` leaves the car running in whatever direction was last selected, a common debugging trap. Unlike lesson 2's `driveMotors()`, this version does not interpret signs.
 
-**(5) Direction pins set in `forward()` / `back()`**
-
-```cpp
-void forward(int rightSpeed, int leftSpeed) {
-  matrix_display(heart);
-  digitalWrite(MOTOR_BIN, HIGH);
-  digitalWrite(MOTOR_AIN, HIGH);
-  setMotor(rightSpeed, leftSpeed);
-}
-
-void back(int rightSpeed, int leftSpeed) {
-  matrix_display(arrow_down);
-  digitalWrite(MOTOR_BIN, LOW);
-  digitalWrite(MOTOR_AIN, LOW);
-  setMotor(rightSpeed, leftSpeed);
-}
-```
-
-- Order is "direction first, then speed, swap the icon along the way."
-- Both direction pins move together, so it can only go straight forward or straight back; this lesson has no turning.
-- Calling only `setMotor()` while the direction pins still hold last cycle values makes the car run in the old direction — the most common debugging trap.
-
-**(6) Different values when backing up**
+**(4) Backing up with unequal speeds**
 
 ```cpp
+  } else if (distance < closeDistance && distance > 0) {
+    // Less than 10 cm: back up
+    // Differential left/right speed; the car drifts slightly when backing up
     back(105, 150);
 ```
 
-- The differential isn't a typo. With equal speeds the car backs straight until the obstacle is out of sight, then stops abruptly.
-- Right 105, left 150: the nose drifts sideways while retreating, so it comes away at an angle and is likelier to see a clear path next time.
-- Lesson 4 avoided obstacles by "stop, look left, look right"; this lesson is "back away while veering." Both work.
+Right 105 and left 150 is deliberate: straight backup would run until the target is out of range and then stop abruptly; backing up at an angle gives a better chance of seeing the target again next cycle. Lesson 4 stops and looks left and right; this lesson backs off while drifting sideways — different ideas, both valid.
 
-**(7) The 100 ms beat**
+**(5) 100 ms keeps a zone from being skipped**
 
 ```cpp
+  // Measure once every 100 ms
   delay(100);
 ```
 
-- One cycle takes 100 ms, ten measurements per second.
-- At 1 m/s a target moves only 10 cm between readings — smaller than the narrowest range (10 cm) — so it cannot skip a whole range.
-- Push `delay` past 300 ms and a fast target jumps from "following" straight to "in your face", never stopping in the middle range.
+Ten readings per second mean a target approaching at 1 m/s moves only 10 cm between readings, less than the narrowest zone, so the stop zone cannot be skipped. At 300 ms or more, a fast approach jumps from 'follow' straight to 'too close' and the stop zone never engages.
 
 #### **8. Expected Behavior:**
 

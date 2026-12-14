@@ -21,7 +21,7 @@ Before assembling, read the following carefully — it will save you rework and 
 3. **Check the parts**: Compare what you have against the kit list. Sort screws and standoffs by size so you don't mix them up and strip the threads.
 4. **Leave the batteries out**: Do not install batteries during assembly and wiring. Fit them only after everything has been checked.
 
-> ⚠️ The kit includes the battery holders only, not the batteries; you need 6 AA cells (or two 18650 cells if you use that holder).
+**⚠️The kit includes the battery holders only, not the batteries; you need 6 AA cells (or two 18650 cells if you use that holder).**
 
 ## 2.2 Assembly Steps
 

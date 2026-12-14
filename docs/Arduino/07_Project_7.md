@@ -13,7 +13,7 @@ Parts used in this lesson:
 | ![](../media/kit_02.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_39.png) |
-> ⚠️ **This lesson adds no new parts — everything was already installed in Chapter 2, so there's nothing to remove. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
+**⚠️This lesson adds no new parts — everything was already installed in Chapter 2, so there's nothing to remove. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -208,7 +208,17 @@ void loop() {
 
 #### **7. Code Explanation:**
 
-**(1) Pack five channels into one byte**
+**(1) driveMotors() has the opposite parameter order from lesson 2**
+
+```cpp
+void driveMotors(int leftSpeed, int rightSpeed) {
+  leftSpeed = constrain(leftSpeed, -255, 255);
+  rightSpeed = constrain(rightSpeed, -255, 255);
+```
+
+Lesson 2 used `driveMotors(rightSpeed, leftSpeed)`; **this lesson puts the left wheel first**. The function bodies look almost identical, so copying one without checking the signature makes the car turn the wrong way — straight ahead is fine because both values match, but a turn goes the wrong direction.
+
+**(2) Five channels packed into one byte**
 
 ```cpp
   int A = !val.p4; // Far left
@@ -220,43 +230,23 @@ void loop() {
   uint8_t state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E;
 ```
 
-- `A` is the far left and `E` the far right. Left shifts arrange the five channels as the bits `ABCDE`, and `|` packs them into a single byte: "which channels see the line" becomes one number from 0 to 31, so `switch` can branch directly instead of writing five nested `if`s.
-- `0b00100` means only the center channel C is on the line (normal straight travel); `0b11000` means the far-left and second channels are both on it (well off to the left).
+After inversion, A (leftmost) through E (rightmost) are shifted into one byte, so 'which sensors see the line' becomes a number from 0 to 31 and `switch` branches on it directly. `0b00100` means only the middle sensor sees the line; `0b11000` means the two leftmost do.
 
-**(2) Three speed constants**
-
-```cpp
-#define BASE_SPEED   115  // Base speed for straight travel
-#define RECOVER_IN   95   // Inner wheel reverse speed during sharp turns
-#define RECOVER_OUT  125  // Outer wheel forward speed during sharp turns
-```
-
-- `BASE_SPEED 115` is roughly a 45% duty cycle, the normal line-following speed. On a sharp turn the inner wheel gets `-95` (reverse) and the outer `125` (forward); the 220-point gap between them pulls the nose back.
-- All three numbers were tuned by trial and depend on the car's weight, the floor and the battery level.
-
-**(3) `driveMotors()` reverses the argument order**
+**(3) Clear the lost-line timer whenever a sensor sees the line**
 
 ```cpp
-void driveMotors(int leftSpeed, int rightSpeed) {
-```
-
-- Lesson 2 used `driveMotors(rightSpeed, leftSpeed)`; **here the left wheel comes first**. The two functions look almost identical but their argument order is reversed.
-- Copying the body without checking the signature swaps left and right: going straight still works (both values are the same), but the first turn goes the wrong way. Always glance at the signature before calling it.
-
-**(4) Clear the line-loss timer as soon as there's a signal**
-
-```cpp
+  // Reset the lost-line timer as soon as a sensor is on the line
   if (state != 0b00000) {
     lostStartTime = 0;
   }
 ```
 
-- As long as any channel still sees the line the timer is reset. Only when all five are 0 and execution reaches `case 0b00000` is the moment stored in `lostStartTime`, so that variable always records when this particular loss of the line began.
-- The other memory variable, `lastDir`, isn't set here; it is assigned at the end of each `switch` branch and exists solely to decide which way to search when all five channels read 0.
+As soon as `state` is not zero, `lostStartTime` resets; only when all five go low does the timer start. The real direction memory is `lastDir`, written at the end of every `switch` branch and consulted when all sensors are off the line.
 
-**(5) Centered states and fine adjustment**
+**(4) The larger the error, the stronger the correction**
 
 ```cpp
+    // Centered, go straight
     case 0b00100:
     case 0b01110:
     case 0b11111:
@@ -264,24 +254,20 @@ void driveMotors(int leftSpeed, int rightSpeed) {
       lastDir = 0;
       break;
 
+    // Slightly left of the line: reduce left wheel speed for fine adjustment
     case 0b01100: // B and C on the line
       driveMotors(85, BASE_SPEED); // Slow the left wheel to steer back onto the black line
       lastDir = 1;
       break;
-```
 
-- Three "centered" states are merged into one case: only C on the line, B+C+D on the line, and all five on the line (crossing a wide strip of black tape) are all treated as straight travel.
-- When it drifts slightly left (B and C on the line), the left wheel drops from 115 to 85 while the right stays put, so the nose swings back left onto the line. The differential here is only 30 — a gentle correction.
-
-**(6) Sharp turns: reverse the inner wheel**
-
-```cpp
+    // Left of the line: major correction
     case 0b01000: // Only B on the line
     case 0b11100: // Sharp left turn
       driveMotors(45, RECOVER_OUT);
       lastDir = 1;
       break;
 
+    // Far left: spin in place to the left
     case 0b11000:
     case 0b10000:
       driveMotors(-RECOVER_IN, RECOVER_OUT);
@@ -289,13 +275,12 @@ void driveMotors(int leftSpeed, int rightSpeed) {
       break;
 ```
 
-- As the error grows, two stages take over: first the left wheel drops to 45 and the right rises to 125; if it gets worse (channel A is on the line too), the left reverses at 95 while the right runs forward at 125, spinning the car left on the spot.
-- The bigger the error, the harder the correction. A single fixed differential has two problems: too small and the car sails off the bend; too large and the slightest wobble on a straight yanks the wheel, tracing an "S". Three levels strike a balance.
-- The three right-side groups mirror the left side: swap the two wheels and the numbers stay the same.
+Three 'centered' states (middle only, three middle, all five) collapse into straight driving. A small left deviation drops the left wheel from 115 to 85; more drops it to 45 and raises the right to 125; severe deviation reverses the left wheel at 95 while the right runs at 125, pivoting on the spot. A single fixed differential fails both ways: too small and you overshoot curves, too large and the car weaves on a straight line. The right-side groups mirror the left.
 
-**(7) All five at 0: search 1.5 s in the remembered direction**
+**(5) All five off line: follow the remembered direction for 1.5 s**
 
 ```cpp
+    // All sensors off the line: search in the remembered direction
     case 0b00000:
       if (lostStartTime == 0) {
         lostStartTime = millis(); // Record the moment the line was lost
@@ -316,18 +301,7 @@ void driveMotors(int leftSpeed, int rightSpeed) {
       break;
 ```
 
-- Losing the line is common — a seam, a reflection, or the nose lifting in a corner can make all five channels read 0 for an instant. Stopping immediately makes the car lurch along; give it 1.5 seconds to keep turning in the direction it was heading and it usually finds the line itself. Only when that time runs out with no line found has it really left the track, and then it stops.
-- That is where `lastDir` comes in: 1 means the line was just on the left, 2 on the right, and 0 that it had been going straight. Without it the car has no idea which way to turn after losing the line and can only stop where it stands.
-- The 1.5 seconds was tuned by trial: too short and a normal corner is mistaken for a lost line; too long and the car spins uselessly for ages after running off, before finally stopping.
-
-**(8) One cycle every 5 ms**
-
-```cpp
-  delay(5);
-```
-
-- Two hundred decisions per second is far faster than the car can actually turn, so corrections never lag.
-- Remove the delay and the I2C bus gets saturated with reads, which slows the overall rhythm instead.
+Seams, reflections and a lifting nose all cause momentary all-zero readings; stopping instantly makes the car stutter. It keeps turning in the remembered direction for 1.5 s and only stops if the line is really gone. Too short and normal curves count as 'lost'; too long and the car spins far away before giving up.
 
 #### **8. Expected Behavior:**
 

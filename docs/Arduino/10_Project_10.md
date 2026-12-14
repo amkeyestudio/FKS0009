@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) |
 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
-> ⚠️ **The IR receiver is already mounted on the expansion board; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
+**⚠️The IR receiver is already mounted on the expansion board; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -108,11 +108,14 @@ const char* keyName(uint8_t cmd) {
 
 #### **7. Code Explanation:**
 
-**(1) Receiver pin and five key-code macros**
+**(1) Key codes belong to this remote**
 
 ```cpp
+// IR receiver, IO48
 #define IR_RECEIVE_PIN 48
 
+// Remote control key code values
+// Codes may differ by batch; refer to serial print
 #define KEY_UP    70
 #define KEY_DOWN  21
 #define KEY_LEFT  68
@@ -120,79 +123,44 @@ const char* keyName(uint8_t cmd) {
 #define KEY_STOP  64
 ```
 
-- `IR_RECEIVE_PIN 48` is the signal pin of the receiver. The five macros are the codes of **this particular remote**, not universal values: a brand-new remote of the same model will most likely still match, a different model needs the hexadecimal values read from the serial output and these five lines changed.
-- That's why the comment at the top of the file warns that "codes may differ by batch; refer to serial print".
+IO48 is the receiver's signal pin. The five codes are for this particular remote, not universal values; with a different model, read the codes printed on the Shell and edit these five lines, as the comment at the top warns.
 
-**(2) Waiting one second in `setup()`**
-
-```cpp
-  Serial.begin(115200);
-  delay(1000);  // Wait for serial to stabilize
-
-  Serial.println("IR receiver experiment started, point the remote at the car");
-  IrReceiver.begin(IR_RECEIVE_PIN, DISABLE_LED_FEEDBACK);
-```
-
-- Printing immediately after `Serial.begin()` can lose the first few characters because USB enumeration hasn't finished; `delay(1000)` gives the serial port time to settle.
-- `IrReceiver.begin()`'s second argument, `DISABLE_LED_FEEDBACK`, switches off the on-board LED's receive flicker. Leaving it enabled works fine, but the LED blinks on every key press and can easily be confused with the power indicator while debugging.
-
-**(3) `decode()` asks once; it doesn't wait for a frame**
+**(2) decode() asks, it does not wait**
 
 ```cpp
+void loop() {
+  // Received a decodable frame
   if (IrReceiver.decode()) {
-```
-
-- The call returns immediately: `true` if a complete frame happened to be decoded in this pass, `false` otherwise, and execution continues.
-- Being **non-blocking**, the main loop can keep receiving IR while doing other work — Project 11's IR remote car relies on exactly this to check the timeout when no key arrives. There is no `delay()` in `loop()`; a pass takes only a few microseconds, so the jitter of a human key press is captured in full.
-
-**(4) Two useful things from one frame**
-
-```cpp
     uint8_t cmd = IrReceiver.decodedIRData.command;
     bool holding = IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT;
 ```
 
-- `command` is the 8-bit key code and the same key always sends the same value. The `IRDATA_FLAGS_IS_REPEAT` bit in `flags` marks "this isn't a fresh press, it's a repeat frame from a long press".
-- Under the NEC protocol a held key does not keep sending full frames; the remote sends a very short repeat frame every 108 ms. So **a long press still delivers the same `cmd` — only the flags differ**. Without checking that bit, one long press would be treated as dozens of presses. A complete frame lasts 67.5 ms (9 ms leader + 4.5 ms gap + 32 data bits).
-- If you get garbage, check `protocol` first — if it isn't NEC the remote uses a different protocol. Then check whether `command` changes every time; if it does, the cause is usually unstable power or strong direct light. Sunlight and incandescent lamps both contain energy near 38 kHz that can drown out the signal.
+`decode()` is non-blocking: it returns true when a complete frame has been decoded and false otherwise, so the loop keeps running with no `delay()` and key bounce is captured in full. Lesson 11 relies on that to check its timeout when no key arrives.
 
-**(5) `static` remembers the previous frame**
+**(3) Long presses live in flags; static prevents spam**
 
 ```cpp
-    static bool lastHolding = false;  // Whether the previous frame was a long press, to avoid duplicate printing
+    if (holding) {
+      // A long press periodically resends the same code
+      if (!lastHolding) {
+        Serial.println("(Long press active, no more per-frame printing)");
+      }
 ```
 
-- `static` keeps a local variable's value between two `loop()` calls; an ordinary local would be reinitialized to `false` every pass and could not "remember the previous frame".
-- Its job is to print "long press active" only once. Holding a key for one second produces nine repeat frames; without this guard the serial output would be flooded with that line and the key codes you actually want pushed away.
+Holding an NEC key sends a short repeat frame every 108 ms with the same `command`; only the `IRDATA_FLAGS_IS_REPEAT` bit distinguishes it, otherwise one press becomes dozens. `lastHolding` is `static` so its value survives between `loop()` calls — an ordinary local would reset to false every time and could not print the holding message just once.
 
-**(6) The printed fields**
-
-```cpp
-      Serial.print("Protocol: ");
-      Serial.print(getProtocolString(IrReceiver.decodedIRData.protocol));
-      Serial.print("   Key code: ");
-      Serial.print(cmd);
-      Serial.print("(0x");
-      Serial.print(cmd, HEX);
-      Serial.print(")   ");
-      Serial.println(keyName(cmd));
-```
-
-- `getProtocolString()` turns a protocol number into a name such as `NEC`. The same code is printed in two bases: decimal for comparison with the `#define` values, hexadecimal for comparison with tables in the remote's documentation — either works when editing the macros, but the hex value carries a `0x` prefix.
-- The second argument of `Serial.print(cmd, HEX)` selects the base; leave it out and the value is decimal.
-
-**(7) Without `resume()`, only the first frame arrives**
+**(4) Without resume() you only receive one frame**
 
 ```cpp
     IrReceiver.resume();  // Must be called, otherwise only one frame is received
 ```
 
-- After the library receives a frame it stops and waits for you to process it; `resume()` tells it "done, go receive the next frame".
-- Omit this line and the symptom is very characteristic: the first key press produces output, then nothing responds, as if the receiver had broken. This is the single most commonly missed line in the lesson.
+The library stops after decoding a frame and waits for you to finish; `resume()` tells it to listen again. Forget it and the symptom is unmistakable: the first key works and then nothing, as if the receiver were broken.
 
-**(8) `keyName()` as a lookup table**
+**(5) keyName() just maps codes to names**
 
 ```cpp
+// Convert key code to name
 const char* keyName(uint8_t cmd) {
   switch (cmd) {
     case KEY_UP:    return "Up";
@@ -205,8 +173,7 @@ const char* keyName(uint8_t cmd) {
 }
 ```
 
-- The return type is `const char*`; `return "Up"` returns the address of a string constant, not a copy of the string. `default` returns an empty string, so an undefined code produces neither garbled output nor a crash.
-- A `switch` reads better than a chain of `if`s: one code maps to one name, and changing it touches only that line.
+Returning `const char*` returns the address of a string literal, not a copy; `switch` maps one code to one name. `default` returns an empty string so unknown codes print nothing instead of garbage or a crash.
 
 #### **8. Expected Behavior:**
 

@@ -15,7 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | ESP32-S3 development board ×1 | 2.4 GHz wireless router or phone hotspot ×1 |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |
-> ⚠️ **Everything here was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️Everything here was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -46,7 +46,7 @@ From your finger going down to the wheels turning, the signal passes through thr
 ![](media/wifi_car_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import network
@@ -154,40 +154,9 @@ while True:
 
 #### **7. Code Explanation:**
 
-**(1) Libraries and speed parameters**
+**(1) Refresh the timer first; unknown values stop**
 
 ```python
-import network
-import time
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-from mini_tracked_tank_robot_web import WebServer
-```
-
-- Again `network` is used for Wi-Fi and `WebServer` for the web service, with the motor driver inside `MiniTrackedTankRobot`.
-- The three speed and timeout constants are grouped at the top: both straight-line and pivot speeds are 180, and `STOP_AFTER = 1500` is the command timeout in milliseconds.
-- If the car is too fast or too slow, change these numbers.
-
-**(2) Motor init and timing reference**
-
-```python
-car = MiniTrackedTankRobot()
-car.Motor_init()
-car.stop_motor()
-
-last_cmd = time.ticks_ms()
-```
-
-- `car.Motor_init()` initializes the motor pins and `car.stop_motor()` stops the car as soon as it powers up, so the motors do not twitch during reset.
-- `last_cmd` records when the last command arrived, in milliseconds from `ticks_ms()`.
-- The **stop after 1.5 s without a command** relies entirely on it.
-
-**(3) Home page and command callbacks**
-
-```python
-def on_index(params):
-    return INDEX_HTML
-
-
 def on_cmd(params):
     global last_cmd
     last_cmd = time.ticks_ms()
@@ -206,43 +175,19 @@ def on_cmd(params):
     return 'OK'
 ```
 
-- `on_index()` returns the home page HTML; `on_cmd()` handles `/cmd?d=X`.
-- Every command first refreshes `last_cmd` to the current time (telling the main loop "a command has just arrived"), then dispatches on `d`.
-- `f/b/l/r` call `car.forward/back/left/right` respectively; anything else, including the `s` the page sends on release, calls `car.stop_motor()`.
-- The default `'s'` guarantees the car is stopped when the parameter is missing.
+`last_cmd` is set to the current time on every request before the command is dispatched, so any request counts as 'the phone is still here'. `f/b/l/r` call the four board methods; everything else, including the `s` sent on release, calls `stop_motor()`. The default `'s'` means a missing parameter leaves the car stopped.
 
-**(4) Press to drive, release to stop**
+**(2) Web: press to drive, release to stop**
 
 ```javascript
+<script>
 function go(d){ fetch('/cmd?d='+d).catch(function(){}); }
+</script>
 ```
 
-- Every direction button is bound to `onpointerdown` and `onpointerup`: holding it sends `go('f')` to drive forward, and releasing (or cancelling, or sliding the finger off) sends `go('s')` to stop.
-- `go()` simply builds a request such as `/cmd?d=f` and sends it to the board; `.catch()` swallows network errors, so losing the release packet does not upset the page.
-- This feels much more like a real remote than **tap once, move one step**.
+Each direction button binds `onpointerdown` and `onpointerup`: press sends `go('f')` to drive, release, cancel, or leaving the button sends `go('s')` to stop. `go()` builds a GET request like `/cmd?d=f`; `.catch()` swallows network errors so a lost release packet does not break the page. The `touch-action:none` style disables long-press selection and scroll gestures so the button stays held — closer to a real remote than click-to-step.
 
-**(5) Wi-Fi and route registration**
-
-```python
-wlan = network.WLAN(network.STA_IF)
-wlan.active(True)
-print('Connecting to', WIFI_SSID)
-wlan.connect(WIFI_SSID, WIFI_PASS)
-while not wlan.isconnected():
-    time.sleep(0.5)
-    print('.', end='')
-print()
-print('Board IP: ' + wlan.ifconfig()[0])
-
-server = WebServer(80)
-server.route('/', on_index)
-server.route('/cmd', on_cmd)
-```
-
-- The same networking block as the previous three lessons: `STA_IF` client mode joins a 2.4 GHz router, the loop prints dots while it waits for `isconnected()`, and `ifconfig()[0]` fetches the IP to print.
-- Then `WebServer(80)` serves on port 80, with `route('/')` returning the page and `route('/cmd')` receiving the driving commands.
-
-**(6) Main loop and timeout protection**
+**(3) Timeout: at most 1.5 seconds of runaway**
 
 ```python
 while True:
@@ -253,10 +198,7 @@ while True:
         car.stop_motor()
 ```
 
-- `server.handle()` keeps polling for web requests.
-- The second statement is the safety net: `ticks_diff()` measures **how long it has been since the last command**, and past `STOP_AFTER` (1500 ms) it calls `car.stop_motor()`.
-- Wi-Fi drops packets, phones lock their screens and people walk out of range, so the stop command sent on **release** may never reach the board; with the timeout the car drives for at most 1.5 seconds and then stops itself.
-- Changing `STOP_AFTER` changes how sensitive this protection is.
+The loop calls `server.handle()` and then checks elapsed time with `ticks_diff()`. Wi-Fi drops packets, phones lock, and people walk out of range — in those cases the release command may never reach the board. The timeout stops the car within 1.5 s instead of letting it run away; change `STOP_AFTER` to tune the protection.
 
 #### **8. Expected Behavior:**
 The Shell prints:

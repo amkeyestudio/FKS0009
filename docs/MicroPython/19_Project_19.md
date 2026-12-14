@@ -62,7 +62,7 @@ Calibrate 20 frames first after power-on, and only start following when calibrat
 ![](media/face_follow_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import time
@@ -169,70 +169,7 @@ while True:
 
 #### **7. Code Explanation:**
 
-**(1) Libraries and six parameters**
-
-```python
-import time
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-from aicam import AiCam
-
-PAN_CENTER = 90
-FOLLOW_SPEED = 100         # Following speed
-KP = 0.5                   # Proportional gain
-TURN_MAX = 80              # Maximum correction on one side
-DEAD_ZONE = 8              # Alignment dead zone
-CALI_FRAMES = 20           # Number of calibration frames
-LOST_STOP = 300            # Lost target timeout (ms)
-```
-
-- `FOLLOW_SPEED = 100` is half of the 180 used in the remote-control lesson — following a person does not need speed.
-- `KP = 0.5` is the only proportional term, with no derivative: following a person is simpler than line tracking, and the error itself is continuous, so there is no overshoot for a derivative term to damp.
-- The remaining four parameters are all for protection and calibration, and each one is covered below.
-
-**(2) Expression bitmaps**
-
-```python
-eyes = bytes([
-    0x00, 0x00, 0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00,
-    0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00, 0x00, 0x00
-])
-smile = bytes([
-    0x00, 0x00, 0x1C, 0x02, 0x02, 0x02, 0x5C, 0x40,
-    0x40, 0x5C, 0x02, 0x02, 0x02, 0x1C, 0x00, 0x00
-])
-```
-
-- The same format as Lesson 1: 16 bytes for 16 columns, the 8 bits of each byte covering the 8 rows of one column, with `bit0` at the top.
-- `eyes` is the standby face when nobody is in view, `smile` the smiley once a face is locked.
-
-**(3) Init and five global states**
-
-```python
-car = MiniTrackedTankRobot()
-car.Motor_init()
-car.Servo_init(42)
-car.Matrix_init(9, 8)
-
-car.Servo_set_angle(PAN_CENTER)
-car.stop_motor()
-
-cam = AiCam()
-cam.begin(tx=17, rx=18)
-cam.setMode(cam.FACE)
-
-cur_face = -1
-center_x = -1              # Calibrated center, -1 means not calibrated yet
-sum_x = 0
-cali_count = 0
-last_seen = 0
-```
-
-- `center_x` starts at `-1`, which doubles as the "not calibrated yet" flag — hence the test below is `center_x < 0` rather than a comparison against some concrete coordinate.
-- `sum_x` and `cali_count` are only used while calibrating and nobody looks at them once it is done.
-- `last_seen` is the starting point of the loss grace timer and `cur_face` deduplicates the expressions, with `-1` meaning nothing has been shown yet.
-- After the pan-tilt is set to 90° the program waits `time.sleep_ms(500)` before entering the main loop (that line is in the next snippet): the servo takes a while to swing over, and without waiting the first frames would show the lens still moving.
-
-**(4) Handling 'no one in view' first**
+**(1) Do not stop instantly when the face is lost**
 
 ```python
 while True:
@@ -247,34 +184,9 @@ while True:
         continue
 ```
 
-- With no face detected the car does **not** stop at once; it checks how long it has been since the face was last seen.
-- `continue` ends the round immediately, so not a single line of the calibration or following logic is touched.
-- `show_face(FACE_EYES)` sits outside the timeout test, so the expression changes the moment the face is lost instead of waiting out the 300 ms.
+Missing a face briefly is normal — the head turns or light changes — and stopping immediately makes the car lurch forward in steps. A 300 ms grace period filters almost all of it; during that window no command is issued, so the motors keep the previous speed. `show_face()` sits outside the timeout check so the expression changes at once, and `continue` skips calibration and following. Use `ticks_diff()` rather than subtraction: `ticks_ms()` wraps after days of operation and a direct difference would become a huge positive number, stopping the car for no reason.
 
-**(5) The 300 ms loss grace**
-
-```python
-        if time.ticks_diff(time.ticks_ms(), last_seen) > LOST_STOP:
-            car.stop_motor()
-```
-
-- The module occasionally misses a frame or two — a slight turn of the head or a change in light is enough; stopping instantly would make the car creep forward in lurches.
-- A 300 ms grace (about 15 frames at 50 Hz) filters out most momentary misses; during those 300 ms the program sends no commands at all and the motors keep the previous round's speed.
-- `time.ticks_diff()` is used instead of direct subtraction: `ticks_ms()` is a 30-bit counter that wraps back to 0 after days of running, and a direct subtraction would give a huge positive number and stop the car for no reason; `ticks_diff` computes a signed difference that is right even across the wrap.
-
-**(6) Refresh the timestamp on detection**
-
-```python
-    last_seen = time.ticks_ms()
-    show_face(FACE_SMILE)
-
-    x = cam.faceX()
-```
-
-- `last_seen` is refreshed every time a face is seen, so the 300 ms measures "how long since the last sighting", not "how long since the face was first lost".
-- These lines sit after the validity test, so they only run on frames that really did see a face.
-
-**(7) Calibration: average 20 frames**
+**(2) Calibrate the center from the first 20 frames**
 
 ```python
     # Calibrate straight ahead at power-on: average the X value of the first 20 frames
@@ -291,12 +203,9 @@ while True:
         continue
 ```
 
-- The `x` the module returns is the face-center coordinate in the picture, but **there is no standard for the range** — some firmware gives 0 to 100, some 0 to 320 pixels; hard-coding `center_x = 160` is completely wrong with a different module.
-- Instead, someone stands straight ahead at power-on and the average of the first 20 frames becomes the center: 20 frames is about 0.4 s, enough to filter out single-frame jitter, and more would mean standing there longer, which feels worse. `//` is integer division, so the result is an integer by nature — integers save memory over floats in MicroPython and a coordinate needs no decimals.
-- `car.stop_motor()` and `continue` are both inside the calibration branch: the car stays still while calibrating and the following logic does not run that round.
-- This step cannot be skipped: the camera sits on the pan-tilt, and 90° on the pan-tilt is not necessarily the center of the picture; with lens distortion the "centered" face is often a dozen pixels off the midpoint, so hard-coding the midpoint makes the car drift to one side even with the person standing dead ahead.
+Face X has no standard range — some firmware uses 0-100, others 0-320 pixels — so hard-coding the center breaks with another module; the pan at 90 degrees is not necessarily the image center either. Have a person stand straight ahead and average the first 20 frames, about 0.4 s, enough to filter single-frame jitter. `//` is integer division, cheaper in MicroPython and fine for a coordinate. `center_x < 0` doubles as 'not calibrated yet'; during calibration the car stops and skips following.
 
-**(8) Dead zone: no correction when aligned**
+**(3) Dead zone and clamped differential**
 
 ```python
     # Following: convert the offset into a speed difference
@@ -304,15 +213,6 @@ while True:
 
     if -DEAD_ZONE <= err <= DEAD_ZONE:
         car.forward(FOLLOW_SPEED, FOLLOW_SPEED)
-```
-
-- `DEAD_ZONE = 8`: an offset within ±8 counts as aligned and the car simply drives forward.
-- Without a dead zone the face coordinate jumps every frame — even with the person standing still `x` wanders by about ±3 — so the car would keep nudging left and right, swaying in place and never getting anywhere; the dead zone swallows those few pixels of noise.
-- `-DEAD_ZONE <= err <= DEAD_ZONE` is Python's chained comparison, writing both bounds at once; it is equivalent to `err >= -DEAD_ZONE and err <= DEAD_ZONE` but `err` is evaluated only once.
-
-**(9) Speed difference and clamping**
-
-```python
     else:
         correction = int(err * KP)
         if correction > TURN_MAX:
@@ -322,28 +222,15 @@ while True:
         car.drive(FOLLOW_SPEED + correction, FOLLOW_SPEED - correction)
 ```
 
-- A person on the right of the picture (`err` positive) means the car is pointing left and has to turn right — speed the left wheel up and the right wheel down, exactly what `+ correction` on the left wheel does.
-- Python has no `constrain()`, so clamping is written as three branches — more verbose than the C version, same logic.
-- `TURN_MAX = 80` leaves headroom for `FOLLOW_SPEED = 100`: a correction of 100 would give a negative speed and reverse one side, while limiting it to 80 keeps both sides turning forward, so the car "turns a corner" rather than "spinning on the spot".
-- `int(err * KP)` truncates towards zero rather than rounding: with `err = 3`, `3 * 0.5 = 1.5` truncates to 1 — right direction, slightly weak. The smaller the offset the more noticeable that gap, so if the car feels sluggish to react raise `KP` rather than expecting `int()` to make it up.
+Face coordinates jitter by about +/-3 pixels even with a still person; `DEAD_ZONE = 8` absorbs that noise so the car does not keep nudging without moving. Positive `err` means the person is right of center and the nose is left, so adding to the left wheel and subtracting from the right turns back. `TURN_MAX = 80` leaves margin under the base speed of 100 — a larger correction reverses a wheel — so the car curves rather than pivots. `int()` truncates toward zero and slightly weakens the correction; raise `KP` rather than expecting rounding to help.
 
-**(10) sleep_ms(20): 50 Hz**
+**(4) 50 Hz, and the difference from line tracking**
 
 ```python
-    time.sleep_ms(20)
+        time.sleep_ms(20)
 ```
 
-- A 20 ms round is 50 Hz, close to the real frame rate of face detection; faster just re-reads the same frame and wastes CPU, slower cannot keep up with a moving person and the car follows in lurches.
-- The skeleton of this lesson is nearly the same as line following in Lesson 18: `cam.read()` → check validity → compute the offset → apply the speed difference → `sleep_ms()`. Three things differ:
-
-| | Lesson 18 line following | Lesson 19 following |
-| --- | --- | --- |
-| Validity flag | `valid == LINE_OK` | `cam.faceDetected()` |
-| Center value | The module gives the offset directly | Calibrated at power-on by averaging 20 frames |
-| Handling a lost target | Search in place in the remembered direction, 600 ms | Keep driving 300 ms, then stop |
-
-- Lesson 18 has to "search" when the line is lost because a line does not move.
-- Lesson 19 has to "stop" when the person is lost, because a person who has walked off cannot be caught and chasing them is dangerous.
+20 ms per iteration is 50 Hz, close to the face detector's frame rate; faster rereads the same frame, slower cannot follow a walking person. The skeleton matches lesson 18, but a lost line is searched for because a line does not move, whereas a lost person is stopped: chasing someone who walked away is unsafe.
 
 #### **8. Expected Behavior:**
 > The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.

@@ -64,7 +64,7 @@ Each round does three things only: read the card, decide whether it is a new car
 ![](media/qr_task_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import time
@@ -169,90 +169,13 @@ while True:
 
 #### **7. Code Explanation:**
 
-**(1) Libraries and four parameters**
-
-```python
-import time
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-from aicam import AiCam
-
-PAN_CENTER = 90
-
-SPEED_MOVE = 150           # Forward / backward speed
-SPEED_TURN_OUT = 150       # Outer wheel speed for arc turns
-SPEED_TURN_IN = 50         # Inner wheel speed for arc turns
-ACTION_TIME = 1000         # Duration of each card action (ms)
-```
-
-- The vision module goes into `QR` mode and `cam.qr()` returns the text on the card.
-- `SPEED_MOVE = 150` is a little slower than the 180 in the remote-control lesson, so you can see where the car goes after a scan; the 150 / 50 difference between the outer and inner wheels is what produces the "arc".
-- `ACTION_TIME` is the fixed duration for each card, stopping automatically when it expires, so no command can drive the car off indefinitely.
-
-**(2) Expression bitmaps**
-
-```python
-eyes = bytes([
-    0x00, 0x00, 0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00,
-    0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00, 0x00, 0x00
-])
-smile = bytes([
-    0x00, 0x00, 0x1C, 0x02, 0x02, 0x02, 0x5C, 0x40,
-    0x40, 0x5C, 0x02, 0x02, 0x02, 0x1C, 0x00, 0x00
-])
-```
-
-- The same bitmap format as Lesson 1.
-- `eyes` is standby, `smile` means a card command is being carried out.
-
-**(3) Init and two global states**
-
-```python
-car = MiniTrackedTankRobot()
-car.Motor_init()
-car.Servo_init(42)
-car.Matrix_init(9, 8)
-
-car.Servo_set_angle(PAN_CENTER)
-car.stop_motor()
-time.sleep_ms(300)
-
-cam = AiCam()
-cam.begin(tx=17, rx=18)
-cam.setMode(cam.QR)
-
-cur_face = -1
-last_qr = ''
-```
-
-- After the pan-tilt is set to 90° straight ahead there is a `sleep_ms(300)` to give the servo time to turn, so scanning does not start while the lens is still swinging.
-- `last_qr` is this lesson's "deduplication switch": it remembers the previous card's content, and an empty string means there is no card in view.
-- `cur_face` deduplicates the expressions, as in Lessons 18 and 19, with `-1` meaning nothing has been shown yet.
-
-**(4) Reading the serial port**
+**(1) No card unlocks; the same card is skipped**
 
 ```python
 while True:
     cam.read()
     qr = cam.qr()
-```
 
-- An empty string from `cam.qr()` means there is no card in the lens; anything else is the string decoded from this frame.
-- Using the empty string as the "no card" signal lets every later test be written as `qr == ''`, with no extra flag needed.
-- As in Lessons 18 and 19, each round calls `read()` before taking a value: `read()` drains the bytes accumulated in the serial port and updates the internal buffer, while `qr()` only reads the buffer and never touches the serial port.
-
-**(5) Print raw text and byte count**
-
-```python
-    print('QR code scanned: ', qr, ' bytes ', len(qr))
-```
-
-- The byte count tells two "look identical" situations apart: the content is right but there is a trailing newline (one byte more), or the content really is wrong; without that number a hidden `\r` at the end is very hard to spot.
-- Note that Python's `len()` counts **characters**, not bytes: all four cards are plain English, so the character count happens to equal the byte count (7 / 8 / 4 / 5).
-- If a card really did hold Chinese, `len()` would be smaller than the actual byte count, and you would have to switch to `len(qr.encode())` to match the length actually received on the serial port.
-
-**(6) No card: release the lock**
-
-```python
     # No card in view: clear last_qr to unlock
     if qr == '':
         last_qr = ''
@@ -260,26 +183,16 @@ while True:
         show_face(FACE_EYES)
         time.sleep_ms(20)
         continue
-```
 
-- The camera scans a dozen or more times a second, so the same card in view is read over and over; `last_qr` remembers which card was executed last and identical content is skipped — that is why one action only runs once.
-- **After the card is taken away `last_qr` must be cleared**, otherwise putting the same card back gives the same string again and nothing ever triggers.
-- That is what `last_qr = ''` does: no card means unlocked; at the same time the car stops and the standby expression comes back, and `continue` skips the rest of the round.
-
-**(7) Same card: skip**
-
-```python
     # The same card is still held: skip so the action is not repeated
     if qr == last_qr:
         time.sleep_ms(20)
         continue
 ```
 
-- The card is still in view and the content has not changed, so skip it.
-- `sleep_ms(20)` cannot be dropped — without a delay before `continue`, `while True` spins tens of thousands of times a second and eats the whole CPU, and the vision module's serial data never gets processed.
-- Lessons 18 and 19 work on the same principle.
+The camera scans more than ten times a second, so one card is read repeatedly; `last_qr` remembers the last executed content and identical content is skipped. **Clearing it when the card is removed is mandatory** — bring the same card back and it would otherwise never trigger again. The `sleep_ms(20)` before each `continue` is essential: without it `while True` spins tens of thousands of times a second, eating CPU and starving the vision module's serial data.
 
-**(8) Record first, then execute**
+**(2) Record first, then execute**
 
 ```python
     # New card: record it before acting so it is not triggered again during the action
@@ -290,24 +203,31 @@ while True:
     time.sleep_ms(20)
 ```
 
-- `sleep_ms(ACTION_TIME)` inside `do_task()` holds for 1 second, and the serial port keeps receiving throughout that second, filling the buffer with the same card.
-- If `last_qr` were only recorded after `do_task` returned, `qr == last_qr` would still be false for those rounds in between and the action would fire again — two or three times in a row.
-- Recording before executing is the equivalent of "lock the door on the way in".
+Reverse the order and the action repeats: `do_task()` blocks for `ACTION_TIME` (1 s) while the serial port keeps receiving, filling the buffer with the same card. If `last_qr` is written only after it returns, the next pass still sees a new card and fires again. Recording first is like locking the door on the way in.
 
-**(9) do_task: clean the value first**
+**(3) Clean before comparing; unknown cards do nothing**
 
 ```python
 def do_task(qr):
     show_face(FACE_SMILE)
 
     key = qr.strip().upper()
+
+    if key == 'FORWARD':
+        car.forward(SPEED_MOVE, SPEED_MOVE)                    # Drive straight for a while
+    elif key == 'BACKWARD':
+        car.back(SPEED_MOVE, SPEED_MOVE)                       # Reverse for a while
+    elif key == 'LEFT':
+        car.drive(SPEED_TURN_IN, SPEED_TURN_OUT)               # Slow left and fast right: arc to the left
+    elif key == 'RIGHT':
+        car.drive(SPEED_TURN_OUT, SPEED_TURN_IN)               # Fast left and slow right: arc to the right
+    else:
+        return                                                 # Not one of these four cards: do nothing
 ```
 
-- The QR code holds uppercase English such as `FORWARD`, but the generating tool or a copy-paste can attach leading/trailing whitespace or a newline; `strip()` removes the surrounding whitespace and `upper()` normalizes the case, so content that is actually the same does not fail to match.
-- The work is done on the copy `key`, and `qr` itself is untouched — `last_qr` still holds exactly what the module returned, so the deduplication comparison is unaffected; written as `qr = qr.strip().upper()` the printed text would no longer be the module's own wording, and problems such as a trailing space would become invisible.
-- The card content also has to be English: the vision module outputs ASCII strings, Chinese is multi-byte once encoded over the serial port, `strip()` and `upper()` handle it unreliably and `==` comparisons easily mismatch — sticking to English is the simplest rule for this lesson.
+Cards store uppercase English such as `FORWARD`, but generation tools and pasting can add whitespace or newlines; `strip()` removes them and `upper()` normalizes case. The code works on a copy `key` and leaves `qr` untouched, so `last_qr` keeps exactly what the module returned — useful for finding a stray trailing space. Cards must use English: the module outputs ASCII, and Chinese becomes multi-byte, making `strip()`, `upper()` and `==` unreliable. Unknown cards return immediately, before the timed delay and `stop_motor()`, so an unrecognized card cannot drive for a full second as if it were a real command.
 
-**(10) Four cards, two turning modes**
+**(4) Arc steering and byte counts**
 
 ```python
     if key == 'FORWARD':
@@ -320,30 +240,7 @@ def do_task(qr):
         car.drive(SPEED_TURN_OUT, SPEED_TURN_IN)               # Fast left and slow right: arc to the right
 ```
 
-- With `SPEED_TURN_IN = 50` and `SPEED_TURN_OUT = 150`, **both sides turn forward, only at different speeds** — the car traces an arc rather than spinning in place.
-- Spinning on the spot (one side reversed) easily knocks the ball away on a narrow pitch; an arc is closer to how a person carries the ball.
-- `car.forward()` and `car.back()` are both wrappers for "both wheels at the same speed" and call `drive()` internally; only turning needs separate speeds for the left and right wheels.
-- To change an arc into a spin on the spot, make `SPEED_TURN_IN` negative — one side negative and the other positive in `drive()` turns the car on the spot.
-
-**(11) Unknown card: no drive, no wait**
-
-```python
-    else:
-        return                                                 # Not one of these four cards: do nothing
-```
-
-- When a card you printed with content outside the four is scanned, the car just shows the smiley and does not move.
-- `return` ends the whole function immediately, so the `sleep_ms(ACTION_TIME)` and `stop_motor()` further down never run — otherwise you would get the odd behavior of "scan an invalid card and the car pauses for a moment".
-- If `return` were left out and the flow fell through to the end of the function, an invalid card would also make the car drive a full second and then stop: it did not recognize anything, yet behaved as if it had executed a command.
-
-**(12) sleep_ms(20): 50 Hz**
-
-```python
-        time.sleep_ms(20)
-```
-
-- A 20 ms round is 50 Hz, higher than the vision module's frame rate, so every frame is read and none are missed.
-- The rhythm matches Lesson 19.
+Inner 50 and outer 150 are **both positive and only different**, producing an arc rather than a pivot; pivoting on a narrow field tends to knock the ball away. Set `SPEED_TURN_IN` negative if you want a true spin. The printed `len(qr)` distinguishes 'correct content with a stray newline' from 'wrong content' — a hidden `\r` is hard to spot in printed text. Python's `len()` counts characters, which equal bytes for the four English cards (7 / 8 / 4 / 5); use `len(qr.encode())` for a Chinese card. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
 
 #### **8. Expected Behavior:**
 This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or simply display them on a phone or computer screen for the car to scan.

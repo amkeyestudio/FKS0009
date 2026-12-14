@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | Mini tracked tank robot bottom assembly ×1 |  |
 | ![](../media/kit_03.png) | ![](../media/kit_02.png) |  |
-> ⚠️ **All parts were installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
+**⚠️All parts were installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -174,34 +174,8 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 ```
 
 #### **7. Code Explanation:**
-**(1) Pins, speed and key codes**
 
-```cpp
-// ===== Pins =====
-#define IR_RECEIVE_PIN 48  // IR receiver, IO48
-
-#define MOTOR_AIN 38  // Channel A direction
-#define MOTOR_AEN 21  // Channel A speed control
-#define MOTOR_BIN 40  // Channel B direction
-#define MOTOR_BEN 41  // Channel B speed control
-
-// ===== Speed =====
-#define SPEED_RUN  180  // Straight travel
-#define SPEED_TURN 180  // Spin in place
-
-// ===== Remote control key values =====
-// After changing the remote control, update these values to match the Serial Monitor output
-#define KEY_UP    70
-#define KEY_DOWN  21
-#define KEY_LEFT  68
-#define KEY_RIGHT 67
-#define KEY_STOP  64
-```
-
-- `180` is roughly a 71% duty cycle — higher than the `115` used for line tracking: remote control wants "move the instant you press", not line tracking's fine corrective margin.
-- The five key codes match Project 10 exactly, copied from that lesson's serial output; change the remote and you must copy them again.
-
-**(2) Two independent `if`s in `loop()`**
+**(1) Two independent ifs in loop()**
 
 ```cpp
 void loop() {
@@ -227,10 +201,9 @@ void loop() {
 }
 ```
 
-- The two `if`s are siblings, not nested: with no IR the first is skipped and the timeout still runs — that is "non-blocking".
-- Moving the timeout check inside `if (decode())` means it never runs when no key is pressed, so the car keeps charging ahead with its last command — structurally the most important point in the lesson.
+When no infrared frame arrives the first `if` is simply skipped and the second still runs — that is what non-blocking means here. The timeout check **must stay outside** `if (decode())`: put it inside and, with no key, it never executes, leaving the car driving at the last speed indefinitely — the key structural point of this lesson.
 
-**(3) A long press only refreshes the timer**
+**(2) Long presses only refresh the timer; unknown keys do not**
 
 ```cpp
     if (holding) {
@@ -242,49 +215,18 @@ void loop() {
     }
 ```
 
-- Holding a key sends a repeat frame every 108 ms; calling `handleKey()` on every frame would re-issue "forward" nine times a second, flood the serial output and reset the motor command repeatedly.
-- A long press only pushes `lastKeyTime` forward so the timeout doesn't fire — the action already ran on the frame when the key went down.
+Holding a direction key sends a repeat frame every 108 ms; calling `handleKey()` on every one would re-issue 'forward' nine times a second and flood the serial monitor. Here a long press only pushes `lastKeyTime` forward — the action already ran on the original press. `isKnownKey()` keeps number and volume keys from extending the timeout: pressing an unused key should not keep the car 'connected'.
 
-**(4) Why `isKnownKey()` exists**
-
-```cpp
-bool isKnownKey(uint8_t cmd) {
-  return cmd == KEY_UP || cmd == KEY_DOWN || cmd == KEY_LEFT ||
-         cmd == KEY_RIGHT || cmd == KEY_STOP;
-}
-```
-
-- Number keys, volume keys and undefined buttons make `handleKey()` fall to `default: break;` — they **should not keep the car alive**.
-- The timestamp is refreshed only when `isKnownKey()` is true: a useless key still lets the car stop after 1.5 s — a safety design, not a redundant check.
-
-**(5) Five `case`s in `handleKey()`**
+**(3) The timeout variable and 1.5 seconds**
 
 ```cpp
-void handleKey(uint8_t cmd) {
-  switch (cmd) {
-    case KEY_UP:
-      Serial.println("Forward");
-      goForward(SPEED_RUN);
-      break;
-```
+// Auto-stop after command timeout (ms) to avoid losing control if the remote disconnects
+#define STOP_AFTER 1500
 
-- One key maps to one action and every `case` ends with `break`: without it, execution falls through — press forward and the backward code runs.
-- `default: break;` catches undefined codes — a second layer of protection after `isKnownKey()` has filtered them.
-
-**(6) `lastKeyTime` and 1.5 s**
-
-```cpp
 unsigned long lastKeyTime = 0;  // Timestamp of the last valid key press
 ```
 
-```cpp
-#define STOP_AFTER 1500
-```
-
-- `millis()` returns an `unsigned long` of milliseconds since power-on, so the variable must match; an `int` overflows into negatives in roughly 24 days.
-- IR is one-way: the car cannot know if a key arrived. Release, dead remote, out of range and strong sunlight all look the same — no more frames.
-- 1.5 s balances "a delay a person can feel" against "the car won't run too far"; a real car could use 300 ms but direction changes would stutter.
-- Holding a key restarts the timer on every 108 ms frame, so it never reaches 1500 ms; let go and the timer fills up and the car stops.
+`millis()` returns milliseconds since power-on as an `unsigned long`; using `int` would overflow negative after about 24 days. Infrared is one-way — a released remote, dead batteries, walking out of range and bright-light interference all look identical on the car: no more frames. 1.5 s balances a delay you can feel against how far the car can run. Holding a direction key also relies on it: each 108 ms frame resets the timer, so it never reaches 1500 ms.
 
 #### **8. Expected Behavior:**
 

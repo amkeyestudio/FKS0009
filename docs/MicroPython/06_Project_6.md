@@ -14,7 +14,7 @@ Components used in this lesson:
 | ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_39.png) |
 
-> ⚠️ **This set of sensors was fixed in place and its wiring was run during the Chapter 2 assembly. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+**⚠️This set of sensors was fixed in place and its wiring was run during the Chapter 2 assembly. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
 | Item | Parameter |
@@ -45,7 +45,7 @@ The read sequence has only three steps, but the bit order and the inversion are 
 ![](media/track_read_flow.png)
 
 #### **6. Test Code:**
-> ⚠️ **Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -63,47 +63,28 @@ while True:
 ```
 
 #### **7. Code Explanation:**
-**(1) Import the library, create the object**
+
+**(1) Initialize the sensor and let it settle**
 
 ```python
-from mini_tracked_tank_robot import MiniTrackedTankRobot
-import time
-
 car = MiniTrackedTankRobot()
-```
-
-- As in previous lessons, take the `MiniTrackedTankRobot` class from the board-level library and create the `car` object, which supplies the line-tracking readings.
-- The library file must first be uploaded to the board's `lib/` directory, otherwise the import fails.
-
-**(2) Init line tracking**
-
-```python
 car.Line_init(9, 8)
 
 time.sleep(1)
 ```
 
-- `car.Line_init(9, 8)` sets the line-tracking I2C bus to SCL = IO9 and SDA = IO8 (PCF8574 address 0x20 is hard-coded in the library), SCL first, SDA second.
-- The following `time.sleep(1)` waits one second for the PCF8574 to settle after power-on before the first read, avoiding garbage in the first few frames.
+`car.Line_init(9, 8)` takes SCL=IO9, SDA=IO8 in that order, with the PCF8574 address 0x20 fixed inside the library; change these numbers if you rewire. The following `sleep(1)` lets the PCF8574 stabilize after power-on so the first frames are not random.
 
-**(3) Read the five probes**
+**(2) One call reads five channels, already inverted**
 
 ```python
+while True:
     A, B, C, D, E = car.Line_get()
-```
-
-- `car.Line_get()` returns the levels of all five probes at once, assigned left to right to A through E.
-- The library has inverted the levels internally: 1 means the probe is over a black line, 0 a white surface; use the values directly, no further inversion needed.
-
-**(4) Print, and the delay**
-
-```python
     print('A:{}  B:{}  C:{}  D:{}  E:{}'.format(A, B, C, D, E))
     time.sleep_ms(200)
 ```
 
-- `format` fills the five values into the string so the Shell prints one line at a time, easy to read side by side.
-- `time.sleep_ms(200)` prints once every 200 ms; make it smaller for a finer view. Put a finger under one probe and its position jumps from 0 to 1.
+`car.Line_get()` returns all five sensor levels at once, assigned left to right to A-E. The library has already inverted them, so **1 means on the black line and 0 means white** — use the values directly, unlike the Arduino version where you must add `!`. `format` builds one Shell line; `sleep_ms(200)` sets the print interval, lower it to see changes more finely.
 
 #### **8. Expected Behavior:**
 After power-on the Shell prints one line every 200 ms, with the five digits matching the five probes from left to right:

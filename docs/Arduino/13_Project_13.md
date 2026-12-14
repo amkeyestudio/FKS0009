@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_13.png) | ![](../media/kit_05.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
 | ![](../media/kit_03.png) |![](media/wifi.png)  |  |
-> ⚠️ **The pan-tilt and ultrasonic module were installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
+**⚠️The pan-tilt and ultrasonic module were installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -154,92 +154,18 @@ int getDistance() {
 
 #### **7. Code Explanation:**
 
-**(1) Four headers**
+**(1) Home page: serve from Flash and declare the charset**
 
 ```cpp
-#include <WiFi.h>
-#include <WebServer.h>
-#include <ESP32Servo.h>
-#include "webpage.h"  // Web page content
-```
-
-- `WiFi.h` for networking, `WebServer.h` for the web server, `ESP32Servo.h` for the servo.
-- `"webpage.h"` in quotes means it is read from the current folder, not a system library; the page content lives there.
-
-**(2) Credentials and pins**
-
-```cpp
-const char* WIFI_SSID = "Your WiFi name";
-const char* WIFI_PASS = "Your WiFi password";
-
-#define PAN_SERVO_PIN 42  // Pan-tilt servo
-
-const int trigPin = 13;  // Ultrasonic trigger
-const int echoPin = 12;  // Ultrasonic echo
-```
-
-- Change the credentials to your own; 2.4 GHz only, 5 GHz will not connect.
-- Trig 13, Echo 12, pan-tilt 42 — same as Lessons 3 and 8.
-- "0° points right, 180° points left" is the assembly convention; Lesson 4 uses it to pick a side.
-
-**(3) `server` and global state**
-
-```cpp
-WebServer server(80);  // Web server on port 80
-Servo panServo;
-int panAngle = 90;     // Current pan-tilt angle, centers on power on
-```
-
-- 80 is the default HTTP port: `http://IP` connects to it automatically, so no `:80` in the address.
-- `panAngle` is written but never read in this lesson; Lessons 14 and 15 need it to know which way the pan-tilt faces (e.g. which side is blocked). Stored here for later.
-
-**(4) Servo and ultrasonic ready**
-
-```cpp
-  pinMode(trigPin, OUTPUT);
-  pinMode(echoPin, INPUT);
-
-  ESP32PWM::allocateTimer(0);
-  panServo.setPeriodHertz(50);
-  panServo.attach(PAN_SERVO_PIN, 500, 2500);
-  panServo.write(90);
-```
-
-- Same as Lesson 8: allocate a timer, 50 Hz, 500–2500 µs, center to 90° at power-on.
-- This lesson drives no motors, so there is no `ledcAttach` and no motor pins.
-
-**(5) Connecting Wi-Fi: blocking is fine here**
-
-```cpp
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-
-  // Block until connected successfully
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-```
-
-- `while` waits until connected, printing a dot every half second.
-- The block is harmless: the web server has not started, so there are no requests to serve.
-- Endless dots mean a bad password, 5 GHz, or a router with DHCP off.
-- The `WiFi.localIP()` printed after connecting is the address the phone must open.
-
-**(6) Home page: `send_P` from Flash**
-
-```cpp
+  // Web page routes
   server.on("/", []() {
     server.send_P(200, "text/html; charset=utf-8", index_html);
   });
 ```
 
-- `server.on()` only registers a route; the actual call happens in `loop()` via `handleClient()`.
-- The `_P` in `send_P()` means sending from Flash as it reads, without copying the whole page into RAM.
-- Use `200`, not `404`, or the page never shows even if the content is right.
-- Without `charset=utf-8`, Chinese text turns into boxes.
+`server.on()` only registers a route; the callback runs from `handleClient()` in `loop()`. The `_P` in `send_P()` means the HTML is read from Flash as it is sent instead of being copied into RAM. Use status 200 and keep `charset=utf-8` — without it Chinese characters render as boxes.
 
-**(7) `/pan`: a hand-edited URL cannot break the servo**
+**(2) `/pan`: the URL can break the servo**
 
 ```cpp
   server.on("/pan", []() {
@@ -251,33 +177,24 @@ int panAngle = 90;     // Current pan-tilt angle, centers on power on
   });
 ```
 
-- `server.arg("angle")` reads the URL parameter; `toInt()` converts it to a number.
-- **Never drop `constrain()`**: the URL can be edited by hand, and `?angle=500` would drive the servo into its stop and grind the gears; with the limit, anything passed in becomes a legal angle.
-- It returns plain text, not a page: this endpoint is called by JS, which would only have to parse HTML.
+`server.arg("angle")` is converted with `toInt()`, and `constrain()` is essential — anyone can edit the address bar to `?angle=500`, which drives the servo into its mechanical stop and makes the gears click. Clamping makes every input a legal angle. The callback returns plain text because it is called by JavaScript, not rendered as a page. `panAngle` is only written here; lessons 14 and 15 will read it to know where the pan points.
 
-**(8) `/distance`: return one number**
+**(3) The third argument to pulseIn() is the key change**
 
 ```cpp
-  server.on("/distance", []() {
-    server.send(200, "text/plain", String(getDistance()));
-  });
-```
-
-- `String(getDistance())` converts the integer to text before sending.
-- JS receives `"25"` and calls `parseInt` to get a number.
-
-**(9) The third argument of `pulseIn()`**
-
-```cpp
+  // 25 ms timeout to avoid blocking when there is no echo
   duration = pulseIn(echoPin, HIGH, 25000);
+  distance = duration * 0.034 / 2;
+
+  if (distance < 2 || distance > 300) {
+    distance = 0;
+  }
+  return distance;
 ```
 
-- Lesson 3 used two arguments with a 1 s default timeout; the 25 ms added here is **the key change of this lesson**.
-- With no echo, the two-argument version waits a full second, during which `handleClient()` never runs and the phone page freezes.
-- 25 ms covers a 300 cm round trip (~17.5 ms); on timeout it returns 0 and the loop continues immediately.
-- Cost: targets beyond 4 m are unreadable — already outside the measuring range.
+Lesson 3 used the two-argument form with a one-second default timeout; the 25 ms limit here is the critical fix. With no echo, the long version blocks for a full second and `handleClient()` never runs, so the page freezes. 25 ms covers a 300 cm round trip (about 17.5 ms); on timeout it returns 0 and the main loop continues at once. The cost is that targets beyond 4 m are invisible, which is out of range anyway.
 
-**(10) `loop()` is one line**
+**(4) loop() is one line; do not add delays**
 
 ```cpp
 void loop() {
@@ -285,9 +202,7 @@ void loop() {
 }
 ```
 
-- It listens on port 80, looks up the path in the route table, and calls the matching function.
-- It must run every cycle; add `delay(1000)` and the page takes a second to respond.
-- Lessons 14 and 15 insert motor control and a state machine around this line, with `handleClient()` always first.
+This line listens on port 80, looks up the route and calls the callback. It must run every iteration: adding `delay(1000)` would freeze the page for a second. Lessons 14 and 15 add motor control and state machines around it, but `handleClient()` always comes first.
 
 #### **8. Expected Behavior:**
 

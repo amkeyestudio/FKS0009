@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | 2.4 GHz wireless router or phone hotspot ×1 |
 | ![](../media/kit_03.png) |  ![](media/wifi.png) |
-> ⚠️ **The dot matrix was installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
+**⚠️The dot matrix was installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -319,68 +319,33 @@ void IIC_end() {
 ```
 
 #### **7. Code Explanation:**
-**(1) Credentials, pins and two parameters**
+
+**(1) Font: five columns per character, uppercase only**
 
 ```cpp
-const char* WIFI_SSID = "Your WiFi name";
-const char* WIFI_PASS = "Your WiFi password";
-
-#define CLK_Pin 9  // Clock, connected to module CLK
-#define DIN_Pin 8  // Data, connected to module DIN
-
-#define SCROLL_MS 120  // Scroll interval per column (ms), smaller is faster
-#define MAX_CHARS  24  // Maximum number of characters
-```
-
-- Both Wi-Fi constants must be changed to your own before compiling, or the connection fails.
-- `SCROLL_MS 120` is how long each column stays during scrolling; a full 16 columns take 1.92 s. At 60 it runs twice as fast but the text blurs into an unreadable smear.
-- `MAX_CHARS 24` is the input limit — anything longer is truncated.
-
-**(2) The font: 37 characters × 5 columns**
-
-```cpp
+// ===== 5×7 font bitmap =====
+// 5 columns per character, 1 byte/column, bit0 is the top row, bit6 is the bottom row
+// Index 0~25 for A~Z, 26~35 for 0~9, 36 for space
 const uint8_t FONT[37][5] = {
 ```
 
-- 2D array: first dimension 37 characters (0–25 A–Z, 26–35 0–9, 36 space), second 5 bytes — one character = 5 columns, each bit controls one row, bit0 at the top.
-- Only 8 rows high, so lowercase ascenders/descenders (b, p, g) can't be represented — hence capitals, digits and spaces only.
-- To add a symbol, append 5 bytes to `FONT` and update the index numbers accordingly.
+The first dimension indexes 37 characters (0-25 A-Z, 26-35 digits, 36 space); the second has five bytes — one byte per column, one bit per row, bit0 at the top. Eight rows cannot show the descenders of lowercase b, p and g, so the font stores uppercase, digits and space only. To add a symbol, append five bytes to `FONT` and update the index.
 
-**(3) Four global state variables**
+**(2) Four globals connect the web callback to loop()**
 
 ```cpp
+WebServer server(80);      // Web server
 String msg = "HELLO";      // Text to display
 int scrollPos = 0;         // Current start column
 unsigned long lastScrollAt = 0;
 bool needRedraw = true;    // Text changed, static display needs redraw
 ```
 
-- The four variables are the only channel between web callbacks and `loop()`: a callback changes `msg`, `loop()` reads it to decide what to draw.
-- `scrollPos` tracks the scroll column; `lastScrollAt` holds the last scroll step time (no `delay` — the interval comes from `millis()`); `needRedraw` means "text changed, redraw the static image once".
+The callback changes `msg`; `loop()` reads it to decide what to draw. `scrollPos` tracks the current column, `lastScrollAt` the last frame time (intervals use `millis()`, not `delay()`), and `needRedraw` says 'the text changed, redraw the static frame once'. Without that flag, a loop running thousands of times a second would redraw the same text thousands of times and slow the web server.
 
-**(4) `setup()`: Wi-Fi connection**
-
-```cpp
-  WiFi.mode(WIFI_STA);
-  WiFi.begin(WIFI_SSID, WIFI_PASS);
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-```
-
-- `WIFI_STA` = "connect to someone else's router", not hotspot mode.
-- The `while` loop blocks until connected, printing a dot every 0.5 s; endless dots mean check credentials and the 2.4 GHz band first.
-- Once connected, `WiFi.localIP()` is the address the phone visits.
-
-**(5) Web routes: text in, no drawing**
+**(3) Clean the submitted text before storing it**
 
 ```cpp
-  // Home page
-  server.on("/", []() {
-    server.send_P(200, "text/html; charset=utf-8", index_html);
-  });
-
   // Receive text
   server.on("/msg", []() {
     String t = server.arg("t");
@@ -397,14 +362,11 @@ bool needRedraw = true;    // Text changed, static display needs redraw
     server.sendHeader("Location", "/");     // Back to home page
     server.send(302, "text/plain", "");
   });
-
-  server.begin();
 ```
 
-- Standard WebServer pattern, not the focus: `/` sends the HTML in `webpage.h`; `/msg` receives the phone's text, **trims, uppercases and truncates to 24 characters** (font has capitals/digits only), stores it in `msg`, then 302-redirects home — without the redirect, refresh would resubmit the old text.
-- The callbacks only change three globals and draw nothing; all drawing happens in `loop()`.
+`/msg` takes the phone's text, trims it, uppercases it (the font has no lowercase) and truncates it to `MAX_CHARS`, then resets the scroll position. A 302 redirect sends the browser back to the home page so a refresh does not resubmit the old text. The callback never draws anything — that happens in `loop()`.
 
-**(6) `loop()`: short text, static**
+**(4) If it fits, draw once and stop**
 
 ```cpp
 void loop() {
@@ -420,11 +382,9 @@ void loop() {
   }
 ```
 
-- `handleClient()` must run every pass: it only checks for a request, returns immediately if none, and never blocks.
-- `loop()` runs thousands of times a second; without `needRedraw` a static image is redrawn thousands of times — 19 bytes bit by bit, three level changes per bit, over 400 GPIO toggles plus three I²C transactions — burning CPU and slowing the page. With the flag, a sentence is drawn once.
-- The `return` ends the pass when the text fits, skipping the scrolling logic.
+`handleClient()` must run every iteration or web requests go unanswered; it only checks for requests and returns immediately otherwise. When the text fits in 16 columns it is centered and drawn only while `needRedraw` is true. The `return` matters too: a short message ends this iteration instead of falling through to the scrolling logic.
 
-**(7) `loop()`: long text, scroll**
+**(5) If it does not fit, scroll with timestamps**
 
 ```cpp
   // ---- Exceeds one screen: scroll horizontally ----
@@ -439,59 +399,14 @@ void loop() {
   if (scrollPos >= totalCols) {
     scrollPos = 0;
   }
-}
 ```
 
-- `millis()` instead of `delay(120)`: `delay` would freeze `loop()` and no web request would be handled, so tapping Send would hang; timestamp comparison returns right after shifting one column, leaving the next pass free for requests.
-- `totalCols = textWidth() + 16` = full sentence width plus one blank screen: after scrolling, the display empties once before restarting, giving a sense of rhythm.
+`millis() - lastScrollAt < SCROLL_MS` is the interval check — `delay(120)` would freeze the whole `loop()`, so phone submissions would wait. With timestamps the loop returns right after one frame and can serve requests next time. Each character takes 6 columns (5 glyph + 1 gap, no trailing gap), so two characters fit and three start scrolling; adding 16 blank columns gives a visible pause between laps.
 
-**(8) `textWidth()`: 6 columns per character**
-
-```cpp
-int textWidth() {
-  if (msg.length() == 0) return 0;
-  return msg.length() * 6 - 1;
-}
-```
-
-- Each character = 6 columns (5 font bitmap + 1 spacing); the `-1` removes spacing after the last character.
-- `"AB"` = 6+6−1 = 11 columns, `"ABC"` = 17 — just over 16, so scrolling starts. A 16-column screen holds at most two characters statically; three or more scrolls.
-
-**(9) `renderStatic()` / `renderFrame()`**
+**(6) getColumn() takes one column straight from the font**
 
 ```cpp
-void renderStatic() {
-  int total = textWidth();
-  int startCol = (16 - total) / 2;  // Number of blank columns on the left
-
-  uint8_t cols[16];
-  for (int i = 0; i < 16; i++) {
-    int idx = i - startCol;                 // Map to the column index in the whole text
-    cols[i] = (idx >= 0) ? getColumn(idx) : 0;  // Fill blank before the start of the text
-  }
-
-  matrix_display(cols);
-}
-
-void renderFrame(int pos) {
-  uint8_t cols[16];
-
-  for (int i = 0; i < 16; i++) {
-    cols[i] = getColumn(pos + i);
-  }
-
-  matrix_display(cols);
-}
-```
-
-- Both **build 16 columns and hand them to `matrix_display()`**; only the start-column math differs.
-- `renderStatic()` centers: `(16 - total) / 2` blank columns on the left — an 11-column sentence leaves 2 blanks (columns 0 and 1 off, text starts at 2); `i - startCol` maps screen column to sentence column, negative values fill with 0.
-- `renderFrame()` scrolls: screen column `i` takes sentence column `pos + i`; +1 to `pos` each frame shifts the window right, looking like the text moves left; past the end `getColumn()` returns 0.
-- Both end with `matrix_display(cols)` — 16 bytes and the frame appears. The dot matrix driver was covered in Project 1.
-
-**(10) `getColumn()`: one column at a time**
-
-```cpp
+// Get column idx of the whole text
 uint8_t getColumn(int idx) {
   if (idx < 0) return 0;                    // Not yet on screen
 
@@ -506,22 +421,7 @@ uint8_t getColumn(int idx) {
 }
 ```
 
-- A frame needs only 16 columns, so don't assemble the whole sentence in memory: divide global `idx` by 6 for the character index, mod 6 for the column within it, then fetch from `FONT`.
-- `colIdx == 5` is the spacing column → 0 (off); past the sentence end → 0 (blank). Division and modulo must be paired — using only one runs characters together.
-- `renderFrame(pos)` = `for (i=0..15) cols[i] = getColumn(pos + i)`; `renderStatic()` computes `startCol` then uses `i - startCol` as the global index.
-
-**(11) `charToIndex()`: packed indices**
-
-```cpp
-int charToIndex(char c) {
-  if (c >= 'A' && c <= 'Z') return c - 'A';       // A~Z → 0~25
-  if (c >= '0' && c <= '9') return 26 + (c - '0'); // 0~9 → 26~35
-  return 36;                                       // Treat other characters as space
-}
-```
-
-- `'A' - 'A' = 0`, `'Z' - 'A' = 25`: ASCII continuity gives letter indices directly, no lookup table.
-- Digits follow at 26–35; entry 37 (index 36) is blank, catching everything the font lacks — Chinese characters, punctuation and lowercase letters (already uppercased by `toUpperCase`).
+A frame needs only 16 columns, so there is no need to build the whole sentence in memory: divide the global index by 6 to get the character and take the remainder for the column inside it. Both operations must appear together — using only one garbles the text. Column 5 is the gap and past-the-end indices return 0 (off). `renderStatic()` and `renderFrame()` merely assemble 16 columns for `matrix_display()`, explained in lesson 1.
 
 #### **8. Expected Behavior:**
 

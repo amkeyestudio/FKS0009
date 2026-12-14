@@ -15,7 +15,7 @@ The parts used in this lesson:
 | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | 8×16 LED dot matrix display ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-> ⚠️ **The motors come fitted on the chassis at the factory; in Chapter 2 you only stack the expansion board onto the controller. This table is for reference only — nothing needs to be removed; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
+**⚠️The motors come fitted on the chassis at the factory; in Chapter 2 you only stack the expansion board onto the controller. This table is for reference only — nothing needs to be removed; the wiring notes below merely show how the connections are made, again for reference, so no assembly or disassembly is required. For the complete parts list, see the kit list in Section 1.4.**
 #### **3. Parameters:**
 | Item | Parameter |
 | --- | --- |
@@ -290,45 +290,14 @@ void loop() {
 
 #### **7. Code Explanation:**
 
-**(1) Six pins, two kinds of job**
+**(1) driveMotors(): the sign sets direction, the absolute value sets PWM**
 
 ```cpp
-#define CLK_Pin 9   // Clock
-#define DIN_Pin 8   // Data
-
-#define MOTOR_AIN 38  // Left motor direction
-#define MOTOR_AEN 21  // Left motor speed control
-#define MOTOR_BIN 40  // Right motor direction
-#define MOTOR_BEN 41  // Right motor speed control
-```
-
-- Two pins go to the dot matrix, four to the motors. Each motor channel uses two pins: `IN` is the H-bridge direction input, deciding forward or reverse, and `EN` is the enable input, deciding how fast.
-- Channel A drives the left wheel and channel B the right wheel — a mapping that stays fixed throughout this course.
-
-**(2) Two speed parameters**
-
-```cpp
-#define SPEED_RUN  150  // Forward speed, 0~255
-#define SPEED_TURN 150  // Spot-turn speed, 0~255
-```
-
-- 150 is roughly a 59% duty cycle, a compromise: any lower and the tracks may not move the car on tile; any higher and it visibly lurches on starting and stopping.
-- The real threshold depends on battery level and floor material, so try again when you change venues.
-
-**(3) Only `driveMotors()` touches the pins**
-
-```cpp
+// Signed speed: forward / reverse / 0 stop
 void driveMotors(int rightSpeed, int leftSpeed) {
   rightSpeed  = constrain(rightSpeed,  -255, 255);
   leftSpeed = constrain(leftSpeed, -255, 255);
-```
 
-- The signature is `driveMotors(int rightSpeed, int leftSpeed)`, with the **right wheel first** — the opposite of the usual left-then-right reading order — and all four action functions below pass arguments this way.
-- `constrain()` clamps both values to ±255, clipping anything beyond so it cannot overflow when written to the PWM.
-
-**(4) Sign sets direction, absolute value sets PWM**
-
-```cpp
   if (rightSpeed >= 0) {
     digitalWrite(MOTOR_BIN, HIGH);
     ledcWrite(MOTOR_BEN, rightSpeed);
@@ -336,24 +305,22 @@ void driveMotors(int rightSpeed, int leftSpeed) {
     digitalWrite(MOTOR_BIN, LOW);
     ledcWrite(MOTOR_BEN, -rightSpeed);
   }
+
+  if (leftSpeed >= 0) {
+    digitalWrite(MOTOR_AIN, HIGH);
+    ledcWrite(MOTOR_AEN, leftSpeed);
+  } else {
+    digitalWrite(MOTOR_AIN, LOW);
+    ledcWrite(MOTOR_AEN, -leftSpeed);
+  }
+}
 ```
 
-- The H-bridge needs two things: the direction pin `BIN` decides which way current flows, the speed pin `BEN` decides how fast. `ledcWrite()` accepts only 0–255; give it a negative number and it becomes a huge unsigned value, sending the motor into a wild spin.
-- Test the sign, write the direction pin, then write the absolute value into PWM — that is what the minus in `-rightSpeed` is for. The left-wheel section (`AIN`/`AEN`) mirrors this exactly, with only the two pins changed.
+The parameter order is **right wheel first**, and all the action functions follow it. `constrain()` clamps both speeds to +/-255 so PWM cannot overflow. The `BIN` pin takes direction from the sign, while `ledcWrite()` only accepts 0-255, so the negative branch passes `-rightSpeed`. Passing a negative value straight to `ledcWrite()` turns it into a large unsigned number and the motor runs wild. The left-wheel branch is identical with `AIN`/`AEN`.
 
-**(5) Four actions are wrappers around `driveMotors()`**
+**(2) Four actions differ only in their signs**
 
 ```cpp
-void goForward(int speed) {
-  matrix_display(heart);        // Forward: heart
-  driveMotors(speed, speed);
-}
-
-void goBackward(int speed) {
-  matrix_display(arrow_down);   // Backward: down arrow
-  driveMotors(-speed, -speed);
-}
-
 void spinRight(int speed) {
   matrix_display(arrow_left);   // Spot turn right, dot matrix shows left arrow
   driveMotors(-speed, speed);
@@ -363,45 +330,31 @@ void spinLeft(int speed) {
   matrix_display(arrow_right);  // Spot turn left, dot matrix shows right arrow
   driveMotors(speed, -speed);
 }
-
-void stopCar() {
-  matrix_display(smile);        // Stop: smile
-  driveMotors(0, 0);
-}
 ```
 
-- Each function changes the dot matrix pattern, then assigns speeds to the two wheels. `spinRight` passes (−speed, +speed): the right wheel reverses and the left goes forward, turning right on the spot, yet it shows a left arrow — when the body turns right the direction looks left from the car's point of view.
-- The four actions differ only in signs; learn these four lines and the later obstacle-avoidance and line-tracking lessons are all about calling them.
-- `stopCar()` passes `(0, 0)`, writing zero to both PWM channels while leaving the direction pins as they were.
+`spinRight()` gives the right wheel a negative speed and the left a positive one: one reverses, one drives forward, and the car pivots right. The panel shows a left arrow because a right turn looks leftward from the car's viewpoint. `goForward()` and `goBackward()` simply give both wheels the same sign. These four functions are the interface used again and again by the avoidance and line-following lessons.
 
-**(6) The 1 kHz and 8-bit in `ledcAttach()`**
+**(3) ledcAttach() does not set pin direction**
 
 ```cpp
+  // Direction pins as output, speed pins use PWM
+  pinMode(MOTOR_BIN, OUTPUT);
+  pinMode(MOTOR_AIN, OUTPUT);
+  pinMode(MOTOR_BEN, OUTPUT);
+  pinMode(MOTOR_AEN, OUTPUT);
   ledcAttach(MOTOR_BEN, 1000, 8);  // 1 kHz, 8-bit
   ledcAttach(MOTOR_AEN, 1000, 8);
 ```
 
-- The second argument is the PWM frequency; 1 kHz is within the audible range, so a faint whine from the motor is normal. The third is the resolution: 8-bit gives 256 steps from 0 to 255, which is where the 255 in `constrain(±255)` comes from.
-- 10-bit (0–1023) would give finer control, but then the limit in `driveMotors()` and every speed constant must change too; this course sticks with 8-bit throughout.
-- In `setup()` all four pins are set to `OUTPUT`, including the two speed pins — `ledcAttach()` does not change pin direction for you, so without `pinMode()` the motor will not turn.
+1 kHz is the PWM frequency; you may hear a faint whine near the motors, which is normal. Eight bits means 0-255, which is where the +/-255 clamp comes from. All four motor pins need `pinMode(OUTPUT)` before `ledcAttach()` — the latter does not change pin direction, and omitting `pinMode()` leaves the motor still. Moving to 10 bits would mean changing the clamp and every speed constant.
 
-**(7) The four motion phases of the main loop**
+**(4) Speed ramp: ease on, change the picture slowly**
 
 ```cpp
-  Serial.println("Forward (show heart)");
-  goForward(SPEED_RUN);
-  delay(2000);
+  // Speed control: duty cycle 0→255→0, dot matrix scrolls along
+  int scroll_step = 0;
 
-  stopCar();
-  delay(500);
-```
-
-- Forward, backward, right turn and left turn each run once, with a `stopCar()` and a 500 ms pause between them.
-- The pause is useful: the car has inertia, so reversing straight away sends a large reverse current through the H-bridge; braking for half a second eases it and makes the transitions easier to see.
-
-**(8) The speed ramp**
-
-```cpp
+  Serial.println("Accelerate: duty cycle 0 -> 255");
   for (int duty = 0; duty <= 255; duty += 5) {
     driveMotors(duty, duty);
     if (duty % 20 == 0) {
@@ -411,8 +364,7 @@ void stopCar() {
   }
 ```
 
-- `duty` rises by 5 every 20 ms, climbing from 0 to 255 in about a second — "easing on the throttle". The deceleration section simply changes `duty += 5` to `-= 5`.
-- `duty % 20 == 0` changes the dot matrix frame only every 20 steps; without it, 51 loop rounds would roll through the 16 frames more than three times and look like random flashing. `matrix_display_scroll()` uses the same modulo logic as Lesson 1's scrolling, with the frame calculation pulled into a function and `scroll_step` passed in.
+`duty` rises by 5 every 20 ms and reaches 255 in about a second; the deceleration loop just changes `+= 5` to `-= 5`. `duty % 20 == 0` makes the panel change frame only every 20 steps — without it, 51 iterations would roll the 16 frames more than three times and look like flicker. The modulo scrolling was explained in lesson 1; here it is simply wrapped in a function.
 
 #### **8. Expected Behavior:**
 
