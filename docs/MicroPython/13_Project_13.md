@@ -154,7 +154,25 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the Shell prints:
+
+![](media/P_13.png)
+
+With that address opened on the phone, the page appears:
+
+| Action | Behavior |
+| --- | --- |
+| Tap **Left 180** | The pan-tilt swings left and the page angle becomes 180 |
+| Tap **Center 90** | The pan-tilt returns to straight ahead |
+| Tap **Right 0** | The pan-tilt swings right |
+| Tap **Measure distance** | The reading changes from `--` to the current distance (cm) |
+
+![](media/A13.gif)
+
+![](media/A13-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) `/pan`: the address bar can break the servo**
 
@@ -217,24 +235,6 @@ while True:
 ```
 
 This lesson never initializes the motors, yet the loop calls `car.quiet_motor()` every time — the current surge when the servo moves couples into the motor driver and makes the wheels twitch. Holding the motors quiet each iteration cancels that interference. Without it the symptom is 'the car drives itself even though no drive command was sent'.
-
-#### **8. Expected Behavior:**
-After power-on the Shell prints:
-
-![](media/P_13.png)
-
-With that address opened on the phone, the page appears:
-
-| Action | Behavior |
-| --- | --- |
-| Tap **Left 180** | The pan-tilt swings left and the page angle becomes 180 |
-| Tap **Center 90** | The pan-tilt returns to straight ahead |
-| Tap **Right 0** | The pan-tilt swings right |
-| Tap **Measure distance** | The reading changes from `--` to the current distance (cm) |
-
-![](media/A13.gif)
-
-![](media/A13-1.jpg)
 
 #### **9. Troubleshooting:**
 

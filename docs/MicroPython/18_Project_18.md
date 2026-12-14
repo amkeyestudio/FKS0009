@@ -201,7 +201,18 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+![](media/A18.gif)
+
+Tune in this order:
+
+1. **Tune KP first.** Set KD to 0 and raise KP from 0.2 until the car follows the line but weaves through the curves.
+2. **Then add KD.** Start at 0.3 and watch whether the weaving settles. Too much KD and the car shakes — every correction is too violent, like a twitch.
+3. **Tune the speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs wide in the curves, the speed exceeds what the field of view can cover, so bring it back.
+
+Camera line following is far more sensitive to light than infrared. Reflections off the floor and the edges of shadows can all be taken for the line. Test under even incandescent light or daylight, and do not run it next to a window with strong reflections.
+
+#### **8. Code Explanation:**
 
 **(1) offset has a value even when it is not trustworthy**
 
@@ -273,17 +284,6 @@ Losing the line does not stop the car immediately: `last_error` remembers which 
 ```
 
 `sleep_ms(5)` sets a 200 Hz loop; too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period, so changing it means retuning them.
-
-#### **8. Expected Behavior:**
-![](media/A18.gif)
-
-Tune in this order:
-
-1. **Tune KP first.** Set KD to 0 and raise KP from 0.2 until the car follows the line but weaves through the curves.
-2. **Then add KD.** Start at 0.3 and watch whether the weaving settles. Too much KD and the car shakes — every correction is too violent, like a twitch.
-3. **Tune the speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs wide in the curves, the speed exceeds what the field of view can cover, so bring it back.
-
-Camera line following is far more sensitive to light than infrared. Reflections off the floor and the edges of shadows can all be taken for the line. Test under even incandescent light or daylight, and do not run it next to a window with strong reflections.
 
 #### **9. Troubleshooting:**
 

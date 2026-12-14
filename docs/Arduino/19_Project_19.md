@@ -328,7 +328,13 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 :class: note
 **This lesson's project has three files**: `19_Face_Following.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+> The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
+
+![](media/A19.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Do not stop instantly when a face is lost**
 
@@ -406,12 +412,6 @@ Positive `err` means the person is to the right and the nose is left, so speedin
 ```
 
 20 ms per iteration is 50 Hz, close to the face detector's real frame rate; faster just rereads the same frame and wastes CPU, slower cannot follow a walking person. The skeleton matches lesson 18 — read, validate, compute error, differential, delay — but a lost line is searched for because a line does not move, while a lost person must be stopped: chasing someone who walked away is unsafe.
-
-#### **8. Expected Behavior:**
-
-> The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
-
-![](media/A19.gif)
 
 #### **9. Troubleshooting:**
 

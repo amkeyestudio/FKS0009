@@ -65,7 +65,21 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the Shell prints one line every 200 ms, with the five digits matching the five probes from left to right:
+
+```text
+A:0  B:0  C:1  D:0  E:0
+A:0  B:1  C:1  D:0  E:0
+A:0  B:1  C:0  D:1  E:0
+A:1  B:1  C:1  D:1  E:1
+```
+
+With the car on white paper all five are 0; put a finger or a strip of black tape under one probe and that position turns 1; press the whole row onto a black line and all five turn 1.
+
+![](media/P_06.png)
+
+#### **8. Code Explanation:**
 
 **(1) Initialize the sensor and let it settle**
 
@@ -88,20 +102,6 @@ while True:
 ```
 
 `car.Line_get()` returns all five sensor levels at once, assigned left to right to A-E. The library has already inverted them, so **1 means on the black line and 0 means white** — use the values directly, unlike the Arduino version where you must add `!`. `format` builds one Shell line; `sleep_ms(200)` sets the print interval, lower it to see changes more finely.
-
-#### **8. Expected Behavior:**
-After power-on the Shell prints one line every 200 ms, with the five digits matching the five probes from left to right:
-
-```text
-A:0  B:0  C:1  D:0  E:0
-A:0  B:1  C:1  D:0  E:0
-A:0  B:1  C:0  D:1  E:0
-A:1  B:1  C:1  D:1  E:1
-```
-
-With the car on white paper all five are 0; put a finger or a strip of black tape under one probe and that position turns 1; press the whole row onto a black line and all five turn 1.
-
-![](media/P_06.png)
 
 #### **9. Troubleshooting:**
 

@@ -184,7 +184,32 @@ Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (t
 
 **This project has two files**: `14_WiFi_Car_Control.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
+
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_14.png)
+
+The phone page shows a direction pad; hold a button and the car keeps moving, release and it stops immediately.
+
+| Action | Serial | Car |
+| --- | --- | --- |
+| Press ↑ | Forward | Both wheels rotate forward |
+| Press ↓ | Backward | Both wheels rotate in reverse |
+| Press ← | Turn left | Spin in place to the left |
+| Press → | Turn right | Spin in place to the right |
+| Release / press stop | Stop | Stops immediately |
+| Force the phone's Wi-Fi off | No output | Stops by itself after 1.5 s |
+
+![](media/A14.gif)
+
+**Screenshot of the web page:**
+
+![](media/A14-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) One endpoint for five actions**
 
@@ -235,31 +260,6 @@ void loop() {
 ```
 
 Two peer tasks: handle web requests, then check the timeout. When the phone leaves Wi-Fi range, locks or switches tabs, `fetch` stops sending and the car only observes 'no more `/cmd` requests'; after 1.5 s it stops, avoiding a run into a wall. A normal release sends `s` and stops immediately; only network failure waits the full 1.5 s, and that window is when collisions happen — do not test with the phone disconnected. On the page, `touch-action:none` disables long-press selection and scroll gestures so the buttons stay held.
-
-#### **8. Expected Behavior:**
-
-After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
-
-With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
-
-![](media/C_14.png)
-
-The phone page shows a direction pad; hold a button and the car keeps moving, release and it stops immediately.
-
-| Action | Serial | Car |
-| --- | --- | --- |
-| Press ↑ | Forward | Both wheels rotate forward |
-| Press ↓ | Backward | Both wheels rotate in reverse |
-| Press ← | Turn left | Spin in place to the left |
-| Press → | Turn right | Spin in place to the right |
-| Release / press stop | Stop | Stops immediately |
-| Force the phone's Wi-Fi off | No output | Stops by itself after 1.5 s |
-
-![](media/A14.gif)
-
-**Screenshot of the web page:**
-
-![](media/A14-1.jpg)
 
 #### **9. Troubleshooting:**
 

@@ -107,7 +107,35 @@ const char* keyName(uint8_t cmd) {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on, the serial port prints:
+
+```text
+IR receiver experiment started, point the remote at the car
+Waiting for a key...
+```
+
+With the remote pointed at the front of the car, pressing a direction key prints:
+
+```text
+Protocol: NEC   Key code: 70 (0x46)   Up
+Protocol: NEC   Key code: 21 (0x15)   Down
+Protocol: NEC   Key code: 68 (0x44)   Left
+Protocol: NEC   Key code: 67 (0x43)   Right
+Protocol: NEC   Key code: 64 (0x40)   OK / Stop
+```
+
+Holding **Up** down prints:
+
+```text
+Protocol: NEC   Key code: 70 (0x46)   Up
+(Long press active, no more per-frame printing)
+```
+
+![](media/C_10.png)
+
+#### **8. Code Explanation:**
 
 **(1) Key codes belong to this remote**
 
@@ -175,34 +203,6 @@ const char* keyName(uint8_t cmd) {
 ```
 
 Returning `const char*` returns the address of a string literal, not a copy; `switch` maps one code to one name. `default` returns an empty string so unknown codes print nothing instead of garbage or a crash.
-
-#### **8. Expected Behavior:**
-
-After power-on, the serial port prints:
-
-```text
-IR receiver experiment started, point the remote at the car
-Waiting for a key...
-```
-
-With the remote pointed at the front of the car, pressing a direction key prints:
-
-```text
-Protocol: NEC   Key code: 70 (0x46)   Up
-Protocol: NEC   Key code: 21 (0x15)   Down
-Protocol: NEC   Key code: 68 (0x44)   Left
-Protocol: NEC   Key code: 67 (0x43)   Right
-Protocol: NEC   Key code: 64 (0x40)   OK / Stop
-```
-
-Holding **Up** down prints:
-
-```text
-Protocol: NEC   Key code: 70 (0x46)   Up
-(Long press active, no more per-frame printing)
-```
-
-![](media/C_10.png)
 
 #### **9. Troubleshooting:**
 

@@ -82,7 +82,19 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+| Stage | Behavior |
+| --- | --- |
+| At power-on | Turns to 0° (facing right), stabilizes after a slight jitter |
+| 0° → 180° | Swept in about 2.7 s, the ultrasonic sensor scanning from right to left |
+| At 180° | Pauses 0.5 s |
+| 180° → 0° | Sweeps back in the same 2.7 s |
+| Loop | Repeats continuously |
+
+![](media/A8.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Idle parts still need a fixed level**
 
@@ -117,18 +129,6 @@ while True:
 ```
 
 `range(0, 181)` counts 0 to 180 (not including 181), writing each angle and waiting `STEP_MS` 15 ms in between. Commanding 180 directly makes the servo rush to the target and the loaded pan shakes; stepping is steady and easy to follow. A half-second pause at the end lets the bracket settle, then `range(180, -1, -1)` walks back with a -1 step. Change 181 to 91 to sweep only half the range.
-
-#### **8. Expected Behavior:**
-
-| Stage | Behavior |
-| --- | --- |
-| At power-on | Turns to 0° (facing right), stabilizes after a slight jitter |
-| 0° → 180° | Swept in about 2.7 s, the ultrasonic sensor scanning from right to left |
-| At 180° | Pauses 0.5 s |
-| 180° → 0° | Sweeps back in the same 2.7 s |
-| Loop | Repeats continuously |
-
-![](media/A8.gif)
 
 #### **9. Troubleshooting:**
 

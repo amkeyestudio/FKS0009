@@ -207,7 +207,21 @@ void loop() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+This lesson's code does not print anything to the Serial Monitor while running (there is no `Serial.print` in `setup()` or `loop()`, so the 5 ms rhythm is left entirely to the motors); simply observe the car following the line.
+
+| Situation | Behavior |
+| --- | --- |
+| Centered on the line | Straight ahead at speed 115 |
+| Gentle curve | Inner wheel slows, the body eases smoothly back onto the line |
+| Right-angle turn | Inner wheel briefly reverses, the car pivots on the spot |
+| Ran off the end of the line | Turns on the spot to search; if it finds the line within 1.5 s it carries on |
+| Completely off the line | Stops after 1.5 s |
+
+![](media/A7.gif)
+
+#### **8. Code Explanation:**
 
 **(1) driveMotors() has the opposite parameter order from lesson 2**
 
@@ -303,20 +317,6 @@ Three 'centered' states (middle only, three middle, all five) collapse into stra
 ```
 
 Seams, reflections and a lifting nose all cause momentary all-zero readings; stopping instantly makes the car stutter. It keeps turning in the remembered direction for 1.5 s and only stops if the line is really gone. Too short and normal curves count as 'lost'; too long and the car spins far away before giving up.
-
-#### **8. Expected Behavior:**
-
-This lesson's code does not print anything to the Serial Monitor while running (there is no `Serial.print` in `setup()` or `loop()`, so the 5 ms rhythm is left entirely to the motors); simply observe the car following the line.
-
-| Situation | Behavior |
-| --- | --- |
-| Centered on the line | Straight ahead at speed 115 |
-| Gentle curve | Inner wheel slows, the body eases smoothly back onto the line |
-| Right-angle turn | Inner wheel briefly reverses, the car pivots on the spot |
-| Ran off the end of the line | Turns on the spot to search; if it finds the line within 1.5 s it carries on |
-| Completely off the line | Stops after 1.5 s |
-
-![](media/A7.gif)
 
 #### **9. Troubleshooting:**
 

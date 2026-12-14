@@ -86,7 +86,19 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+| Stage | Behavior |
+| --- | --- |
+| At power-on | Closes to 65°, the jaws fully shut |
+| 65° → 125° | Opens, in about 0.9 s |
+| At 125° | Pauses 0.5 s |
+| 125° → 65° | Closes, in about 0.9 s |
+| Loop | Opens and closes continuously |
+
+![](media/A9.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Hold the other parts; park the claw at 65 degrees**
 
@@ -121,18 +133,6 @@ while True:
 ```
 
 `range(CLAW_CLOSE, CLAW_OPEN + 1)` needs the +1 to include 125, and `range(CLAW_OPEN, CLAW_CLOSE - 1, -1)` needs the -1 to include 65; each direction steps one degree with 15 ms between commands. Opening slowly gives the ball time to roll into the claw — commanding 125 directly snaps the jaws before the ball arrives; closing slowly likewise avoids flicking it out. Grip comes from stall torque, so a smaller angle will not grip harder, only grind the gears.
-
-#### **8. Expected Behavior:**
-
-| Stage | Behavior |
-| --- | --- |
-| At power-on | Closes to 65°, the jaws fully shut |
-| 65° → 125° | Opens, in about 0.9 s |
-| At 125° | Pauses 0.5 s |
-| 125° → 65° | Closes, in about 0.9 s |
-| Loop | Opens and closes continuously |
-
-![](media/A9.gif)
 
 #### **9. Troubleshooting:**
 

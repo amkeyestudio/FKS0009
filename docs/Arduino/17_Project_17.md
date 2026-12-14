@@ -398,7 +398,11 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 :class: note
 **This lesson's project has three files**: `17_Color_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+![](media/A17.gif)
+
+#### **8. Code Explanation:**
 
 **(1) The vision module only reports a color**
 
@@ -476,10 +480,6 @@ During the several seconds of picking and delivering, the vision module keeps se
 ```
 
 The field rule sends red left and yellow right; the turn angle still comes from `T_TURN` milliseconds with no encoder. Delivery and the three-step return mirror the outbound path; with no encoder or ranging, distance is all timing, so after a few laps the car drifts. This lesson uses `delay()` throughout — during those seconds web, remote and sensor input are ignored, which is why the next lesson moves to a state machine.
-
-#### **8. Expected Behavior:**
-
-![](media/A17.gif)
 
 #### **9. Troubleshooting:**
 

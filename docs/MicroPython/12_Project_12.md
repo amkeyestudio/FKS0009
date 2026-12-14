@@ -263,7 +263,25 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the Shell prints: `Marquee display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
+
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/P_12.png)
+
+Join the same Wi-Fi on your phone and enter that address in a browser: a dark page appears with an input box, a **Send to matrix** button and two lines of explanation below.
+
+| Input | Dot matrix behavior |
+| --- | --- |
+| `HI` | Centered and static |
+| `LOVE` | Scrolls from right to left, leaves 16 blank columns, then repeats |
+
+![](media/A12.gif)
+**Screenshot of the web page:**
+![](media/A12-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) Take one column from a long ribbon of text**
 
@@ -397,24 +415,6 @@ while True:
 ```
 
 Every iteration starts with `server.handle()` or requests go unanswered. If the message fits in 16 columns it is drawn once under `need_redraw`, then the flag is cleared. Otherwise `ticks_diff()` provides a non-blocking interval — using `sleep(120)` would freeze the loop so phone submissions wait. The `+16` in the modulo gives a blank-panel pause between laps so the first and last characters do not stick together.
-
-#### **8. Expected Behavior:**
-After power-on the Shell prints: `Marquee display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
-
-With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
-
-![](media/P_12.png)
-
-Join the same Wi-Fi on your phone and enter that address in a browser: a dark page appears with an input box, a **Send to matrix** button and two lines of explanation below.
-
-| Input | Dot matrix behavior |
-| --- | --- |
-| `HI` | Centered and static |
-| `LOVE` | Scrolls from right to left, leaves 16 blank columns, then repeats |
-
-![](media/A12.gif)
-**Screenshot of the web page:**
-![](media/A12-1.jpg)
 
 #### **9. Troubleshooting:**
 

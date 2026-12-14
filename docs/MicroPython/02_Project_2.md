@@ -142,7 +142,27 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the smiley is displayed and the car stays stopped; one second later the loop starts and executes in order:
+
+1. Forward for 2 seconds (heart on the dot matrix);
+2. Stop for 0.5 seconds (the dot matrix still shows the heart);
+3. Backward for 2 seconds (down arrow on the dot matrix);
+4. Stop for 0.5 seconds;
+5. Turn right in place for 1.5 seconds (left arrow displayed);
+6. Stop for 0.5 seconds;
+7. Turn left in place for 1.5 seconds (right arrow displayed);
+8. Stop for 1 second;
+9. Speed control: duty cycle 0→255→0, the car speed changes smoothly with the duty cycle and the heart scrolls in sync;
+10. Stop for 2 seconds and return to step 1.
+
+The Shell prints the current action at the same time (115200). If the car runs one round of **forward — backward — right turn — left turn — speed control** and the dot matrix icon follows each action, it is working correctly. If a turn goes the opposite way from what you expect, do not rush to change the program: first check channels A/B and the left/right wheels against the wiring table in 2.3.1.
+
+![](media/A2.gif)
+
+![](media/P_02.png)
+
+#### **8. Code Explanation:**
 
 **(1) Every action needs its own stop**
 
@@ -172,26 +192,6 @@ while True:
 ```
 
 `range(0, 256, 5)` raises the duty cycle by 5 to 255, so speed climbs smoothly; `car.forward()` is used because it also sets the direction to forward. Every 20 ms the code updates, and `step` cycles 0-15 to slice the heart bitmap for the scrolling display. `duty % 20 == 0` changes the frame only every 20 steps — changing it every iteration would roll all 16 frames several times and look like flicker. Deceleration uses `range(255, -1, -5)`.
-
-#### **8. Expected Behavior:**
-After power-on the smiley is displayed and the car stays stopped; one second later the loop starts and executes in order:
-
-1. Forward for 2 seconds (heart on the dot matrix);
-2. Stop for 0.5 seconds (the dot matrix still shows the heart);
-3. Backward for 2 seconds (down arrow on the dot matrix);
-4. Stop for 0.5 seconds;
-5. Turn right in place for 1.5 seconds (left arrow displayed);
-6. Stop for 0.5 seconds;
-7. Turn left in place for 1.5 seconds (right arrow displayed);
-8. Stop for 1 second;
-9. Speed control: duty cycle 0→255→0, the car speed changes smoothly with the duty cycle and the heart scrolls in sync;
-10. Stop for 2 seconds and return to step 1.
-
-The Shell prints the current action at the same time (115200). If the car runs one round of **forward — backward — right turn — left turn — speed control** and the dot matrix icon follows each action, it is working correctly. If a turn goes the opposite way from what you expect, do not rush to change the program: first check channels A/B and the left/right wheels against the wiring table in 2.3.1.
-
-![](media/A2.gif)
-
-![](media/P_02.png)
 
 #### **9. Troubleshooting:**
 

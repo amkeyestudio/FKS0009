@@ -122,7 +122,20 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+The Shell below Thonny prints **Line following started** once at the beginning and nothing afterwards — the main loop contains no `print()`, and the 5 ms cycle is left to the motors.
+
+| Situation | Behavior |
+| --- | --- |
+| Car centered on the line | Drives straight at speed 115 |
+| Gentle curve | Inner wheel slows down, the body eases back onto the line |
+| Right-angle corner | Inner wheel reverses briefly and the car pivots around |
+| Running past the end of the line | Pivots to search for the line, continues if found within 1.5 s |
+| Completely off the line | Stops after 1.5 s |
+
+![](media/A7.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Pack five channels into a byte; clear the timer on line**
 
@@ -199,19 +212,6 @@ The first all-zero frame records `time.ticks_ms()`; `time.ticks_diff()` computes
 ```
 
 `sleep_ms(5)` fixes a 5 ms (200 Hz) cycle: smaller makes steering more sensitive, larger makes it calmer but slower to react. The speeds in the branches were tuned for this period, so changing it means revisiting them.
-
-#### **8. Expected Behavior:**
-The Shell below Thonny prints **Line following started** once at the beginning and nothing afterwards — the main loop contains no `print()`, and the 5 ms cycle is left to the motors.
-
-| Situation | Behavior |
-| --- | --- |
-| Car centered on the line | Drives straight at speed 115 |
-| Gentle curve | Inner wheel slows down, the body eases back onto the line |
-| Right-angle corner | Inner wheel reverses briefly and the car pivots around |
-| Running past the end of the line | Pivots to search for the line, continues if found within 1.5 s |
-| Completely off the line | Stops after 1.5 s |
-
-![](media/A7.gif)
 
 #### **9. Troubleshooting:**
 

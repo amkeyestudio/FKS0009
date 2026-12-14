@@ -120,7 +120,22 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+Four gestures made in front of the car produce four kinds of feedback:
+
+| Hand movement | Distance reading | Car behavior | Dot matrix |
+| --- | --- | --- | --- |
+| Hold at 30–50 cm | 30–50 | Follow forward | Heart |
+| Hold at 10–30 cm | 10–30 | Stop | Smiley |
+| Move within 10 cm | Less than 10 | Back up | Down arrow |
+| Take your hand away | 0 or more than 50 | Stop | Question mark |
+
+![](media/A5.gif)
+
+If the car rushes forward as you get closer, first check whether the two ultrasonic wires are swapped: swapping Trig and Echo keeps the reading at 0.
+
+#### **8. Code Explanation:**
 
 **(1) Three thresholds define four zones**
 
@@ -165,21 +180,6 @@ Distance is split into back up under 10 cm, stop at 10-30, follow at 30-50, and 
 ```
 
 Ten readings per second mean a target approaching at 1 m/s moves only 10 cm between readings, less than the narrowest zone, so the stop zone cannot be skipped. At 300 ms or more, a fast approach jumps straight from follow to too-close and the stop zone never engages.
-
-#### **8. Expected Behavior:**
-
-Four gestures made in front of the car produce four kinds of feedback:
-
-| Hand movement | Distance reading | Car behavior | Dot matrix |
-| --- | --- | --- | --- |
-| Hold at 30–50 cm | 30–50 | Follow forward | Heart |
-| Hold at 10–30 cm | 10–30 | Stop | Smiley |
-| Move within 10 cm | Less than 10 | Back up | Down arrow |
-| Take your hand away | 0 or more than 50 | Stop | Question mark |
-
-![](media/A5.gif)
-
-If the car rushes forward as you get closer, first check whether the two ultrasonic wires are swapped: swapping Trig and Echo keeps the reading at 0.
 
 #### **9. Troubleshooting:**
 

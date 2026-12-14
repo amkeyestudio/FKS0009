@@ -365,7 +365,29 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 :class: note
 **This lesson's project has three files**: `20_QR_Code_Tasks.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or display them on a phone or computer screen for the car to scan.
+
+> Search for "QR code generator" online and a number of free tools are available. Use whichever you prefer to generate the QR images (keep each code within about 10 characters).
+
+| FORWARD | BACKWARD |
+| --- | --- |
+| ![](media/qr_forward.png) | ![](media/qr_backward.png) |
+| LEFT | RIGHT |
+| ![](media/qr_left.png) | ![](media/qr_right.png) |
+
+| Card | Byte count | Action |
+| --- | :---: | --- |
+| `FORWARD` | 7 | Both wheels forward at the same speed for 1 s |
+| `BACKWARD` | 8 | Both wheels reverse at the same speed for 1 s |
+| `LEFT` | 4 | Left slow, right fast, arc left for 1 s |
+| `RIGHT` | 5 | Left fast, right slow, arc right for 1 s |
+
+![](media/A20-1.gif)
+
+![](media/A20-2.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Debug print: show the text and its byte count**
 
@@ -458,28 +480,6 @@ Cards store uppercase English such as `FORWARD`, but generation tools and paste 
 ```
 
 Inner 50 and outer 150 are **both positive and merely different**, producing an arc rather than a pivot; pivoting on a narrow field tends to knock the ball away. Set `SPEED_TURN_IN` negative if you really want a spin. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
-
-#### **8. Expected Behavior:**
-This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or display them on a phone or computer screen for the car to scan.
-
-> Search for "QR code generator" online and a number of free tools are available. Use whichever you prefer to generate the QR images (keep each code within about 10 characters).
-
-| FORWARD | BACKWARD |
-| --- | --- |
-| ![](media/qr_forward.png) | ![](media/qr_backward.png) |
-| LEFT | RIGHT |
-| ![](media/qr_left.png) | ![](media/qr_right.png) |
-
-| Card | Byte count | Action |
-| --- | :---: | --- |
-| `FORWARD` | 7 | Both wheels forward at the same speed for 1 s |
-| `BACKWARD` | 8 | Both wheels reverse at the same speed for 1 s |
-| `LEFT` | 4 | Left slow, right fast, arc left for 1 s |
-| `RIGHT` | 5 | Left fast, right slow, arc right for 1 s |
-
-![](media/A20-1.gif)
-
-![](media/A20-2.gif)
 
 #### **9. Troubleshooting:**
 

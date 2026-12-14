@@ -156,7 +156,27 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+The Shell prints:
+
+![](media/P_14.png)
+
+The phone page shows a set of direction buttons; hold one down and the car keeps moving, let go and it stops at once (the command callback does not print to the Shell, so just watch the car):
+
+| Action | Car |
+| --- | --- |
+| Press ↑ | Both wheels forward |
+| Press ↓ | Both wheels reverse |
+| Press ← | Pivots left |
+| Press → | Pivots right |
+| Release / press stop | Stops immediately |
+| Turn the phone's Wi-Fi off | Stops itself after 1.5 s |
+
+![](media/A14.gif)
+
+![](media/A14-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) Refresh the timer first; unknown values stop**
 
@@ -203,26 +223,6 @@ while True:
 ```
 
 The loop calls `server.handle()` and then checks elapsed time with `ticks_diff()`. Wi-Fi drops packets, phones lock, and people walk out of range — in those cases the release command may never reach the board. The timeout stops the car within 1.5 s instead of letting it run away; change `STOP_AFTER` to tune the protection.
-
-#### **8. Expected Behavior:**
-The Shell prints:
-
-![](media/P_14.png)
-
-The phone page shows a set of direction buttons; hold one down and the car keeps moving, let go and it stops at once (the command callback does not print to the Shell, so just watch the car):
-
-| Action | Car |
-| --- | --- |
-| Press ↑ | Both wheels forward |
-| Press ↓ | Both wheels reverse |
-| Press ← | Pivots left |
-| Press → | Pivots right |
-| Release / press stop | Stops immediately |
-| Turn the phone's Wi-Fi off | Stops itself after 1.5 s |
-
-![](media/A14.gif)
-
-![](media/A14-1.jpg)
 
 #### **9. Troubleshooting:**
 

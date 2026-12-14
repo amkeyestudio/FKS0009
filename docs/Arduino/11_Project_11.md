@@ -174,7 +174,25 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }   // Turn right: left
 void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle set to zero
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the serial port prints the startup message for the IR remote control car. Pressing a direction key prints:
+
+| Key | Serial | Car |
+| --- | --- | --- |
+| ↑ | Forward | Both wheels rotate forward at the same speed |
+| ↓ | Backward | Both wheels rotate in reverse at the same speed |
+| ← | Turn left | Left wheel reverses, right wheel goes forward — spin in place |
+| → | Turn right | Left wheel goes forward, right wheel reverses |
+| OK | Stop | Stops immediately |
+
+About 1.5 s after you release the key, the car stops by itself (nothing more is printed, because `stopCar()` is called silently in the timeout branch).
+
+![](media/A11.gif)
+
+![](media/C_11.png)
+
+#### **8. Code Explanation:**
 
 **(1) Two independent ifs in loop()**
 
@@ -228,24 +246,6 @@ unsigned long lastKeyTime = 0;  // Timestamp of the last valid key press
 ```
 
 `millis()` returns milliseconds since power-on as an `unsigned long`; using `int` would overflow negative after about 24 days. Infrared is one-way — a released remote, dead batteries, walking out of range and bright-light interference all look identical on the car: no more frames. 1.5 s balances a delay you can feel against how far the car can run. Holding a direction key also relies on it: each 108 ms frame resets the timer, so it never reaches 1500 ms.
-
-#### **8. Expected Behavior:**
-
-After power-on the serial port prints the startup message for the IR remote control car. Pressing a direction key prints:
-
-| Key | Serial | Car |
-| --- | --- | --- |
-| ↑ | Forward | Both wheels rotate forward at the same speed |
-| ↓ | Backward | Both wheels rotate in reverse at the same speed |
-| ← | Turn left | Left wheel reverses, right wheel goes forward — spin in place |
-| → | Turn right | Left wheel goes forward, right wheel reverses |
-| OK | Stop | Stops immediately |
-
-About 1.5 s after you release the key, the car stops by itself (nothing more is printed, because `stopCar()` is called silently in the timeout branch).
-
-![](media/A11.gif)
-
-![](media/C_11.png)
 
 #### **9. Troubleshooting:**
 

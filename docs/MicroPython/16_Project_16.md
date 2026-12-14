@@ -268,7 +268,29 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+The Shell prints `Soccer car ready` and the matrix shows the two square eyes (standby).
+
+| Action | Dot matrix | Web page |
+| --- | --- | --- |
+| Press an arrow | Unchanged (standby eyes) | Car moves |
+| Press **Carry** | Unchanged | Gripper opens, ready to cup the ball |
+| Press **Shoot** | Unchanged | Gripper closes, ball is squeezed out |
+| Press **Goal** | Smiley immediately, back to eyes after 3 s | Score +1, shows **Goal!** |
+| Press **Reset** | Unchanged | Score back to 0 |
+
+![](media/A16.gif)
+
+![](media/A16-1.jpg)
+
+How a match is actually played:
+
+1. Press **Carry** to open the gripper and cup the ball into it.
+2. Drive the ball in front of the goal with the arrows and line it up.
+3. Press **Shoot** and the gripper closes to squeeze the ball out.
+4. Once the ball crosses the goal line, press **Goal** to add a point and celebrate on the matrix.
+
+#### **8. Code Explanation:**
 
 **(1) Web: one request refreshes two fields, plus a poll each second**
 
@@ -365,28 +387,6 @@ while True:
 ```
 
 `server.handle()` must run every iteration or the page is dead. The other two jobs record an expiry time and check it in the loop: the timeout uses `ticks_diff()` since the last command, and the smile checks `smile_until`. Do not write `sleep(3)` to wait out the smile — for those three seconds every button on the page would be ignored. Clearing `smile_until` on expiry marks that no celebration is pending.
-
-#### **8. Expected Behavior:**
-The Shell prints `Soccer car ready` and the matrix shows the two square eyes (standby).
-
-| Action | Dot matrix | Web page |
-| --- | --- | --- |
-| Press an arrow | Unchanged (standby eyes) | Car moves |
-| Press **Carry** | Unchanged | Gripper opens, ready to cup the ball |
-| Press **Shoot** | Unchanged | Gripper closes, ball is squeezed out |
-| Press **Goal** | Smiley immediately, back to eyes after 3 s | Score +1, shows **Goal!** |
-| Press **Reset** | Unchanged | Score back to 0 |
-
-![](media/A16.gif)
-
-![](media/A16-1.jpg)
-
-How a match is actually played:
-
-1. Press **Carry** to open the gripper and cup the ball into it.
-2. Drive the ball in front of the goal with the arrows and line it up.
-3. Press **Shoot** and the gripper closes to squeeze the ball out.
-4. Once the ball crosses the goal line, press **Goal** to add a point and celebrate on the matrix.
 
 #### **9. Troubleshooting:**
 

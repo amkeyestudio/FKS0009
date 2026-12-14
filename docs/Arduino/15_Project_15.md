@@ -687,7 +687,30 @@ Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board doe
 
 **This lesson's project has two files**: `15_WiFi_MultiFunction.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
+
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_15.png)
+
+The phone page has four mode buttons at the top, with direction keys and pan-tilt and gripper controls below.
+
+| Mode | Dot matrix | Behavior |
+| --- | --- | --- |
+| Manual | Smiley | Drive with the direction keys; stops 1.5 s after release |
+| Line tracking | Screen off | Follows the line on its own; the page can still switch modes |
+| Obstacle avoidance | Exclamation mark | Stops at obstacles, looks left and right, then steers around |
+| Following | Heart | Follows your hand 30–50 cm in front |
+
+All four modes can be switched at any time; at the moment of switching the car stops briefly (the `stopMotor()` in `setMode()`), the pan-tilt recenters, and then it enters the new mode.
+
+**Screenshot of the web page:**
+
+![](media/A15-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) Take the pins back from hardware I2C before drawing**
 
@@ -821,29 +844,6 @@ void setMotor(int leftSpeed, int rightSpeed) {
 ```
 
 `setMotor()` writes two PWM values and leaves the direction pins alone, so its arguments must be positive; direction is decided by the `forward()`, `back()`, `left()` and `right()` wrappers. `driveLine()` takes signed speeds and sets direction itself — line following needs one wheel reversed to pivot on the spot, so it must accept negatives. This is not leftover code: the two modes have different needs. Both take left wheel first, so check which function you are calling before editing.
-
-#### **8. Expected Behavior:**
-
-After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
-
-With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
-
-![](media/C_15.png)
-
-The phone page has four mode buttons at the top, with direction keys and pan-tilt and gripper controls below.
-
-| Mode | Dot matrix | Behavior |
-| --- | --- | --- |
-| Manual | Smiley | Drive with the direction keys; stops 1.5 s after release |
-| Line tracking | Screen off | Follows the line on its own; the page can still switch modes |
-| Obstacle avoidance | Exclamation mark | Stops at obstacles, looks left and right, then steers around |
-| Following | Heart | Follows your hand 30–50 cm in front |
-
-All four modes can be switched at any time; at the moment of switching the car stops briefly (the `stopMotor()` in `setMode()`), the pan-tilt recenters, and then it enters the new mode.
-
-**Screenshot of the web page:**
-
-![](media/A15-1.jpg)
 
 #### **9. Troubleshooting:**
 

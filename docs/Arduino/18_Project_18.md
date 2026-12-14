@@ -337,7 +337,19 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 :class: note
 **This lesson's project has three files**: `18_Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+![](media/A18.gif)
+
+Tune in this order:
+
+1. **Tune KP first.** Set KD to 0 and raise KP from 0.2 until the car follows the line but weaves through bends.
+2. **Then add KD.** Raise it from 0.3 and watch whether the weaving settles. Too much KD makes the car shake — each correction is too violent, like a twitch.
+3. **Tune speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs off at bends, the speed has exceeded what the field of view can cover — back it off.
+
+Camera line tracking is far more sensitive to light than infrared. Floor reflections and shadow edges can both be mistaken for a line. Test under even incandescent light or natural daylight, not beside a window with strong glare.
+
+#### **8. Code Explanation:**
 
 **(1) offset has a value even when it is not trustworthy**
 
@@ -419,18 +431,6 @@ When all sensors lose the line, the code does not stop immediately: `lastError` 
 ```
 
 `sleep_ms(5)` sets a 200 Hz loop: too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period — change it and the constants need re-tuning.
-
-#### **8. Expected Behavior:**
-
-![](media/A18.gif)
-
-Tune in this order:
-
-1. **Tune KP first.** Set KD to 0 and raise KP from 0.2 until the car follows the line but weaves through bends.
-2. **Then add KD.** Raise it from 0.3 and watch whether the weaving settles. Too much KD makes the car shake — each correction is too violent, like a twitch.
-3. **Tune speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs off at bends, the speed has exceeded what the field of view can cover — back it off.
-
-Camera line tracking is far more sensitive to light than infrared. Floor reflections and shadow edges can both be mistaken for a line. Test under even incandescent light or natural daylight, not beside a window with strong glare.
 
 #### **9. Troubleshooting:**
 

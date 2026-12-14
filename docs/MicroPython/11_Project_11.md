@@ -116,7 +116,24 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and the `ir_rx/ folder` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the Shell prints `IR remote car ready`. Press the arrow keys:
+
+| Key | Shell output | Car |
+| --- | --- | --- |
+| ↑ | Forward | Both wheels forward at the same speed |
+| ↓ | Backward | Both wheels reverse at the same speed |
+| ← | Turn left | Left wheel reverse, right wheel forward, pivoting in place |
+| → | Turn right | Left wheel forward, right wheel reverse |
+| OK | Stop | Stops immediately |
+
+About 1.5 s after you let go the car stops by itself (the Shell does not print anything further, because `car.stop_motor()` is called silently in the timeout branch).
+
+![](media/A11.gif)
+
+![](media/P_11.png)
+
+#### **8. Code Explanation:**
 
 **(1) The callback only records the key**
 
@@ -172,23 +189,6 @@ When `key` is not `None`, the loop takes it and immediately resets it to `None`,
 ```
 
 Each iteration uses `ticks_diff()` to see how long since the last valid command; beyond `STOP_AFTER` (1500 ms) the car stops. A dead remote, an obstruction or walking out of range all look the same — no more keys — and this keeps the car from running away. `sleep_ms(10)` slows the loop enough to save power while staying responsive.
-
-#### **8. Expected Behavior:**
-After power-on the Shell prints `IR remote car ready`. Press the arrow keys:
-
-| Key | Shell output | Car |
-| --- | --- | --- |
-| ↑ | Forward | Both wheels forward at the same speed |
-| ↓ | Backward | Both wheels reverse at the same speed |
-| ← | Turn left | Left wheel reverse, right wheel forward, pivoting in place |
-| → | Turn right | Left wheel forward, right wheel reverse |
-| OK | Stop | Stops immediately |
-
-About 1.5 s after you let go the car stops by itself (the Shell does not print anything further, because `car.stop_motor()` is called silently in the timeout branch).
-
-![](media/A11.gif)
-
-![](media/P_11.png)
 
 #### **9. Troubleshooting:**
 

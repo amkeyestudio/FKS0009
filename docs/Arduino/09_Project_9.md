@@ -91,7 +91,19 @@ void loop() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+| Stage | Behavior |
+| --- | --- |
+| At power-on | Closes to 65°, fingers fully together |
+| 65° → 125° | Opens in about 0.9 s |
+| At 125° | Pauses for 0.5 s |
+| 125° → 65° | Closes in about 0.9 s |
+| Loop | Repeats continuously |
+
+![](media/A9.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Home at 65 degrees, not 0**
 
@@ -127,18 +139,6 @@ One degree per step, 15 ms apart, takes about 0.9 s for 60 degrees. The delay is
 ```
 
 The return is equally slow so the ball is not flicked out or missed. Gripping force comes from the servo's stall torque, not the commanded angle: writing 65 or 60 gives the same force once the ball is trapped. Pushing the angle lower only strips the gears. The half-second pauses at each end simply make the motion visible.
-
-#### **8. Expected Behavior:**
-
-| Stage | Behavior |
-| --- | --- |
-| At power-on | Closes to 65°, fingers fully together |
-| 65° → 125° | Opens in about 0.9 s |
-| At 125° | Pauses for 0.5 s |
-| 125° → 65° | Closes in about 0.9 s |
-| Loop | Repeats continuously |
-
-![](media/A9.gif)
 
 #### **9. Troubleshooting:**
 

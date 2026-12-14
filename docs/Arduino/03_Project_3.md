@@ -93,7 +93,16 @@ void loop() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+With the Serial Monitor open (baud rate 115200), a distance value is printed once per second in the form **Distance: XX cm**:
+
+- With nothing ahead or a distance beyond 300 cm, it shows **Distance: 0 cm**;
+- With a hand or a book moved in front of the car, the value follows the distance, falling as the object comes closer and rising as it moves away.
+
+![](media/C_03.png)
+
+#### **8. Code Explanation:**
 
 **(1) A 10 microsecond high pulse is the trigger**
 
@@ -132,15 +141,6 @@ The module emits eight 40 kHz pulses when Trig stays high for at least 10 micros
 ```
 
 The module is specified for 2-300 cm; values outside that range (a phantom distance with no echo, or 0.5 cm against a wall) are not trustworthy, so the code reports 0. The avoidance program in the next lesson must exclude 0 before treating it as an obstacle, or an empty road will trigger avoidance.
-
-#### **8. Expected Behavior:**
-
-With the Serial Monitor open (baud rate 115200), a distance value is printed once per second in the form **Distance: XX cm**:
-
-- With nothing ahead or a distance beyond 300 cm, it shows **Distance: 0 cm**;
-- With a hand or a book moved in front of the car, the value follows the distance, falling as the object comes closer and rising as it moves away.
-
-![](media/C_03.png)
 
 #### **9. Troubleshooting:**
 

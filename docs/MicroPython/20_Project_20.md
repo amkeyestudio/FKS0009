@@ -170,7 +170,31 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or simply display them on a phone or computer screen for the car to scan.
+
+> Search for "QR code generator" online and you will find plenty of free tools. Use whichever you like to generate the QR images you need (keep each code within about 10 characters).
+
+| FORWARD | BACKWARD |
+| --- | --- |
+| ![](media/qr_forward.png) | ![](media/qr_backward.png) |
+| LEFT | RIGHT |
+| ![](media/qr_left.png) | ![](media/qr_right.png) |
+
+After power-on the pan-tilt turns to 90° first, the matrix shows the eyes and the Shell prints `QR task cards ready`.
+
+| Card | Bytes | Action |
+| --- | :---: | --- |
+| `FORWARD` | 7 | Both wheels forward at the same speed for 1 s |
+| `BACKWARD` | 8 | Both wheels reversed at the same speed for 1 s |
+| `LEFT` | 4 | Left slow, right fast, arc to the left for 1 s |
+| `RIGHT` | 5 | Left fast, right slow, arc to the right for 1 s |
+
+![](media/A20-1.gif)
+
+![](media/A20-2.gif)
+
+#### **8. Code Explanation:**
 
 **(1) No card unlocks; the same card is skipped**
 
@@ -244,30 +268,6 @@ Cards store uppercase English such as `FORWARD`, but generation tools and pastin
 ```
 
 Inner 50 and outer 150 are **both positive and only different**, producing an arc rather than a pivot; pivoting on a narrow field tends to knock the ball away. Set `SPEED_TURN_IN` negative if you want a true spin. The printed `len(qr)` distinguishes 'correct content with a stray newline' from 'wrong content' — a hidden `\r` is hard to spot in printed text. Python's `len()` counts characters, which equal bytes for the four English cards (7 / 8 / 4 / 5); use `len(qr.encode())` for a Chinese card. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
-
-#### **8. Expected Behavior:**
-This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or simply display them on a phone or computer screen for the car to scan.
-
-> Search for "QR code generator" online and you will find plenty of free tools. Use whichever you like to generate the QR images you need (keep each code within about 10 characters).
-
-| FORWARD | BACKWARD |
-| --- | --- |
-| ![](media/qr_forward.png) | ![](media/qr_backward.png) |
-| LEFT | RIGHT |
-| ![](media/qr_left.png) | ![](media/qr_right.png) |
-
-After power-on the pan-tilt turns to 90° first, the matrix shows the eyes and the Shell prints `QR task cards ready`.
-
-| Card | Bytes | Action |
-| --- | :---: | --- |
-| `FORWARD` | 7 | Both wheels forward at the same speed for 1 s |
-| `BACKWARD` | 8 | Both wheels reversed at the same speed for 1 s |
-| `LEFT` | 4 | Left slow, right fast, arc to the left for 1 s |
-| `RIGHT` | 5 | Left fast, right slow, arc to the right for 1 s |
-
-![](media/A20-1.gif)
-
-![](media/A20-2.gif)
 
 #### **9. Troubleshooting:**
 

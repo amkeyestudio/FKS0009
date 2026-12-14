@@ -87,7 +87,22 @@ void loop() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the Serial Monitor prints a line every 200 ms; the five numbers correspond to the five sensors from left to right:
+
+```text
+A:0  B:0  C:1  D:0  E:0
+A:0  B:1  C:1  D:0  E:0
+A:0  B:1  C:0  D:1  E:0
+A:1  B:1  C:1  D:1  E:1
+```
+
+With the car on white paper all five read 0; with a finger or a piece of black tape under one sensor that position reads 1; with the whole row over a black line all five read 1.
+
+![](media/C_06.png)
+
+#### **8. Code Explanation:**
 
 **(1) The five channels are not in pin order**
 
@@ -130,21 +145,6 @@ PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must 
 ```
 
 `digitalReadAll()` fetches all eight pins in a single I2C transaction instead of five separate reads; P5-P7 are unused. An infrared pair over a black line reflects little light and the module outputs low, so 'line detected' reads as 0. Applying `!` makes 1 mean 'on the line' and keeps the rest of the logic readable.
-
-#### **8. Expected Behavior:**
-
-After power-on the Serial Monitor prints a line every 200 ms; the five numbers correspond to the five sensors from left to right:
-
-```text
-A:0  B:0  C:1  D:0  E:0
-A:0  B:1  C:1  D:0  E:0
-A:0  B:1  C:0  D:1  E:0
-A:1  B:1  C:1  D:1  E:1
-```
-
-With the car on white paper all five read 0; with a finger or a piece of black tape under one sensor that position reads 1; with the whole row over a black line all five read 1.
-
-![](media/C_06.png)
 
 #### **9. Troubleshooting:**
 

@@ -170,7 +170,12 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+> The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
+
+![](media/A19.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Do not stop instantly when the face is lost**
 
@@ -234,11 +239,6 @@ Face coordinates jitter by about +/-3 pixels even with a still person; `DEAD_ZON
 ```
 
 20 ms per iteration is 50 Hz, close to the face detector's frame rate; faster rereads the same frame, slower cannot follow a walking person. The skeleton matches lesson 18, but a lost line is searched for because a line does not move, whereas a lost person is stopped: chasing someone who walked away is unsafe.
-
-#### **8. Expected Behavior:**
-> The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
-
-![](media/A19.gif)
 
 #### **9. Troubleshooting:**
 

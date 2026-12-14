@@ -92,7 +92,33 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and the `ir_rx/ folder` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the Shell prints:
+
+```text
+IR receiver ready, point the remote at the front of the car
+```
+
+With the remote pointed at the front of the car, pressing an arrow key prints:
+
+```text
+Key code: 70 (0x46) Up
+Key code: 21 (0x15) Down
+Key code: 68 (0x44) Left
+Key code: 67 (0x43) Right
+Key code: 64 (0x40) OK / Stop
+```
+
+Holding **Up** down prints:
+
+```text
+Key code: 70 (0x46) Up
+(key held, further frames are not printed)
+```
+
+![](media/P_10.png)
+
+#### **8. Code Explanation:**
 
 **(1) Key codes belong to this remote**
 
@@ -142,32 +168,6 @@ while True:
 ```
 
 `NEC_8(Pin(48, Pin.IN), on_ir)` builds the receiver: the pin is an input and decoded results go to the callback. Key presses are interrupt-driven, so the main loop never polls — `sleep_ms(100)` is enough to keep the program alive.
-
-#### **8. Expected Behavior:**
-After power-on the Shell prints:
-
-```text
-IR receiver ready, point the remote at the front of the car
-```
-
-With the remote pointed at the front of the car, pressing an arrow key prints:
-
-```text
-Key code: 70 (0x46) Up
-Key code: 21 (0x15) Down
-Key code: 68 (0x44) Left
-Key code: 67 (0x43) Right
-Key code: 64 (0x40) OK / Stop
-```
-
-Holding **Up** down prints:
-
-```text
-Key code: 70 (0x46) Up
-(key held, further frames are not printed)
-```
-
-![](media/P_10.png)
 
 #### **9. Troubleshooting:**
 

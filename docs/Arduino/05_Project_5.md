@@ -285,7 +285,22 @@ void IIC_end() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+Four gestures made in front of the car produce four kinds of feedback:
+
+| Hand movement | Distance reading | Car behavior | Dot matrix |
+| --- | --- | --- | --- |
+| Held at 30–50 cm | 30–50 | Follows forward | Heart |
+| Held at 10–30 cm | 10–30 | Stops | Smiley |
+| Brought within 10 cm | Less than 10 | Backs up | Down arrow |
+| Hand removed | 0 or above 50 | Stops | Question mark |
+
+![](media/A5.gif)
+
+If the car surges forward as you move closer, first check whether the two ultrasonic wires are swapped: with Trig and Echo reversed, the reading stays at 0.
+
+#### **8. Code Explanation:**
 
 **(1) Three thresholds define four zones**
 
@@ -358,21 +373,6 @@ Right 105 and left 150 is deliberate: straight backup would run until the target
 ```
 
 Ten readings per second mean a target approaching at 1 m/s moves only 10 cm between readings, less than the narrowest zone, so the stop zone cannot be skipped. At 300 ms or more, a fast approach jumps from 'follow' straight to 'too close' and the stop zone never engages.
-
-#### **8. Expected Behavior:**
-
-Four gestures made in front of the car produce four kinds of feedback:
-
-| Hand movement | Distance reading | Car behavior | Dot matrix |
-| --- | --- | --- | --- |
-| Held at 30–50 cm | 30–50 | Follows forward | Heart |
-| Held at 10–30 cm | 10–30 | Stops | Smiley |
-| Brought within 10 cm | Less than 10 | Backs up | Down arrow |
-| Hand removed | 0 or above 50 | Stops | Question mark |
-
-![](media/A5.gif)
-
-If the car surges forward as you move closer, first check whether the two ultrasonic wires are swapped: with Trig and Echo reversed, the reading stays at 0.
 
 #### **9. Troubleshooting:**
 

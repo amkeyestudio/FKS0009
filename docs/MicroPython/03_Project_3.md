@@ -64,7 +64,15 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+With the Shell below Thonny open, one distance value is printed every second in the format **Distance: XX cm**:
+
+- When there is no obstacle directly ahead, or the distance is beyond 300 cm, it shows **Distance: 0 cm**;
+- When you move your hand or a book in front of the car, the value follows the distance: it gets smaller as the object comes closer and larger as it moves away.
+
+![](media/P_03.png)
+
+#### **8. Code Explanation:**
 
 **(1) Initialization tells the library which pins**
 
@@ -85,14 +93,6 @@ while True:
 ```
 
 Out-of-range readings (under 2 or over 300 cm) return 0 — the library prefers reporting invalid over inventing a number. Printed values fall into three groups: 0 means invalid (out of range, no echo, an absorbing surface very close), 2-300 is valid, and wildly varying numbers mean interference (slanted target, soft fabric absorbing sound, another ultrasonic sensor nearby). `time.sleep(1)` sets a one-second period — do not remove it, or overlapping pings scramble the numbers; use `time.sleep_ms(200)` for faster readings.
-
-#### **8. Expected Behavior:**
-With the Shell below Thonny open, one distance value is printed every second in the format **Distance: XX cm**:
-
-- When there is no obstacle directly ahead, or the distance is beyond 300 cm, it shows **Distance: 0 cm**;
-- When you move your hand or a book in front of the car, the value follows the distance: it gets smaller as the object comes closer and larger as it moves away.
-
-![](media/P_03.png)
 
 #### **9. Troubleshooting:**
 

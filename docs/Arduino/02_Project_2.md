@@ -289,7 +289,28 @@ void loop() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the car stops with a smiley on the display, then enters the loop after 1 second and runs through:
+
+1. Forward for 2 seconds (heart on the dot matrix);
+2. Stop for 0.5 seconds (smiley);
+3. Backward for 2 seconds (down arrow on the dot matrix);
+4. Stop for 0.5 seconds;
+5. Spot turn right for 1.5 seconds (left arrow on the dot matrix);
+6. Stop for 0.5 seconds;
+7. Spot turn left for 1.5 seconds (right arrow on the dot matrix);
+8. Stop for 1 second;
+9. Speed sweep: duty cycle 0→255→0, the car changes speed smoothly with it and the heart scrolls along;
+10. Stop for 2 seconds, then go back to step 1.
+
+The current action is printed to the serial port at the same time (115200). If the car completes a round of **forward — backward — right turn — left turn — speed sweep** with the dot matrix icon changing to match each action, everything is working.
+
+![](media/A2.gif)
+
+![](media/C_02.png)
+
+#### **8. Code Explanation:**
 
 **(1) driveMotors(): the sign sets direction, the absolute value sets PWM**
 
@@ -366,27 +387,6 @@ void spinLeft(int speed) {
 ```
 
 `duty` rises by 5 every 20 ms and reaches 255 in about a second; the deceleration loop just changes `+= 5` to `-= 5`. `duty % 20 == 0` makes the panel change frame only every 20 steps — without it, 51 iterations would roll the 16 frames more than three times and look like flicker. The modulo scrolling was explained in lesson 1; here it is simply wrapped in a function.
-
-#### **8. Expected Behavior:**
-
-After power-on the car stops with a smiley on the display, then enters the loop after 1 second and runs through:
-
-1. Forward for 2 seconds (heart on the dot matrix);
-2. Stop for 0.5 seconds (smiley);
-3. Backward for 2 seconds (down arrow on the dot matrix);
-4. Stop for 0.5 seconds;
-5. Spot turn right for 1.5 seconds (left arrow on the dot matrix);
-6. Stop for 0.5 seconds;
-7. Spot turn left for 1.5 seconds (right arrow on the dot matrix);
-8. Stop for 1 second;
-9. Speed sweep: duty cycle 0→255→0, the car changes speed smoothly with it and the heart scrolls along;
-10. Stop for 2 seconds, then go back to step 1.
-
-The current action is printed to the serial port at the same time (115200). If the car completes a round of **forward — backward — right turn — left turn — speed sweep** with the dot matrix icon changing to match each action, everything is working.
-
-![](media/A2.gif)
-
-![](media/C_02.png)
 
 #### **9. Troubleshooting:**
 

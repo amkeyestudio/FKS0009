@@ -322,7 +322,28 @@ Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (t
 
 **This project has two files**: `12_WiFi_DotMatrix.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the serial port prints: `Dot matrix display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
+
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_12.png)
+
+With the phone on the same Wi-Fi and that address opened in a browser, a dark page appears: an input box, a **Send to Dot Matrix** button and two lines of instructions below.
+
+| Input | Dot matrix behavior |
+| --- | --- |
+| `HI` | Centered and held still |
+| `LOVE` | Scrolls right to left, then leaves 16 blank columns before looping |
+
+![](media/A12.gif)
+
+**Screenshot of the web page:**
+
+![](media/A12-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) Font: five columns per character, uppercase only**
 
@@ -426,27 +447,6 @@ uint8_t getColumn(int idx) {
 ```
 
 A frame needs only 16 columns, so there is no need to build the whole sentence in memory: divide the global index by 6 to get the character and take the remainder for the column inside it. Both operations must appear together — using only one garbles the text. Column 5 is the gap and past-the-end indices return 0 (off). `renderStatic()` and `renderFrame()` merely assemble 16 columns for `matrix_display()`, explained in lesson 1.
-
-#### **8. Expected Behavior:**
-
-After power-on the serial port prints: `Dot matrix display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
-
-With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
-
-![](media/C_12.png)
-
-With the phone on the same Wi-Fi and that address opened in a browser, a dark page appears: an input box, a **Send to Dot Matrix** button and two lines of instructions below.
-
-| Input | Dot matrix behavior |
-| --- | --- |
-| `HI` | Centered and held still |
-| `LOVE` | Scrolls right to left, then leaves 16 blank columns before looping |
-
-![](media/A12.gif)
-
-**Screenshot of the web page:**
-
-![](media/A12-1.jpg)
 
 #### **9. Troubleshooting:**
 

@@ -223,7 +223,11 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+![](media/A17.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Three durations decide how far and how far around**
 
@@ -326,10 +330,6 @@ while True:
 ```
 
 Each pass calls `cam.read()` for the new frame and `cam.color()` for the result, accepting only red and yellow. `clearColor()` before the action is essential: the module keeps the previous result, so without clearing it the car repeats the same task after the ball is gone. During the two or three seconds of motion the module keeps sending frames, so `cam.flush()` discards the backlog — otherwise the first reading after the action is stale. A second `clearColor()` and a 2 s cool-down give the operator time to remove or replace the block.
-
-#### **8. Expected Behavior:**
-
-![](media/A17.gif)
 
 #### **9. Troubleshooting:**
 

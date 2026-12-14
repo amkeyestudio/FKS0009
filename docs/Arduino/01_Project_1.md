@@ -162,7 +162,19 @@ void IIC_end() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the panel clears first, then loops through the following rhythm:
+
+1. The heart is displayed for 3 seconds;
+2. The smiley is displayed for 2 seconds;
+3. The smiley scrolls to the left as a whole, one column every 150 ms; after 16 columns it returns to the original picture and the sequence restarts from step 1.
+
+If the heart and smiley light up clearly and the scrolling is continuous with no missing columns, the wiring and the font bitmaps are both correct.
+
+![](media/A1.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Font bitmaps: one byte per column, bit0 at the top**
 
@@ -264,7 +276,7 @@ void matrix_display(unsigned char matrix_value[]) {
 
 Three start/send/stop groups are three commands: `0x40` selects data-write mode with auto-increment, `0xC0` sets the write pointer to column 0, and `0x8A` turns the display on with a brightness level. The 16 bytes must follow `0xC0` in one continuous transfer; inserting another `IIC_start()` midway leaves only the first column lit. One frame is 19 bytes (about 1.4 ms), far below the eye's resolution, so the whole panel appears to light at once. `setup()` sends 16 zeros first to clear random power-on contents.
 
-#### **8.Drawing your own pattern: an online font bitmap tool**
+#### **9.Drawing your own pattern: an online font bitmap tool**
 
 - The 16 bytes in `heart[]` and `smile[]` were not calculated — they were clicked together in an online tool at [dotmatrixtool.com](http://dotmatrixtool.com/).
 - The middle is a 16×16 grid; under it are the `Generate` and `Clear` buttons, then a row of four drop-down boxes: `Width`, `Height`, `Byte Order` and `Endian`.
@@ -284,18 +296,6 @@ Two spots that commonly trip people up:
 - Don't drop the semicolon at the end of the array; without it the compile fails immediately.
 
 > The output generated in the third figure is exactly where `smile[]` in the code came from — use it to check your answer.
-
-#### **9. Expected Behavior:**
-
-After power-on the panel clears first, then loops through the following rhythm:
-
-1. The heart is displayed for 3 seconds;
-2. The smiley is displayed for 2 seconds;
-3. The smiley scrolls to the left as a whole, one column every 150 ms; after 16 columns it returns to the original picture and the sequence restarts from step 1.
-
-If the heart and smiley light up clearly and the scrolling is continuous with no missing columns, the wiring and the font bitmaps are both correct.
-
-![](media/A1.gif)
 
 #### **10. Troubleshooting:**
 

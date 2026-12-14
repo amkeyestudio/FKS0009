@@ -355,7 +355,20 @@ void IIC_end() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on, the pan-tilt returns to center, the dot matrix displays a heart and the car drives straight; each round prints **Distance ahead: XX cm** to the serial port:
+
+1. **No obstacle** (distance > 15 cm): keep going straight, heart on the dot matrix.
+2. **Obstacle ahead** (distance ≤ 15 cm): stop and flash the exclamation mark; swing the pan-tilt to one side, show the **look-left** icon and measure, then swing to the other side, show **look-right** and measure; compare the two distances, turn for 500 ms toward the side with more space, then recenter and carry straight on.
+
+If the car steers around an obstacle in front instead of pushing against it, and the dot matrix state changes along with the actions, it is running correctly.
+
+![](media/A4.gif)
+
+![](media/C_04.png)
+
+#### **8. Code Explanation:**
 
 **(1) The servo needs its own timer**
 
@@ -425,19 +438,6 @@ The body is identical to lesson 3 — pull low, 10 microsecond pulse, `pulseIn()
 ```
 
 Turn toward the larger reading at full speed 255; a tie falls to `else` (turn left), giving a definite behavior when both sides are blocked. With no encoder, the angle is estimated as speed multiplied by time: 500 ms at full speed is roughly 60-90 degrees. Low battery or a slippery floor reduces the angle; increase the time if the turn falls short.
-
-#### **8. Expected Behavior:**
-
-After power-on, the pan-tilt returns to center, the dot matrix displays a heart and the car drives straight; each round prints **Distance ahead: XX cm** to the serial port:
-
-1. **No obstacle** (distance > 15 cm): keep going straight, heart on the dot matrix.
-2. **Obstacle ahead** (distance ≤ 15 cm): stop and flash the exclamation mark; swing the pan-tilt to one side, show the **look-left** icon and measure, then swing to the other side, show **look-right** and measure; compare the two distances, turn for 500 ms toward the side with more space, then recenter and carry straight on.
-
-If the car steers around an obstacle in front instead of pushing against it, and the dot matrix state changes along with the actions, it is running correctly.
-
-![](media/A4.gif)
-
-![](media/C_04.png)
 
 #### **9. Troubleshooting:**
 

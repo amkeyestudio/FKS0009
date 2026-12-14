@@ -83,7 +83,18 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload the board-level library `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise `from mini_tracked_tank_robot import ...` will raise `ImportError`. Every lesson after this one uses it as well.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the dot matrix clears first, then cycles through the following rhythm:
+
+1. The heart pattern is displayed for 3 seconds;
+2. The smiley pattern is displayed for 2 seconds;
+3. The smiley pattern scrolls to the left as a whole, moving one column every 150 ms; after 16 columns it returns to the original image, and then the sequence restarts from step 1.
+
+If the heart and the smiley are clearly lit and the scrolling is continuous without missing columns, the wiring and the font bitmaps are both correct.
+
+![](media/A1.gif)
+
+#### **8. Code Explanation:**
 
 **(1) bytes() stores the bitmap**
 
@@ -123,7 +134,7 @@ Power-on display memory is random, so `car.Matrix_clear()` sends 16 zeros first 
 
 `smile[i:]` takes from byte i to the end and `smile[:i]` takes the first i bytes; concatenated, they shift the picture left by i columns. i runs 0 to 15, so after 16 steps the image wraps to itself with no gap. Slices of `bytes` are still `bytes`, so the result can go straight to `Matrix_display()`. Use `time.sleep_ms(150)` rather than `sleep(0.15)` — the millisecond version avoids floating point and saves resources.
 
-#### **8. Drawing Your Own Pattern: Online Font Bitmap Generator**
+#### **9. Drawing Your Own Pattern: Online Font Bitmap Generator**
 
 The 16 bytes in `heart` and `smile` are not calculated by hand; they are clicked out in an online tool. Address: [dotmatrixtool.com](http://dotmatrixtool.com/).
 
@@ -146,17 +157,6 @@ This default of **column major + little endian** happens to be exactly the forma
 Copy these 16 bytes into `smile = bytes([...])` in the code and run it again; the dot matrix now displays the picture you drew.
 
 > The tool outputs C-language `const uint8_t data[]` format, which must be rewritten as `bytes([...])` in MicroPython: **copy only the 16 bytes inside the square brackets**, wrap them with `bytes([` and `])`, and keep the comma separators as they are.
-
-#### **9. Expected Behavior:**
-After power-on the dot matrix clears first, then cycles through the following rhythm:
-
-1. The heart pattern is displayed for 3 seconds;
-2. The smiley pattern is displayed for 2 seconds;
-3. The smiley pattern scrolls to the left as a whole, moving one column every 150 ms; after 16 columns it returns to the original image, and then the sequence restarts from step 1.
-
-If the heart and the smiley are clearly lit and the scrolling is continuous without missing columns, the wiring and the font bitmaps are both correct.
-
-![](media/A1.gif)
 
 #### **10. Troubleshooting:**
 

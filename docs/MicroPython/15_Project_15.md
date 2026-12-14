@@ -425,7 +425,25 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+The Shell prints:
+
+![](media/P_15.png)
+
+The phone page has four mode buttons along the top and the arrow, pan and gripper buttons below.
+
+| Mode | Dot matrix | Behavior |
+| --- | --- | --- |
+| Manual | Smiley | Drive with the arrows, stops 1.5 s after release |
+| Line following | Screen off | Follows the line by itself, modes can still be switched from the page |
+| Avoidance | Exclamation mark | Stops at an obstacle, looks left and right, then goes around |
+| Following | Heart | Follows your hand at 30 to 50 cm |
+
+All four modes can be switched at any time, and the car stops briefly at the moment of switching (`car.stop_motor()` inside `set_mode()`), recenters the pan-tilt and then enters the new mode.
+
+![](media/A15-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) IO8/IO9 are shared — hand the bus back**
 
@@ -558,24 +576,6 @@ while True:
 ```
 
 Every loop starts with `server.handle()` and then runs exactly one of line, avoidance and follow according to `mode`. Manual mode has no function: the final timeout branch stops the car after `MANUAL_TIMEOUT` without a command, as in lesson 14. When a callback changes `mode`, the next iteration naturally runs the new logic.
-
-#### **8. Expected Behavior:**
-The Shell prints:
-
-![](media/P_15.png)
-
-The phone page has four mode buttons along the top and the arrow, pan and gripper buttons below.
-
-| Mode | Dot matrix | Behavior |
-| --- | --- | --- |
-| Manual | Smiley | Drive with the arrows, stops 1.5 s after release |
-| Line following | Screen off | Follows the line by itself, modes can still be switched from the page |
-| Avoidance | Exclamation mark | Stops at an obstacle, looks left and right, then goes around |
-| Following | Heart | Follows your hand at 30 to 50 cm |
-
-All four modes can be switched at any time, and the car stops briefly at the moment of switching (`car.stop_motor()` inside `set_mode()`), recenters the pan-tilt and then enters the new mode.
-
-![](media/A15-1.jpg)
 
 #### **9. Troubleshooting:**
 

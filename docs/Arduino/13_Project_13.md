@@ -156,7 +156,30 @@ Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (t
 
 **This project has two files**: `13_WiFi_Connection.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
+
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_13.png)
+
+With that address opened on the phone, the page shows:
+
+| Action | Result |
+| --- | --- |
+| Tap **Left 180°** | Pan-tilt turns left and the angle on the page becomes 180 |
+| Tap **Center 90°** | Pan-tilt returns to straight ahead |
+| Tap **Right 0°** | Pan-tilt turns right |
+| Tap **Measure distance** | The value changes from `--` to the current distance (cm) |
+
+![](media/A13.gif)
+
+**Screenshot of the web page:**
+
+![](media/A13-1.jpg)
+
+#### **8. Code Explanation:**
 
 **(1) Home page: serve from Flash and declare the charset**
 
@@ -207,29 +230,6 @@ void loop() {
 ```
 
 This line listens on port 80, looks up the route and calls the callback. It must run every iteration: adding `delay(1000)` would freeze the page for a second. Lessons 14 and 15 add motor control and state machines around it, but `handleClient()` always comes first.
-
-#### **8. Expected Behavior:**
-
-After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
-
-With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
-
-![](media/C_13.png)
-
-With that address opened on the phone, the page shows:
-
-| Action | Result |
-| --- | --- |
-| Tap **Left 180°** | Pan-tilt turns left and the angle on the page becomes 180 |
-| Tap **Center 90°** | Pan-tilt returns to straight ahead |
-| Tap **Right 0°** | Pan-tilt turns right |
-| Tap **Measure distance** | The value changes from `--` to the current distance (cm) |
-
-![](media/A13.gif)
-
-**Screenshot of the web page:**
-
-![](media/A13-1.jpg)
 
 #### **9. Troubleshooting:**
 

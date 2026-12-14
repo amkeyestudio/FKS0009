@@ -131,7 +131,19 @@ while True:
 :class: note
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+After power-on the pan-tilt returns to center, the dot matrix shows a heart, the car drives straight, and the Shell prints **Front distance: XX cm** every round:
+
+1. **No obstacle** (distance > 15 cm): keep driving straight, heart on the dot matrix.
+2. **Obstacle detected** (distance ≤ 15 cm): stop, the exclamation mark flashes on the dot matrix; the pan-tilt first turns to one side, the dot matrix shows the **look-left** icon and a distance is measured, then it turns to the other side, shows the **look-right** icon and measures again; after comparing the two distances it turns for 500 ms toward the side with more space, then returns to center and continues straight.
+
+If the car can go around the obstacle ahead and does not keep pushing against it, and the dot matrix state changes with each action, it is working correctly.
+
+![](media/A4.gif)
+
+![](media/P_04.png)
+
+#### **8. Code Explanation:**
 
 **(1) `0 < distance` filters invalid readings**
 
@@ -179,18 +191,6 @@ while True:
 ```
 
 Whichever side has the larger reading is clearer, so `car.right(255, 255)` or `car.left(255, 255)` pivots at full speed for 500 ms; a longer time turns further. A tie falls to `else` and turns left, giving a definite behavior when both sides are blocked. The `sleep_ms(100)` at the end of the loop sets the measuring rhythm.
-
-#### **8. Expected Behavior:**
-After power-on the pan-tilt returns to center, the dot matrix shows a heart, the car drives straight, and the Shell prints **Front distance: XX cm** every round:
-
-1. **No obstacle** (distance > 15 cm): keep driving straight, heart on the dot matrix.
-2. **Obstacle detected** (distance ≤ 15 cm): stop, the exclamation mark flashes on the dot matrix; the pan-tilt first turns to one side, the dot matrix shows the **look-left** icon and a distance is measured, then it turns to the other side, shows the **look-right** icon and measures again; after comparing the two distances it turns for 500 ms toward the side with more space, then returns to center and continues straight.
-
-If the car can go around the obstacle ahead and does not keep pushing against it, and the dot matrix state changes with each action, it is working correctly.
-
-![](media/A4.gif)
-
-![](media/P_04.png)
 
 #### **9. Troubleshooting:**
 

@@ -89,7 +89,19 @@ void loop() {
 }
 ```
 
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+| Stage | Behavior |
+| --- | --- |
+| At power-on | Snaps to 0° (facing right), settles after a slight jitter |
+| 0° → 180° | Sweeps in about 2.7 s, the ultrasonic sensor moving from right to left |
+| At 180° | Pauses for 0.5 s |
+| 180° → 0° | Sweeps back in the same 2.7 s |
+| Loop | Repeats continuously |
+
+![](media/A8.gif)
+
+#### **8. Code Explanation:**
 
 **(1) Reserve four timers for the servo library**
 
@@ -136,18 +148,6 @@ ESP32 PWM comes from hardware timers; the servo needs 50 Hz and the motors 1 kHz
 ```
 
 A direct `write(180)` makes the servo rush to the target and the pan, loaded with the ultrasonic sensor, shakes the bracket. One degree per step with 15 ms between commands takes about 2.7 s and looks steady. Below 10 ms the servo cannot keep up and judders — the delay changes how often you command it, not the motor's real speed. The half-second pauses at each end let the last step finish and the shaking settle; the return sweep is symmetric.
-
-#### **8. Expected Behavior:**
-
-| Stage | Behavior |
-| --- | --- |
-| At power-on | Snaps to 0° (facing right), settles after a slight jitter |
-| 0° → 180° | Sweeps in about 2.7 s, the ultrasonic sensor moving from right to left |
-| At 180° | Pauses for 0.5 s |
-| 180° → 0° | Sweeps back in the same 2.7 s |
-| Loop | Repeats continuously |
-
-![](media/A8.gif)
 
 #### **9. Troubleshooting:**
 

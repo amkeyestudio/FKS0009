@@ -362,7 +362,36 @@ Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board doe
 
 **This lesson's project has two files**: `16_Soccer_Robot.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
 :::
-#### **7. Code Explanation:**
+#### **7. Expected Behavior:**
+
+After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
+
+With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
+
+![](media/C_16.png)
+
+| Action | Dot matrix | Web page |
+| --- | --- | --- |
+| Press a direction key | Unchanged (standby eyes) | Car moves |
+| Press **Carry** | Unchanged | Gripper opens, ready to pocket the ball |
+| Press **Shoot** | Unchanged | Gripper closes, ball is squeezed out |
+| Press **Goal** | Instantly shows a smiley, back to eyes after 3 s | Score +1, displays **Goal!** |
+| Press **Reset** | Unchanged | Score returns to 0 |
+
+![](media/A16.gif)
+
+**Screenshot of the web page:**
+
+![](media/A16-1.jpg)
+
+How the match is actually played:
+
+1. **Carry** opens the gripper to pocket the ball.
+2. Use the direction keys to bring the ball in front of the goal and line it up.
+3. Press **Shoot** to close the gripper and squeeze the ball out.
+4. Once the ball crosses the line, press **Goal** to add a point and celebrate on the dot matrix.
+
+#### **8. Code Explanation:**
 
 **(1) Two routes: actions and status are separate**
 
@@ -433,35 +462,6 @@ One refresh sends 19 bytes with three level changes per bit — over four hundre
 ```
 
 `celebrate()` sets `smileUntil = millis() + 3000` and `loop()` checks it. Using `delay(3000)` would stop `handleClient()` for three seconds, freezing the page and ignoring the teammate's next shot. After expiry, zeroing `smileUntil` marks 'no celebration pending' so it is not checked again. Timeout, request handling and smile expiry are three peer tasks; none blocks the others.
-
-#### **8. Expected Behavior:**
-
-After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
-
-With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
-
-![](media/C_16.png)
-
-| Action | Dot matrix | Web page |
-| --- | --- | --- |
-| Press a direction key | Unchanged (standby eyes) | Car moves |
-| Press **Carry** | Unchanged | Gripper opens, ready to pocket the ball |
-| Press **Shoot** | Unchanged | Gripper closes, ball is squeezed out |
-| Press **Goal** | Instantly shows a smiley, back to eyes after 3 s | Score +1, displays **Goal!** |
-| Press **Reset** | Unchanged | Score returns to 0 |
-
-![](media/A16.gif)
-
-**Screenshot of the web page:**
-
-![](media/A16-1.jpg)
-
-How the match is actually played:
-
-1. **Carry** opens the gripper to pocket the ball.
-2. Use the direction keys to bring the ball in front of the goal and line it up.
-3. Press **Shoot** to close the gripper and squeeze the ball out.
-4. Once the ball crosses the line, press **Goal** to add a point and celebrate on the dot matrix.
 
 #### **9. Troubleshooting:**
 
