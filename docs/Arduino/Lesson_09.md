@@ -348,7 +348,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 
 :::{admonition} Note
 :class: note
-**This lesson's project has three files**: `17_Color_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+**This lesson's project has three files**: `Color_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
 ##### **9.3.3 Flowchart:**
@@ -734,7 +734,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 
 :::{admonition} Note
 :class: note
-**This lesson's project has three files**: `18_Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+**This lesson's project has three files**: `Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
 ##### **9.4.3 Flowchart:**
@@ -1108,7 +1108,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 
 :::{admonition} Note
 :class: note
-**This lesson's project has three files**: `19_Face_Following.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+**This lesson's project has three files**: `Face_Following.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
 ##### **9.5.3 Flowchart:**
@@ -1530,7 +1530,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 
 :::{admonition} Note
 :class: note
-**This lesson's project has three files**: `20_QR_Code_Tasks.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+**This lesson's project has three files**: `QR_Code_Tasks.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
 ##### **9.6.3 Flowchart:**

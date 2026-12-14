@@ -6,7 +6,7 @@ Resource package: [MicroPython Resources](./MicroPython_Resource.7z)
 
 After extraction there are two folders:
 
-- `micropython_code/`: the sample programs for the 20 lessons, such as `01_LED_Dot_Matrix.py` and `02_Motor_Driving.py`.
+- `micropython_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_09`, e.g. `Lesson_01/LED_Dot_Matrix.py`.
 - `micropython_libraries/`: the board-level libraries; see the board-level library section below for the list and usage.
 ![](media/P1.png)
 
@@ -124,9 +124,9 @@ Board-level libraries for the Mini Tracked Tank Robot. The files must first be c
 | File | Purpose | Lessons used |
 | --- | --- | --- |
 | `mini_tracked_tank_robot.py` | Motor, pan-tilt/gripper servo, dot matrix, line tracking, and ultrasonic drivers | All |
-| `mini_tracked_tank_robot_web.py` | Minimal HTTP server (non-blocking, so the main loop can drive the car at the same time) | 12 ~ 16 |
-| `aicam.py` | Serial driver for the AI vision module | 17 ~ 20 |
-| `ir_rx/` | Infrared NEC decoding (Peter Hinch, MIT license) | 10, 11 |
+| `mini_tracked_tank_robot_web.py` | Minimal HTTP server (non-blocking, so the main loop can drive the car at the same time) | Lessons 1, 2, 5, 6, 8 |
+| `aicam.py` | Serial driver for the AI vision module | Lesson 9 |
+| `ir_rx/` | Infrared NEC decoding (Peter Hinch, MIT license) | Lesson 7 |
 
 How to copy: in the **Files** panel on the left of Thonny, enter the `lib` directory on the board, then right-click and upload the files and folders listed above.
 

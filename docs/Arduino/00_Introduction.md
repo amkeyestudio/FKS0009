@@ -6,7 +6,7 @@ Resource pack: [Arduino Resources](./Arduino_Resource.7z)
 
 Unzip the download and you will find two folders:
 
-- `arduino_code/`: sample programs for all 20 lessons, named by lesson number, such as `01_LED_Dot_Matrix` and `02_Motor_Driving`.
+- `arduino_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_09`, e.g. `Lesson_01/LED_Dot_Matrix/LED_Dot_Matrix.ino`.
 - `arduino_libraries/`: the third-party libraries the course depends on; see the library installation section below.
 ![](media/a1.png)
 
