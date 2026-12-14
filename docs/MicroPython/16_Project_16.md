@@ -17,6 +17,7 @@ Components used in this lesson:
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
 | Large mechanical gripper launcher set (one left, one right) ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
 | ![](../media/kit_07.png) | ![](media/wifi.png) |  |
+
 **⚠️Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -57,7 +58,6 @@ The page sends commands, the board executes them and reports the score and the e
 ![](media/soccer_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import network
@@ -264,6 +264,10 @@ while True:
         show_face(FACE_EYES)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) Web: one request refreshes two fields, plus a poll each second**

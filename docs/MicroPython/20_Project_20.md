@@ -64,7 +64,6 @@ Each round does three things only: read the card, decide whether it is a new car
 ![](media/qr_task_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import time
@@ -167,6 +166,10 @@ while True:
     time.sleep_ms(20)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) No card unlocks; the same card is skipped**

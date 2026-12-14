@@ -15,6 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | 8×16 LED dot matrix display ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
+
 **⚠️The motors are installed on the chassis at the factory; Chapter 2 only stacks the expansion board onto the controller. This table is for reference only, so there is no need to disassemble anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -47,7 +48,6 @@ The speed is signed; a single branch decides both the direction pin and the duty
 ![](media/motor_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -138,6 +138,10 @@ while True:
     time.sleep(2)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) Every action needs its own stop**

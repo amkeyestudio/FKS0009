@@ -76,7 +76,6 @@ Once a color is recognized the eight steps run in sequence, five on the way out 
 ![](media/color_pick_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 import time
@@ -220,6 +219,10 @@ while True:
     time.sleep(2)               # Cool down for 2 seconds before looking for the next target
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) Three durations decide how far and how far around**

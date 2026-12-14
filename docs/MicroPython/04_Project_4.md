@@ -15,6 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_05.png) | ![](../media/kit_13.png) | ![](../media/kit_04.png) |
 | Mini Tracked Tank Robot bottom assembly ×1 | 8×16 LED dot matrix display ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_02.png) | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
+
 **⚠️These components were already installed on the car in Chapter 2. This table is for reference only, so there is no need to remove and reinstall them; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -53,7 +54,6 @@ The main loop has only one decision chain: first measure ahead, and if it is far
 ![](media/avoid_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -127,6 +127,10 @@ while True:
     time.sleep_ms(100)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) `0 < distance` filters invalid readings**

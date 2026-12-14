@@ -60,7 +60,6 @@ Having a line and not having one are two completely different paths; which one y
 ![](media/camera_line_flow.png)
 
 #### **6. Test Code:**
-> **This lesson's project has three files**: `18_Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 
 ```cpp
 #include "AiCam.h"  // Vision module driver
@@ -334,6 +333,10 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }   // Turn right: left
 void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle to zero
 ```
 
+:::{admonition} Note
+:class: note
+**This lesson's project has three files**: `18_Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+:::
 #### **7. Code Explanation:**
 
 **(1) offset has a value even when it is not trustworthy**

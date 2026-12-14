@@ -13,6 +13,7 @@ Components used in this lesson:
 | ![](../media/kit_02.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_39.png) |
+
 **⚠️This lesson adds no new components; everything was already installed in Chapter 2, so nothing needs to be removed. The wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -42,7 +43,6 @@ The five-bit code `state` is the fork in the whole program; look at this diagram
 ![](media/track_car_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -118,6 +118,10 @@ while True:
     time.sleep_ms(5)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) Pack five channels into a byte; clear the timer on line**

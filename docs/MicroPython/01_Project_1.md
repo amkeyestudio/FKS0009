@@ -15,6 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_06.png) | ![](../media/kit_10.png) |
 | ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_04.png) |
+
 **⚠️The dot matrix was already installed in Chapter 2. This table is for reference only, so there is no need to remove it; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -44,7 +45,6 @@ Sending one frame takes four steps: initialize the dot matrix, clear the screen,
 ![](media/matrix_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload the board-level library `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise `from mini_tracked_tank_robot import ...` will raise `ImportError`. Every lesson after this one uses it as well.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -79,6 +79,10 @@ while True:
         time.sleep_ms(150)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload the board-level library `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise `from mini_tracked_tank_robot import ...` will raise `ImportError`. Every lesson after this one uses it as well.
+:::
 #### **7. Code Explanation:**
 
 **(1) bytes() stores the bitmap**

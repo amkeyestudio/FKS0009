@@ -15,6 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_08.png) | ![](../media/kit_13.png) |
 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
+
 **⚠️The gripper was already installed in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
 #### **3. Parameters:**
 | Item | Parameter |

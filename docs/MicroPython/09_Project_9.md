@@ -15,6 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_08.png) | ![](../media/kit_13.png) |
 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
+
 **⚠️The gripper was already fitted in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -47,7 +48,6 @@ The gripper has no branches, just a four-beat cycle: open, wait, close, wait. Th
 ![](media/gripper_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -82,6 +82,10 @@ while True:
     time.sleep_ms(500)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) Hold the other parts; park the claw at 65 degrees**

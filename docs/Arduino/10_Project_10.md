@@ -15,6 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) |
 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
+
 **⚠️The IR receiver is already mounted on the expansion board; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
 #### **3. Parameters:**
 | Item | Parameter |

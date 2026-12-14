@@ -15,6 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
 | 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
 | ![](../media/kit_39.png) | ![](media/wifi.png) |  |
+
 **⚠️All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
 #### **3. Parameters:**
 | Item | Parameter |
@@ -55,11 +56,6 @@ The main loop dispatches by mode; `carMode` decides which of the four is running
 ![](media/multi_mode_flow.png)
 
 #### **6. Test Code:**
-> **Change one thing before uploading**: replace `ssid` and `password` below with your own Wi-Fi name and password, or the connection will fail.
->
-> Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board does not support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser cannot open the board's IP address.
-
-> **This lesson's project has two files**: `15_WiFi_MultiFunction.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
 
 ```cpp
 #include <WiFi.h>
@@ -683,6 +679,14 @@ void loop() {
 }
 ```
 
+:::{admonition} Note
+:class: note
+**Change one thing before uploading**: replace `ssid` and `password` below with your own Wi-Fi name and password, or the connection will fail.
+
+Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board does not support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser cannot open the board's IP address.
+
+**This lesson's project has two files**: `15_WiFi_MultiFunction.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
+:::
 #### **7. Code Explanation:**
 
 **(1) Take the pins back from hardware I2C before drawing**

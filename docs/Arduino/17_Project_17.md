@@ -75,7 +75,6 @@ The eight actions after a color is recognized run in order, five on the outbound
 ![](media/color_pick_flow.png)
 
 #### **6. Test Code:**
-> **This lesson's project has three files**: `17_Color_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 
 ```cpp
 #include <ESP32Servo.h>
@@ -395,6 +394,10 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }   // Turn right: left
 void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle to zero
 ```
 
+:::{admonition} Note
+:class: note
+**This lesson's project has three files**: `17_Color_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+:::
 #### **7. Code Explanation:**
 
 **(1) The vision module only reports a color**

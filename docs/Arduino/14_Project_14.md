@@ -15,6 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | ESP32-S3 development board ×1 | 2.4 GHz wireless router or phone hotspot ×1 |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |
+
 **⚠️All parts were installed back in Chapter 2; this table is for reference only — there is nothing to take apart. The wiring notes below only show how the connections are made, for reference; no assembly or disassembly is required. For the complete parts list, see 1.4 Kit Parts List.**
 #### **3. Parameters:**
 | Item | Parameter |
@@ -45,11 +46,6 @@ Between a finger touching the screen and the wheels turning, the signal passes t
 ![](media/wifi_car_flow.png)
 
 #### **6. Test Code:**
-> **Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` below with your own Wi-Fi name and password — otherwise it won't connect.
->
-> Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
-
-> **This project has two files**: `14_WiFi_Car_Control.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
 
 ```cpp
 #include <WiFi.h>
@@ -180,6 +176,14 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }
 void stopCar()             { driveMotors(0, 0); }
 ```
 
+:::{admonition} Note
+:class: note
+**Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` below with your own Wi-Fi name and password — otherwise it won't connect.
+
+Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
+
+**This project has two files**: `14_WiFi_Car_Control.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
+:::
 #### **7. Code Explanation:**
 
 **(1) One endpoint for five actions**

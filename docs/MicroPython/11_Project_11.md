@@ -15,6 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_12.png) | ![](../media/ir_receiver.png) | ![](../media/kit_04.png) |
 | ESP32-S3 development board ×1 | Mini Tracked Tank Robot bottom assembly ×1 |  |
 | ![](../media/kit_03.png) | ![](../media/kit_02.png) |  |
+
 **⚠️Everything here was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **3. Parameters:**
@@ -42,7 +43,6 @@ The main loop does two things: handle a command if there is one, and check the t
 ![](media/ir_car_flow.png)
 
 #### **6. Test Code:**
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and the `ir_rx/ folder` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 
 ```python
 from machine import Pin
@@ -112,6 +112,10 @@ while True:
     time.sleep_ms(10)
 ```
 
+:::{admonition} Note
+:class: note
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and the `ir_rx/ folder` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+:::
 #### **7. Code Explanation:**
 
 **(1) The callback only records the key**
