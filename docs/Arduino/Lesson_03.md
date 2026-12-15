@@ -130,7 +130,7 @@ The module emits eight 40 kHz pulses when Trig stays high for at least 10 micros
 
 `pulseIn()` waits for Echo to go high, then counts how many microseconds it stays high; with no echo it returns 0 after a one-second timeout. That wait is blocking — with nothing ahead, the main loop stalls for a full second. Sound travels about 0.034 cm per microsecond, but the wave makes a round trip, so multiply and then divide by 2 for the one-way distance (10 cm is about 588 microseconds).
 
-**(3) Out-of-range readings become 0 — exclude it next lesson**
+**(3) Out-of-range readings become 0 — Experiment 2 must exclude them**
 
 ```cpp
   // Measuring range 2~300 cm, set 0 if out of range
@@ -139,7 +139,7 @@ The module emits eight 40 kHz pulses when Trig stays high for at least 10 micros
   }
 ```
 
-The module is specified for 2-300 cm; values outside that range (a phantom distance with no echo, or 0.5 cm against a wall) are not trustworthy, so the code reports 0. The avoidance program in the next lesson must exclude 0 before treating it as an obstacle, or an empty road will trigger avoidance.
+The module is specified for 2-300 cm; values outside that range (a phantom distance with no echo, or 0.5 cm against a wall) are not trustworthy, so the code reports 0. The avoidance program in Experiment 2 must exclude 0 before treating it as an obstacle, or an empty road will trigger avoidance.
 
 
 #### **3.4 Experiment 2: Ultrasonic Obstacle Avoidance**

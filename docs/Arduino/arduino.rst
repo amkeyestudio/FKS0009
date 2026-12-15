@@ -17,7 +17,7 @@
     00_Introduction
 
 
-4.5 Lessons
+4.6 Lessons
 -----------------------------
 
 

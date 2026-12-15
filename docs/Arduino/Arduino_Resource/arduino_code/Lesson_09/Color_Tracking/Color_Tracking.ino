@@ -8,8 +8,8 @@
 #define MOTOR_BEN 41  // Channel B speed: right wheel
 
 // ===== Servo pins =====
-#define CLAW_SERVO_PIN 11  // Gripper servo, Lesson 9
-#define PAN_SERVO_PIN  42  // Pan-tilt servo, Lesson 8
+#define CLAW_SERVO_PIN 11  // Claw servo on IO11
+#define PAN_SERVO_PIN  42  // Pan-tilt servo on IO42
 
 // ===== Vision module serial port =====
 // Controller RX <- module TX, controller TX -> module RX, common ground required

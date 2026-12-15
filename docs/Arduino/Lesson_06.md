@@ -195,7 +195,7 @@ const char* WIFI_PASS = "Your WiFi password";
 #define MOTOR_BEN 41  // Channel B speed: right wheel
 
 // ===== Gripper servo =====
-#define CLAW_SERVO_PIN 11  // Gripper servo, same as Lesson 9
+#define CLAW_SERVO_PIN 11  // Claw servo on IO11
 
 // ===== Dot matrix pins =====
 #define CLK_Pin 9  // Clock, connect to module CLK

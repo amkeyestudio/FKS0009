@@ -568,7 +568,7 @@ Between a finger touching the screen and the wheels turning, the signal passes t
   });
 ```
 
-Instead of one path per direction, everything goes to `/cmd` with parameter `d`: `f` forward, `b` backward, `l` left, `r` right, anything else stop. Lesson 5 used one path per feature; here actions are numerous and each is a single line, so one entry point is simpler. The page uses asynchronous `fetch` GET requests and swallows errors, so a dropped network packet never freezes the UI.
+Instead of one path per direction, everything goes to `/cmd` with parameter `d`: `f` forward, `b` backward, `l` left, `r` right, anything else stop. An earlier Wi-Fi page used one path per feature; here actions are numerous and each is a single line, so one entry point is simpler. The page uses asynchronous `fetch` GET requests and swallows errors, so a dropped network packet never freezes the UI.
 
 **(2) lastCmdTime is refreshed before the branches**
 
@@ -578,7 +578,7 @@ void runCmd(String d) {
   lastCmdTime = millis();   // Refresh the timeout timer
 ```
 
-The assignment sits before the first `if`, so any `d` counts as 'the phone is still connected', including stop and unknown letters. This is the opposite of Lesson 7's infrared car: there, pressing an unassigned key was a mis-press and did not extend the timeout; here the buttons are fixed, so a request proves the phone is connected.
+The assignment sits before the first `if`, so any `d` counts as 'the phone is still connected', including stop and unknown letters. With an infrared remote, an unassigned key is a mis-press and should not extend the timeout; here the buttons are fixed, so a request proves the phone is connected.
 
 **(3) Unknown commands fall through to stop**
 

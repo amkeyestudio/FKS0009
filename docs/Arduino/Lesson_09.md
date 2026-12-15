@@ -4,7 +4,7 @@
 
 ![](media/lesson_intro_09.jpg)
 
-Until now the car has felt its way with sound. From here it truly sees. The TinyVision camera on the pan-tilt has its own processor and sends back a single word instead of a picture — RED, LINE, FACE or QR. Four experiments, four superpowers: sort by colour (Experiment 1), follow a line by sight (Experiment 2), chase a face (Experiment 3), and read QR task cards (Experiment 4).
+Until now the car has felt its way with sound. From here it truly sees. The TinyVision camera on the pan-tilt has its own processor and returns a short fixed-format string instead of a picture — RED, LINE, FACE or QR. Four experiments, four superpowers: sort by colour (Experiment 1), follow a line by sight (Experiment 2), chase a face (Experiment 3), and read QR task cards (Experiment 4).
 
 #### **9.2 Principle:**
 
@@ -43,8 +43,8 @@ Set a red and a yellow block about 10–15 cm in front of the car on a flat surf
 #define MOTOR_BEN 41  // Channel B speed: right wheel
 
 // ===== Servo pins =====
-#define CLAW_SERVO_PIN 11  // Gripper servo, Lesson 9
-#define PAN_SERVO_PIN  42  // Pan-tilt servo, Lesson 8
+#define CLAW_SERVO_PIN 11  // Claw servo on IO11
+#define PAN_SERVO_PIN  42  // Pan-tilt servo on IO42
 
 // ===== Vision module serial port =====
 // Controller RX <- module TX, controller TX -> module RX, common ground required
@@ -438,7 +438,7 @@ During the several seconds of picking and delivering, the vision module keeps se
   stopCar();
 ```
 
-The field rule sends red left and yellow right; the turn angle still comes from `T_TURN` milliseconds with no encoder. Delivery and the three-step return mirror the outbound path; with no encoder or ranging, distance is all timing, so after a few laps the car drifts. This lesson uses `delay()` throughout — during those seconds web, remote and sensor input are ignored, which is why the next lesson moves to a state machine.
+The field rule sends red left and yellow right; the turn angle still comes from `T_TURN` milliseconds with no encoder. Delivery and the three-step return mirror the outbound path; with no encoder or ranging, distance is all timing, so after a few laps the car drifts. This lesson uses `delay()` throughout — during those seconds web, remote and sensor input are ignored; Lesson 8 already showed how a state machine avoids that blocking.
 
 #### **9.4 Experiment 2: AI Vision Module: Camera Line Tracking**
 
@@ -864,7 +864,7 @@ Stand about 30–50 cm in front of the car with the lens facing you (Mounting B)
 #define MOTOR_BEN 41  // Channel B speed: right wheel
 
 // ===== Pan-tilt servo =====
-#define PAN_SERVO_PIN 42  // Lesson 8
+#define PAN_SERVO_PIN 42  // Pan-tilt servo on IO42
 
 // ===== Vision module serial port =====
 // Controller RX <- module TX, controller TX -> module RX, common ground required
@@ -1170,7 +1170,7 @@ Missing a face briefly is normal — the head turns or the light changes — and
   }
 ```
 
-Face X has no standard range — some firmware returns 0-100, others 0-320 pixels — so hard-coding the center breaks with a different module; the pan at 90 degrees is not necessarily the image center either. Have someone stand in front and average the first 20 frames, about 0.4 s, enough to filter single-frame jitter. `//` is integer division, cheaper in MicroPython and fine for a coordinate. `centerX < 0` doubles as 'not calibrated yet'; during calibration the car stops and skips following.
+Face X has no standard range — some firmware returns 0-100, others 0-320 pixels — so hard-coding the center breaks with a different module; the pan at 90 degrees is not necessarily the image center either. Have someone stand in front and average the first 20 frames, about 0.4 s, enough to filter single-frame jitter. `//` is integer division in Arduino C++; it truncates the fraction and is fine for a pixel coordinate. `centerX < 0` doubles as 'not calibrated yet'; during calibration the car stops and skips following.
 
 **(3) Dead zone: stop nudging once aligned**
 
@@ -1621,7 +1621,7 @@ Reverse the order and the action fires repeatedly: `doTask()` blocks for `ACTION
   key.toUpperCase(); // Convert to uppercase
 ```
 
-Cards store uppercase English such as `FORWARD`, but generation tools and paste operations can add whitespace or newlines; `strip()` removes them and `upper()` normalizes case. The code works on a copy `key` and leaves `qr` untouched, so `lastQr` stores exactly what the module returned — useful when investigating a stray trailing space. Cards must be in English: the module outputs ASCII and Chinese becomes multi-byte, making `strip()`, `upper()` and `==` unreliable. An unknown card returns immediately, before the timed delay and `stopMotor()` — otherwise a card nobody recognizes would drive for a full second, as if it were a real command.
+Cards store uppercase English such as `FORWARD`, but generation tools and paste operations can add whitespace or newlines; the code calls `trim()` to remove them and `toUpperCase()` to normalize case. The code works on a copy `key` and leaves `qr` untouched, so `lastQr` stores exactly what the module returned — useful when investigating a stray trailing space. Cards must be in English: the module outputs ASCII and Chinese becomes multi-byte, making `trim()`, `toUpperCase()` and `==` unreliable. An unknown card returns immediately, before the timed delay and `stopCar()` — otherwise a card nobody recognizes would drive for a full second, as if it were a real command.
 
 **(5) Turn by drawing an arc; drive for a fixed time**
 
@@ -1676,7 +1676,7 @@ Parts used in this lesson:
 
 #### **9.9 Wiring:**
 
-The modules in the last four lessons all sit on the pan-tilt and turn with the servo; only the lens direction changes. Experiments 1 and 2 use mounting A with the lens facing the floor; experiments 3 and 4 use mounting B with the lens facing forward. Re-mount the module following the assembly chapter when you switch, and the UART cable stays on the right-hand header of the expansion board — it does not need rewiring when the orientation changes.
+The modules in the four experiments of this lesson all sit on the pan-tilt and turn with the servo; only the lens direction changes. Experiments 1 and 2 use mounting A with the lens facing the floor; experiments 3 and 4 use mounting B with the lens facing forward. Re-mount the module following the assembly chapter when you switch, and the UART cable stays on the right-hand header of the expansion board — it does not need rewiring when the orientation changes.
 
 | Vision module | Controller | Note |
 | --- | :---: | --- |

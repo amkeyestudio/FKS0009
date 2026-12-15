@@ -170,7 +170,7 @@ unsigned char smile[] = {
 };
 ```
 
-The panel has 8 rows and 16 columns (128 LEDs), so each bitmap is 16 bytes: one byte per column, with its 8 bits representing the 8 rows and bit0 at the very top. `0x00` turns a whole column off; `0x1C` (`0001 1100`) lights rows 3-5. The patterns are drawn pixel by pixel rather than computed; the online generator is covered in section 8.
+The panel has 8 rows and 16 columns (128 LEDs), so each bitmap is 16 bytes: one byte per column, with its 8 bits representing the 8 rows and bit0 at the very top. `0x00` turns a whole column off; `0x1C` (`0001 1100`) lights rows 3-5. The patterns are drawn pixel by pixel rather than computed; the online font generator is covered in Section 1.4.
 
 **(2) Scrolling: wrap the index around**
 

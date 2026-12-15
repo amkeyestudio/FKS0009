@@ -9,7 +9,7 @@ What happens when every skill so far goes into one car? Manual driving, line fol
 #### **8.2 Experiment 1: Wi-Fi Multi-Function Car**
 
 
-The code from the first fourteen lessons comes together here in one sketch: manual remote control, line tracking, obstacle avoidance and following, four modes switched on the same web page, with the dot matrix changing expression to match and the pan-tilt and gripper always at your command. The longest program in the book — the hard part is getting the four modes to coexist.
+Code from the earlier lessons comes together here in one sketch: manual remote control, line tracking, obstacle avoidance and following, four modes switched on the same web page, with the dot matrix changing expression to match and the pan-tilt and gripper always at your command. The longest program in the book — the hard part is getting the four modes to coexist.
 
 
 

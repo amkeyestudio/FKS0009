@@ -8,7 +8,7 @@
 #define MOTOR_BEN 41  // Channel B speed: right wheel
 
 // ===== Pan-tilt servo =====
-#define PAN_SERVO_PIN 42  // Lesson 8
+#define PAN_SERVO_PIN 42  // Pan-tilt servo on IO42
 
 // ===== Vision module serial port =====
 // Controller RX <- module TX, controller TX -> module RX, common ground required
