@@ -6,21 +6,33 @@
 
 The car can turn its head now. The palm-sized servo is its neck, with the ultrasonic sensor mounted on top — swing it and the car looks in a new direction. Experiment 1 sweeps the neck from 0° to 180° and back; Experiment 2 adds the ultrasonic sensor and a phone web page, so a tap makes the car look around and report distances.
 
-#### **5.2 Principle:**
+#### **5.2 Parts List:**
+
+Parts used in this lesson:
+
+| 9G servo (180°, with cross arm) ×1 | Ultrasonic module ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_13.png) | ![](../media/kit_05.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
+| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
+
+**⚠️The servo, pan-tilt and ultrasonic module were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+#### **5.3 Principle:**
 
 ![](media/principle_05_servo.svg)
 
 A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the controller never has to read the angle back.
 
-##### **5.2.1 PWM input**
+##### **5.3.1 PWM input**
 
 The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel.
 
-#### **5.3 Experiment 1: Servo Control**
+#### **5.4 Experiment 1: Servo Control**
 
 In the obstacle avoidance of Lesson 4 the car turned its head left and right to take a look — the part doing the turning was this small servo, with the ultrasonic module on a pan-tilt bracket so the sensor swept along with it. This lesson sweeps it on its own from 0° to 180° and back, so you can see how the angle matches the pulse width.
 
-##### **5.3.1 Expected Behavior:**
+##### **5.4.1 Expected Behavior:**
 
 | Stage | Behavior |
 | --- | --- |
@@ -32,7 +44,7 @@ In the obstacle avoidance of Lesson 4 the car turned its head left and right to 
 
 ![](media/A8.gif)
 
-##### **5.3.2 Test Code:**
+##### **5.4.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -67,10 +79,10 @@ while True:
 
 :::{admonition} Note
 :class: note
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.2), otherwise importing the library raises `ImportError`.
 :::
 
-##### **5.3.3 Code Explanation:**
+##### **5.4.3 Code Explanation:**
 
 **(1) Idle parts still need a fixed level**
 
@@ -106,11 +118,13 @@ while True:
 
 `range(0, 181)` counts 0 to 180 (not including 181), writing each angle and waiting `STEP_MS` 15 ms in between. Commanding 180 directly makes the servo rush to the target and the loaded pan shakes; stepping is steady and easy to follow. A half-second pause at the end lets the bracket settle, then `range(180, -1, -1)` walks back with a -1 step. Change 181 to 91 to sweep only half the range.
 
-#### **5.4 Experiment 2: Wi-Fi Connection and Remote Control**
+#### **5.5 Experiment 2: Wi-Fi Connection and Remote Control**
+
+![](media/intro_13.jpg)
 
 The web page in Lesson 1 could only push text to the dot matrix; the page in this lesson really reaches out and moves hardware: three buttons on the phone turn the pan-tilt and one button measures distance, and the reading comes straight back to the page so you no longer have to watch the Shell. The car does not drive at all here — only the pan-tilt and the ultrasonic module obey the page.
 
-##### **5.4.1 Expected Behavior:**
+##### **5.5.1 Expected Behavior:**
 
 After power-on the Shell prints:
 
@@ -129,7 +143,7 @@ With that address opened on the phone, the page appears:
 
 ![](media/A13-1.jpg)
 
-##### **5.4.2 Test Code:**
+##### **5.5.2 Test Code:**
 
 ```python
 import network
@@ -235,16 +249,16 @@ while True:
 
 :::{admonition} Note
 :class: note
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.2), otherwise importing the library raises `ImportError`.
 :::
 
-##### **5.4.3 Flowchart:**
+##### **5.5.3 Flowchart:**
 
 When a web request arrives, `server.handle()` looks up the matching callback by URL, runs it and then returns the result:
 
 ![](media/wifi_web_flow.png)
 
-##### **5.4.4 Code Explanation:**
+##### **5.5.4 Code Explanation:**
 
 **(1) `/pan`: the address bar can break the servo**
 
@@ -308,18 +322,6 @@ while True:
 
 This lesson never initializes the motors, yet the loop calls `car.quiet_motor()` every time — the current surge when the servo moves couples into the motor driver and makes the wheels twitch. Holding the motors quiet each iteration cancels that interference. Without it the symptom is 'the car drives itself even though no drive command was sent'.
 
-#### **5.5 Parts List:**
-
-Parts used in this lesson:
-
-| 9G servo (180°, with cross arm) ×1 | Ultrasonic module ×1 | DRV8835 motor expansion board ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_13.png) | ![](../media/kit_05.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
-| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
-
-**⚠️The servo, pan-tilt and ultrasonic module were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
-
 #### **5.6 Parameters:**
 
 | Item | Parameter |
@@ -348,13 +350,11 @@ Experiment 2 also connects the ultrasonic module:
 | Ultrasonic Trig | IO13 |
 | Ultrasonic Echo | IO12 |
 
-> **Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
+- ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 
 ![](media/7201.png)
 
 ![](media/PRO8.png)
-
-![](media/PRO13.png)
 
 #### **5.8 Troubleshooting:**
 

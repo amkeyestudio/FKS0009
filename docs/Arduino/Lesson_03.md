@@ -6,19 +6,31 @@
 
 How does the car see the world? With a small module that shouts 40 kHz bursts — far above human hearing — and times the echo to work out how far away something is. This lesson puts it to three uses: reporting distance (Experiment 1), dodging obstacles (Experiment 2), and following you around (Experiment 3). One pair of eyes, three personalities.
 
-#### **3.2 Principle:**
+#### **3.2 Parts List:**
+
+Parts used in this lesson:
+
+| Ultrasonic module ×1 | 9G servo (180°, with cross arm) ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_05.png) | ![](../media/kit_13.png) | ![](../media/kit_04.png) |
+| Mini tracked tank robot chassis ×1 | 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_02.png) | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
+
+**⚠️These parts were installed on the car in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. For the complete kit, see the parts list in Section 1.4.**
+
+#### **3.3 Principle:**
 
 ![](media/principle_03_ultrasonic.svg)
 
 The HC-SR04 measures time: it sends a burst of sound and starts timing, then stops when the echo returns. The speed of sound is known, so the round-trip time gives the distance. The module works at 40 kHz, above the range of human hearing.
 
-##### **3.2.1 Timing**
+##### **3.3.1 Timing**
 
-![](media/principle_03_timing.svg)
+![](media/csb.png)
 
 A high pulse of at least 10 µs on Trig makes the module emit eight cycles at 40 kHz; it then raises Echo and keeps it high until the echo arrives. That high period is the sound's round-trip time — it does not include the eight transmit cycles (about 200 µs).
 
-##### **3.2.2 From time to centimetres**
+##### **3.3.2 From time to centimetres**
 
 Sound travels at roughly 340 m/s, or 0.034 cm/µs. Multiplying the Echo width by that figure gives the round-trip distance; halve it for one way:
 
@@ -26,11 +38,11 @@ distance(cm) = t(µs) × 0.034 / 2
 
 At t = 588 µs, 588 × 0.034 = 20 cm is the total round trip, and 20 / 2 = 10 cm is the distance to the obstacle.
 
-##### **3.2.3 Blind zone**
+##### **3.3.3 Blind zone**
 
 The module shares one transducer for sending and receiving, and must wait for the residual vibration to decay before it can listen. That recovery corresponds to about 2 cm, so anything closer reads as a jumping value or 0. The far end is 300 cm; beyond it no usable echo returns and the program treats the reading as 0.
 
-#### **3.3 Experiment 1: Ultrasonic Distance Measurement**
+#### **3.4 Experiment 1: Ultrasonic Distance Measurement**
 
 
 
@@ -38,7 +50,7 @@ A bat in a pitch-dark cave shouts and listens for the echo to tell whether a wal
 
 
 
-##### **3.3.1 Expected Behavior:**
+##### **3.4.1 Expected Behavior:**
 
 
 With the Serial Monitor open (baud rate 115200), a distance value is printed once per second in the form **Distance: XX cm**:
@@ -49,7 +61,7 @@ With the Serial Monitor open (baud rate 115200), a distance value is printed onc
 ![](media/C_03.png)
 
 
-##### **3.3.2 Test Code:**
+##### **3.4.2 Test Code:**
 
 ```cpp
 // Ultrasonic module pins
@@ -100,7 +112,7 @@ void loop() {
 ```
 
 
-##### **3.3.3 Code Explanation:**
+##### **3.4.3 Code Explanation:**
 
 
 **(1) A 10 microsecond high pulse is the trigger**
@@ -142,15 +154,17 @@ The module emits eight 40 kHz pulses when Trig stays high for at least 10 micros
 The module is specified for 2-300 cm; values outside that range (a phantom distance with no echo, or 0.5 cm against a wall) are not trustworthy, so the code reports 0. The avoidance program in Experiment 2 must exclude 0 before treating it as an obstacle, or an empty road will trigger avoidance.
 
 
-#### **3.4 Experiment 2: Ultrasonic Obstacle Avoidance**
+#### **3.5 Experiment 2: Ultrasonic Obstacle Avoidance**
 
 
+
+![](media/intro_04.jpg)
 
 Ultrasound for eyes, a servo for a neck, motors for legs, and the dot matrix for a face — all four parts take the stage together for the first time: the car reads the road for itself and decides which way to go around. It follows a single line: anything within 15 cm ahead counts as an obstacle, so it stops, measures each side in turn, and heads toward whichever side is more open.
 
 
 
-##### **3.4.1 Expected Behavior:**
+##### **3.5.1 Expected Behavior:**
 
 
 After power-on, the pan-tilt returns to center, the dot matrix displays a heart and the car drives straight; each round prints **Distance ahead: XX cm** to the serial port:
@@ -165,7 +179,7 @@ If the car steers around an obstacle in front instead of pushing against it, and
 ![](media/C_04.png)
 
 
-##### **3.4.2 Test Code:**
+##### **3.5.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>  // Servo library
@@ -470,7 +484,7 @@ void IIC_end() {
 ```
 
 
-##### **3.4.3 Flowchart:**
+##### **3.5.3 Flowchart:**
 
 
 The main loop has a single chain of decisions: measure ahead first and keep going if there is room; if not, stop, look to each side, turn toward the wider one, then go back to measuring.
@@ -478,7 +492,7 @@ The main loop has a single chain of decisions: measure ahead first and keep goin
 ![](media/avoid_flow.png)
 
 
-##### **3.4.4 Code Explanation:**
+##### **3.5.4 Code Explanation:**
 
 
 **(1) The servo needs its own timer**
@@ -551,15 +565,17 @@ The body is identical to Experiment 1 — pull low, 10 microsecond pulse, `pulse
 Turn toward the larger reading at full speed 255; a tie falls to `else` (turn left), giving a definite behavior when both sides are blocked. With no encoder, the angle is estimated as speed multiplied by time: 500 ms at full speed is roughly 60-90 degrees. Low battery or a slippery floor reduces the angle; increase the time if the turn falls short.
 
 
-#### **3.5 Experiment 3: Ultrasonic Following**
+#### **3.6 Experiment 3: Ultrasonic Following**
 
 
+
+![](media/intro_05.jpg)
 
 Experiment 2 goes around an obstacle; this lesson flips that and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it comes after you; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
 
 
 
-##### **3.5.1 Expected Behavior:**
+##### **3.6.1 Expected Behavior:**
 
 
 Four gestures made in front of the car produce four kinds of feedback:
@@ -576,7 +592,7 @@ Four gestures made in front of the car produce four kinds of feedback:
 If the car surges forward as you move closer, first check whether the two ultrasonic wires are swapped: with Trig and Echo reversed, the reading stays at 0.
 
 
-##### **3.5.2 Test Code:**
+##### **3.6.2 Test Code:**
 
 ```cpp
 // ===== Dot matrix display pins =====
@@ -810,7 +826,7 @@ void IIC_end() {
 ```
 
 
-##### **3.5.3 Flowchart:**
+##### **3.6.3 Flowchart:**
 
 
 The main loop is a single chain of decisions, with one set of actions for each range:
@@ -818,7 +834,7 @@ The main loop is a single chain of decisions, with one set of actions for each r
 ![](media/follow_flow.png)
 
 
-##### **3.5.4 Code Explanation:**
+##### **3.6.4 Code Explanation:**
 
 
 **(1) Three thresholds define four zones**
@@ -894,18 +910,6 @@ Right 105 and left 150 is deliberate: straight backup would run until the target
 Ten readings per second mean a target approaching at 1 m/s moves only 10 cm between readings, less than the narrowest zone, so the stop zone cannot be skipped. At 300 ms or more, a fast approach jumps from 'follow' straight to 'too close' and the stop zone never engages.
 
 
-#### **3.6 Parts List:**
-
-Parts used in this lesson:
-
-| Ultrasonic module ×1 | 9G servo (180°, with cross arm) ×1 | DRV8835 motor expansion board ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_05.png) | ![](../media/kit_13.png) | ![](../media/kit_04.png) |
-| Mini tracked tank robot chassis ×1 | 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
-| ![](../media/kit_02.png) | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-
-**⚠️These parts were installed on the car in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. For the complete kit, see the parts list in Section 1.4.**
-
 #### **3.7 Parameters:**
 
 | Item | Parameter |
@@ -935,13 +939,19 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 | Right motor (channel B, BIN/BEN) | Direction / speed | IO40 / IO41 |
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 
-> **Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
+- ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 
-> **Note**: the ESP32Servo library calls `ESP32PWM::allocateTimer(0)` to give the servo its own timer, avoiding a conflict with the motor PWM.
+- ⚠️**Note**: the ESP32Servo library calls `ESP32PWM::allocateTimer(0)` to give the servo its own timer, avoiding a conflict with the motor PWM.
+
+**Experiment 1:**
 
 ![](media/HC-SR04.png)
 
+**Experiment 2:**
+
 ![](media/PRO4.png)
+
+**Experiment 3:**
 
 ![](media/PRO5.png)
 

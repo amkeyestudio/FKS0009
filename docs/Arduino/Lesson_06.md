@@ -6,7 +6,21 @@
 
 Driving around is only half the fun — the car should be able to grab things. The 3D-printed gripper at the front opens to 125° and closes to 65°. Experiment 1 works the jaws open and shut to get a feel for them; Experiment 2 plays a real match: drive from a web page, keep score on screen, and the dot matrix grins when you score.
 
-#### **6.2 Experiment 1: Gripper Control and Grabbing**
+#### **6.2 Parts List:**
+
+Parts used in this lesson:
+
+| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed football (31.25 mm) ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_08.png) | ![](../media/kit_13.png) | ![](../media/kit_27.png) |
+| Gripper launch sleeves (left and right) ×1 | 8×16 LED dot matrix ×1 | DRV8835 motor expansion board ×1 |
+| ![](../media/kit_07.png) | ![](../media/kit_06.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
+| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
+
+**⚠️The gripper and related parts were installed in Chapter 2; the football is supplied in the kit, not installed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+#### **6.3 Experiment 1: Gripper Control and Grabbing**
 
 
 
@@ -14,7 +28,7 @@ There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G
 
 
 
-##### **6.2.1 Expected Behavior:**
+##### **6.3.1 Expected Behavior:**
 
 
 | Stage | Behavior |
@@ -27,10 +41,17 @@ There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G
 
 Note: at power-on Experiment 1 closes the jaws to 65°, while Experiment 2 opens them to `CLAW_OPEN`. The two sketches set a different starting pose on purpose; neither indicates a wiring fault.
 
+**Gripper assembly steps (Experiment 2)**
+![](media/IMG_9130.jpg)
+
+![](media/IMG_9130-2.jpg)
+
+![](media/IMG_9130-3.jpg)
+
 ![](media/A9.gif)
 
 
-##### **6.2.2 Test Code:**
+##### **6.3.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -77,7 +98,7 @@ void loop() {
 ```
 
 
-##### **6.2.3 Flowchart:**
+##### **6.3.3 Flowchart:**
 
 
 The gripper has no branches, just a four-beat loop: open, wait, close, wait. The waits decide whether the movement is easy to see.
@@ -85,7 +106,7 @@ The gripper has no branches, just a four-beat loop: open, wait, close, wait. The
 ![](media/gripper_flow.png)
 
 
-##### **6.2.4 Code Explanation:**
+##### **6.3.4 Code Explanation:**
 
 
 **(1) Home at 65 degrees, not 0**
@@ -124,15 +145,17 @@ One degree per step, 15 ms apart, takes about 0.9 s for 60 degrees. The delay is
 The return is equally slow so the ball is not flicked out or missed. Gripping force comes from the servo's stall torque, not the commanded angle: writing 65 or 60 gives the same force once the ball is trapped. Pushing the angle lower only strips the gears. The half-second pauses at each end simply make the motion visible.
 
 
-#### **6.3 Experiment 2: DIY Soccer Competition Car**
+#### **6.4 Experiment 2: DIY Soccer Competition Car**
 
 
+
+![](media/IMG_9128.jpg)
 
 One car, one 3D-printed ball and one goal make a match. What you build here is not a car that merely drives but a car that plays: a score on the screen, a smiley on the dot matrix when you score, back to standby three seconds later, and a reset whenever you want to start over.
 
 
 
-##### **6.3.1 Expected Behavior:**
+##### **6.4.1 Expected Behavior:**
 
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
@@ -162,10 +185,10 @@ How the match is actually played:
 3. Press **Shoot** to close the gripper and squeeze the ball out.
 4. Once the ball crosses the line, press **Goal** to add a point and celebrate on the dot matrix.
 
-**Why the web buttons close the jaws directly.** Experiment 1 opens and closes the jaws one degree at a time because a loose ball must have time to roll between the fingers before they trap it. In a match the two actions have different goals. **Carry** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
+In a match the two actions have different goals. **Carry** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
 
 
-##### **6.3.2 Test Code:**
+##### **6.4.2 Test Code:**
 
 :::{admonition} Note
 :class: note
@@ -472,7 +495,7 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }   // Turn right: left
 void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle to zero
 ```
 
-##### **6.3.3 Flowchart:**
+##### **6.4.3 Flowchart:**
 
 
 The page sends a command, the board executes it, then reports the score and expression back to the page — the three together form a closed loop:
@@ -480,7 +503,7 @@ The page sends a command, the board executes it, then reports the score and expr
 ![](media/soccer_flow.png)
 
 
-##### **6.3.4 Code Explanation:**
+##### **6.4.4 Code Explanation:**
 
 
 **(1) Two routes: actions and status are separate**
@@ -554,20 +577,6 @@ One refresh sends 19 bytes with three level changes per bit — over four hundre
 `celebrate()` sets `smileUntil = millis() + 3000` and `loop()` checks it. Using `delay(3000)` would stop `handleClient()` for three seconds, freezing the page and ignoring the teammate's next shot. After expiry, zeroing `smileUntil` marks 'no celebration pending' so it is not checked again. Timeout, request handling and smile expiry are three peer tasks; none blocks the others.
 
 
-#### **6.4 Parts List:**
-
-Parts used in this lesson:
-
-| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed football (31.25 mm) ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_08.png) | ![](../media/kit_13.png) | ![](../media/kit_27.png) |
-| Gripper launch sleeves (left and right) ×1 | 8×16 LED dot matrix ×1 | DRV8835 motor expansion board ×1 |
-| ![](../media/kit_07.png) | ![](../media/kit_06.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
-| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
-
-**⚠️The gripper and related parts were installed in Chapter 2; the football is supplied in the kit, not installed. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
-
 #### **6.5 Parameters:**
 
 | Item | Parameter |
@@ -598,16 +607,13 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 
 ![](media/7201.png)
 
+**Experiment 1:**
+
 ![](media/PRO9.png)
 
+**Experiment 2:**
+
 ![](media/PRO16.png)
-
-**Gripper assembly steps (Experiment 2)**
-![](media/IMG_9130.jpg)
-
-![](media/IMG_9130-2.jpg)
-
-![](media/IMG_9130-3.jpg)
 
 #### **6.7 Troubleshooting:**
 

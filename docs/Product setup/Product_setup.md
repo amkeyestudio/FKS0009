@@ -1,4 +1,4 @@
-# 2. Product Setup
+# 2. Product Assembly
 
 - Servo centering program: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`)
 

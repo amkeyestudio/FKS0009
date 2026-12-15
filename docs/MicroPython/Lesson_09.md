@@ -6,13 +6,53 @@
 
 Until now the car has felt its way with sound. From here it truly sees. The TinyVision camera on the pan-tilt has its own processor and sends back a single word instead of a picture — RED, LINE, FACE or QR. Four experiments, four superpowers: sort by colour (Experiment 1), follow a line by sight (Experiment 2), chase a face (Experiment 3), and read QR task cards (Experiment 4).
 
-#### **9.2 Principle:**
+#### **9.2 Parts List:**
+
+Components used in this lesson:
+
+| TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical gripper (partly assembled) ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
+| 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
+
+**⚠️The red and yellow building blocks used in this course need to be prepared by yourself!**
+
+**Mounting A:**
+
+![](media/A-1.png)
+
+![](media/A-2.png)
+
+![](media/A-3.png)
+
+![](media/A-4.png)
+
+![](media/IMG_9076.jpg)
+
+![](media/A-6.png)
+
+TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor printing **发送 -> MODE:COLOR** with no response.
+
+Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
+
+**Mounting B:**
+
+![](media/A-1.png)
+
+![](media/B-2.png)
+
+![](media/IMG_9095.jpg)
+
+![](media/B-3.png)
+
+#### **9.3 Principle:**
 
 ![](media/principle_09_vision.svg)
 
 Lesson 9 does not use a bare camera but a vision module with its own processing: camera, processor and screen on one board. Recognition happens inside the module; the controller only sends commands and reads results.
 
-##### **9.2.1 Division of labour**
+##### **9.3.1 Division of labour**
 
 The controller does three things: pick a mode, send the command, parse the returned string. Image capture and recognition run on the module — the ESP32-S3 already handles the matrix, motors and servos, and adding image processing on top would drop it to single-digit frame rates.
 
@@ -20,15 +60,19 @@ The module has four algorithms, one command each: `color` returns `COLOR:RED`; `
 
 When debugging in Thonny, the Shell prints the returned string, so you can see what the module is saying before writing the control logic.
 
-#### **9.3 Experiment 1: AI Vision Module: Color Tracking and Grabbing**
+#### **9.4 Experiment 1: AI Vision Module: Color Tracking and Grabbing**
+
+- **Mounting A:** the lens points down at the ground. Refit the module as shown in Section 9.9 before this experiment.
+
+![](media/intro_17.jpg)
 
 From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the controller to process — it is a small computer in its own right, doing the recognition inside the module and returning a single word to the Shell: RED or YELLOW. This lesson lets the car sort blocks by color.
 
-##### **9.3.1 Expected Behavior:**
+##### **9.4.1 Expected Behavior:**
 
 ![](media/A17.gif)
 
-##### **9.3.2 Test Code:**
+##### **9.4.2 Test Code:**
 
 ```python
 import time
@@ -177,13 +221,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **9.3.3 Flowchart:**
+##### **9.4.3 Flowchart:**
 
 Once a color is recognized the eight steps run in sequence, five on the way out and three on the way back:
 
 ![](media/color_pick_flow.png)
 
-##### **9.3.4 Code Explanation:**
+##### **9.4.4 Code Explanation:**
 
 **(1) Three durations decide how far and how far around**
 
@@ -287,11 +331,15 @@ while True:
 
 Each pass calls `cam.read()` for the new frame and `cam.color()` for the result, accepting only red and yellow. `clearColor()` before the action is essential: the module keeps the previous result, so without clearing it the car repeats the same task after the ball is gone. During the two or three seconds of motion the module keeps sending frames, so `cam.flush()` discards the backlog — otherwise the first reading after the action is stale. A second `clearColor()` and a 2 s cool-down give the operator time to remove or replace the block.
 
-#### **9.4 Experiment 2: AI Vision Module: Camera Line Tracking**
+#### **9.5 Experiment 2: AI Vision Module: Camera Line Tracking**
+
+- **Mounting A:** the lens points down at the ground, same as Experiment 1.
+
+![](media/intro_18.jpg)
 
 Lesson 4 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera aimed at the ground sees the line a dozen centimetres ahead, further than probes mounted down low, so the car can start steering earlier. This lesson keeps the line steady by working from the offset the camera reports.
 
-##### **9.4.1 Expected Behavior:**
+##### **9.5.1 Expected Behavior:**
 
 ![](media/A18.gif)
 
@@ -303,7 +351,7 @@ Tune in this order:
 
 Camera line following is far more sensitive to light than infrared. Reflections off the floor and the edges of shadows can all be taken for the line. Test under even incandescent light or daylight, and do not run it next to a window with strong reflections.
 
-##### **9.4.2 Test Code:**
+##### **9.5.2 Test Code:**
 
 ```python
 import time
@@ -444,13 +492,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **9.4.3 Flowchart:**
+##### **9.5.3 Flowchart:**
 
 Having a line and having lost it are two completely different paths, and **the valid flag** decides which one is taken:
 
 ![](media/camera_line_flow.png)
 
-##### **9.4.4 Code Explanation:**
+##### **9.5.4 Code Explanation:**
 
 **(1) offset has a value even when it is not trustworthy**
 
@@ -523,17 +571,21 @@ Losing the line does not stop the car immediately: `last_error` remembers which 
 
 `sleep_ms(5)` sets a 200 Hz loop; too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period, so changing it means retuning them.
 
-#### **9.5 Experiment 3: AI Vision Module: Face Following**
+#### **9.6 Experiment 3: AI Vision Module: Face Following**
+
+- **Mounting B:** the lens faces forward. Refit the module as shown in Section 9.9 before this experiment.
+
+![](media/intro_19.jpg)
 
 Stand in front of the car and it turns to look at you; walk to the left and it turns left; step away and it follows. Lesson 5 followed with ultrasound, which only knew the distance; with a camera we also know which side of the picture you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
-##### **9.5.1 Expected Behavior:**
+##### **9.6.1 Expected Behavior:**
 
-> The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
+-  **Note:** The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
 
 ![](media/A19.gif)
 
-##### **9.5.2 Test Code:**
+##### **9.6.2 Test Code:**
 
 ```python
 import time
@@ -643,13 +695,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **9.5.3 Flowchart:**
+##### **9.6.3 Flowchart:**
 
 Calibrate 20 frames first after power-on, and only start following when calibration is done:
 
 ![](media/face_follow_flow.png)
 
-##### **9.5.4 Code Explanation:**
+##### **9.6.4 Code Explanation:**
 
 **(1) Do not stop instantly when the face is lost**
 
@@ -714,15 +766,22 @@ Face coordinates jitter by about +/-3 pixels even with a still person; `DEAD_ZON
 
 20 ms per iteration is 50 Hz, close to the face detector's frame rate; faster rereads the same frame, slower cannot follow a walking person. The skeleton matches Experiment 2, but a lost line is searched for because a line does not move, whereas a lost person is stopped: chasing someone who walked away is unsafe.
 
-#### **9.6 Experiment 4: AI Vision Module: QR Code Task Cards**
+#### **9.7 Experiment 4: AI Vision Module: QR Code Task Cards**
+
+- **Mounting B:** the lens faces forward, same as Experiment 3.
+
+![](media/intro_20.jpg)
 
 Hold a card with a QR code in front of the car, wave it once, and the car takes a look and drives forward for a second; swap the card and it traces an arc to the left. Four cards each hide one command — FORWARD, BACKWARD, LEFT, RIGHT. This lesson teaches the car to remember the card it just read and accept the next one only after the card has been taken away.
 
-##### **9.6.1 Expected Behavior:**
+##### **9.7.1 Expected Behavior:**
 
 This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or simply display them on a phone or computer screen for the car to scan.
 
-> Search for "QR code generator" online and you will find plenty of free tools. Use whichever you like to generate the QR images you need (keep each code within about 10 characters).
+:::{admonition} Tip
+:class: tip
+Search for "QR code generator" online and you will find plenty of free tools. Use whichever you like to generate the QR images you need (keep each code within about 10 characters).
+:::
 
 | FORWARD | BACKWARD |
 | --- | --- |
@@ -743,7 +802,7 @@ After power-on the pan-tilt turns to 90° first, the matrix shows the eyes and t
 
 ![](media/A20-2.gif)
 
-##### **9.6.2 Test Code:**
+##### **9.7.2 Test Code:**
 
 ```python
 import time
@@ -851,13 +910,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **9.6.3 Flowchart:**
+##### **9.7.3 Flowchart:**
 
 Each round does three things only: read the card, decide whether it is a new card, execute:
 
 ![](media/qr_task_flow.png)
 
-##### **9.6.4 Code Explanation:**
+##### **9.7.4 Code Explanation:**
 
 **(1) No card unlocks; the same card is skipped**
 
@@ -932,18 +991,6 @@ Cards store uppercase English such as `FORWARD`, but generation tools and pastin
 
 Inner 50 and outer 150 are **both positive and only different**, producing an arc rather than a pivot; pivoting on a narrow field tends to knock the ball away. Set `SPEED_TURN_IN` negative if you want a true spin. The printed `len(qr)` distinguishes 'correct content with a stray newline' from 'wrong content' — a hidden `\r` is hard to spot in printed text. Python's `len()` counts characters, which equal bytes for the four English cards (7 / 8 / 4 / 5); use `len(qr.encode())` for a Chinese card. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
 
-#### **9.7 Parts List:**
-
-Components used in this lesson:
-
-| TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical gripper (partly assembled) ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
-| 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
-| ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
-
-**⚠️The red and yellow building blocks used in this course need to be prepared by yourself!**
-
 #### **9.8 Parameters:**
 
 | Item | Parameter |
@@ -975,33 +1022,6 @@ The modules in the last four lessons all sit on the pan-tilt and turn with the s
 | Pan-tilt servo | IO42 |
 | Gripper servo | IO11 |
 
-**Mounting A:**
-
-![](media/A-1.png)
-
-![](media/A-2.png)
-
-![](media/A-3.png)
-
-![](media/A-4.png)
-
-![](media/IMG_9076.jpg)
-
-![](media/A-6.png)
-
-TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor printing **发送 -> MODE:COLOR** with no response.
-
-Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
-
-**Mounting B:**
-
-![](media/A-1.png)
-
-![](media/B-2.png)
-
-![](media/IMG_9095.jpg)
-
-![](media/B-3.png)
 
 #### **9.10 Troubleshooting:**
 

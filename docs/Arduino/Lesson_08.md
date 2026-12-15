@@ -6,14 +6,28 @@
 
 What happens when every skill so far goes into one car? Manual driving, line following, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
 
-#### **8.2 Experiment 1: Wi-Fi Multi-Function Car**
+#### **8.2 Parts List:**
+
+Parts used in this lesson:
+
+| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 | Mini tracked tank robot bottom assembly ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
+| Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
+| ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
+| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
+| ![](../media/kit_39.png) | ![](media/wifi.png) |  |
+
+**⚠️All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
+
+#### **8.3 Experiment 1: Wi-Fi Multi-Function Car**
 
 
 Code from the earlier lessons comes together here in one sketch: manual remote control, line tracking, obstacle avoidance and following, four modes switched on the same web page, with the dot matrix changing expression to match and the pan-tilt and gripper always at your command. The longest program in the book — the hard part is getting the four modes to coexist.
 
 
 
-##### **8.2.1 Expected Behavior:**
+##### **8.3.1 Expected Behavior:**
 
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
@@ -40,7 +54,7 @@ All four modes can be switched at any time; at the moment of switching the car s
 ![](media/A15-1.jpg)
 
 
-##### **8.2.2 Test Code:**
+##### **8.3.2 Test Code:**
 
 :::{admonition} Note
 :class: note
@@ -674,7 +688,7 @@ void loop() {
 }
 ```
 
-##### **8.2.3 Flowchart:**
+##### **8.3.3 Flowchart:**
 
 
 The main loop dispatches by mode; `carMode` decides which of the four is running:
@@ -682,7 +696,7 @@ The main loop dispatches by mode; `carMode` decides which of the four is running
 ![](media/multi_mode_flow.png)
 
 
-##### **8.2.4 Code Explanation:**
+##### **8.3.4 Code Explanation:**
 
 
 **(1) Take the pins back from hardware I2C before drawing**
@@ -819,20 +833,6 @@ void setMotor(int leftSpeed, int rightSpeed) {
 `setMotor()` writes two PWM values and leaves the direction pins alone, so its arguments must be positive; direction is decided by the `forward()`, `back()`, `left()` and `right()` wrappers. `driveLine()` takes signed speeds and sets direction itself — line following needs one wheel reversed to pivot on the spot, so it must accept negatives. This is not leftover code: the two modes have different needs. Both take left wheel first, so check which function you are calling before editing.
 
 
-#### **8.3 Parts List:**
-
-Parts used in this lesson:
-
-| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 | Mini tracked tank robot bottom assembly ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
-| Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
-| ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
-| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
-| ![](../media/kit_39.png) | ![](media/wifi.png) |  |
-
-**⚠️All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
-
 #### **8.4 Parameters:**
 
 | Item | Parameter |
@@ -853,7 +853,7 @@ Parts used in this lesson:
 | Pan-tilt servo | Signal | IO42 |
 | Gripper servo | Signal | IO11 |
 
-> **Note**: The components in the wiring diagram are only there to show the connections; you do not need to take the ultrasonic module's housing apart.
+- ⚠️**Note**: The components in the wiring diagram are only there to show the connections; you do not need to take the ultrasonic module's housing apart.
 
 **IO8 / IO9 appear twice** and that is no typo: the dot matrix uses a **"fake I2C"** built from software-timed GPIO, while line tracking uses real hardware I2C. Both claim the same pin pair, and the code switches between them by time-division multiplexing.
 

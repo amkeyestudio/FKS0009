@@ -6,31 +6,75 @@
 
 Until now the car has felt its way with sound. From here it truly sees. The TinyVision camera on the pan-tilt has its own processor and returns a short fixed-format string instead of a picture — RED, LINE, FACE or QR. Four experiments, four superpowers: sort by colour (Experiment 1), follow a line by sight (Experiment 2), chase a face (Experiment 3), and read QR task cards (Experiment 4).
 
-#### **9.2 Principle:**
+#### **9.2 Parts List:**
+
+Parts used in this lesson:
+
+| TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical gripper (partially assembled) ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
+| 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
+
+**⚠️The red and yellow building blocks used in this course need to be prepared by yourself!**
+
+**Mounting A:**
+
+![](media/A-1.png)
+
+![](media/A-2.png)
+
+![](media/A-3.png)
+
+![](media/A-4.png)
+
+![](media/IMG_9076.jpg)
+
+![](media/A-6.png)
+
+TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor showing `MODE:COLOR` sent with no response.
+
+Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
+
+**Mounting B:**
+
+![](media/A-1.png)
+
+![](media/B-2.png)
+
+![](media/IMG_9095.jpg)
+
+![](media/B-3.png)
+
+
+
+#### **9.3 Principle:**
 
 ![](media/principle_09_vision.svg)
 
 Lesson 9 does not use a bare camera but a vision module with its own processing: camera, processor and screen on one board. Recognition happens inside the module; the controller only sends commands and reads results.
 
-##### **9.2.1 Division of labour**
+##### **9.3.1 Division of labour**
 
 The controller does three things: pick a mode, send the command, parse the returned string. Image capture and recognition run on the module — the ESP32-S3 already handles the matrix, motors and servos, and adding image processing on top would drop it to single-digit frame rates.
 
 The module has four algorithms, one command each: `color` returns `COLOR:RED`; `line` returns `LINE:offset,angle,valid`; `face` returns `FACE:x,y`; `qr` returns `QR:content`. Every reply is a fixed-format string that the controller splits on the colon. Colour mode is the most direct: pixels are classified by colour and the dominant one in the region is returned.
 
-#### **9.3 Experiment 1: AI Vision Module: Color Tracking and Grabbing**
+#### **9.4 Experiment 1: AI Vision Module: Color Tracking and Grabbing**
 
-> **Mounting A:** the lens points down at the ground. Refit the module as shown in Section 9.9 before this experiment.
+- **Mounting A:** the lens points down at the ground. Refit the module as shown in Section 9.9 before this experiment.
+
+![](media/intro_17.jpg)
 
 From this lesson on, the car can see colors. The little camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right, recognition is finished inside the module, and what comes back over serial is a short fixed-format string such as `COLOR:RED`. This lesson lets the car sort blocks by color.
 
-##### **9.3.1 Expected Behavior:**
+##### **9.4.1 Expected Behavior:**
 
 Set a red and a yellow block about 10–15 cm in front of the car on a flat surface, with the lens facing down (Mounting A). After power-on the pan-tilt levels off; the car approaches a red block and pushes it left, a yellow block and pushes it right. A correct run ends with each block on its own side. The GIF below shows one successful pass.
 
 ![](media/A17.gif)
 
-##### **9.3.2 Test Code:**
+##### **9.4.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -355,13 +399,13 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 **This lesson's project has three files**: `Color_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-##### **9.3.3 Flowchart:**
+##### **9.4.3 Flowchart:**
 
 The eight actions after a color is recognized run in order, five on the outbound trip and three on the way back:
 
 ![](media/color_pick_flow.png)
 
-##### **9.3.4 Code Explanation:**
+##### **9.4.4 Code Explanation:**
 
 **(1) The vision module only reports a color**
 
@@ -440,17 +484,19 @@ During the several seconds of picking and delivering, the vision module keeps se
 
 The field rule sends red left and yellow right; the turn angle still comes from `T_TURN` milliseconds with no encoder. Delivery and the three-step return mirror the outbound path; with no encoder or ranging, distance is all timing, so after a few laps the car drifts. This lesson uses `delay()` throughout — during those seconds web, remote and sensor input are ignored; Lesson 8 already showed how a state machine avoids that blocking.
 
-#### **9.4 Experiment 2: AI Vision Module: Camera Line Tracking**
+#### **9.5 Experiment 2: AI Vision Module: Camera Line Tracking**
 
-> **Mounting A:** the lens points down at the ground, same as Experiment 1.
+- **Mounting A:** the lens points down at the ground, same as Experiment 1.
 
 
+
+![](media/intro_18.jpg)
 
 In Lesson 4 the car followed a line with five infrared sensors pressed to the floor. Now lift the eyes: a camera aimed at the ground sees the line further ahead than a ground-hugging probe can, so the car can start steering before it is on top of the line. This lesson keeps the line steady by working from the offset the camera reports.
 
 
 
-##### **9.4.1 Expected Behavior:**
+##### **9.5.1 Expected Behavior:**
 
 Lay a black track on a light floor and set the car on it with the lens facing down (Mounting A). After a few seconds the car follows the line through gentle curves and recovers when it briefly loses the line; a 1.5 s search that finds nothing ends in a stop and a sad face. Success means one full lap without leaving the track. The GIF below shows a typical run.
 
@@ -465,7 +511,7 @@ Tune in this order:
 Camera line tracking is far more sensitive to light than infrared. Floor reflections and shadow edges can both be mistaken for a line. Test under even incandescent light or natural daylight, not beside a window with strong glare.
 
 
-##### **9.4.2 Test Code:**
+##### **9.5.2 Test Code:**
 
 ```cpp
 #include "AiCam.h"  // Vision module driver
@@ -744,7 +790,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 **This lesson's project has three files**: `Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-##### **9.4.3 Flowchart:**
+##### **9.5.3 Flowchart:**
 
 
 Having a line and not having one are two completely different paths; which one you enter is decided by the **valid flag**:
@@ -752,7 +798,7 @@ Having a line and not having one are two completely different paths; which one y
 ![](media/camera_line_flow.png)
 
 
-##### **9.4.4 Code Explanation:**
+##### **9.5.4 Code Explanation:**
 
 
 **(1) offset has a value even when it is not trustworthy**
@@ -837,21 +883,23 @@ When the camera loses the line, the code does not stop immediately: `lastError` 
 `delay(5)` sets a 200 Hz loop: too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period — change it and the constants need re-tuning.
 
 
-#### **9.5 Experiment 3: AI Vision Module: Face Following**
+#### **9.6 Experiment 3: AI Vision Module: Face Following**
 
-> **Mounting B:** the lens faces forward. Refit the module as shown in Section 9.9 before this experiment.
+- **Mounting B:** the lens faces forward. Refit the module as shown in Section 9.9 before this experiment.
+
+![](media/intro_19.jpg)
 
 Stand in front of the car and it turns to look at you; step left and it turns left; walk away and it comes after you. Lesson 5 followed with ultrasound, which only knew the distance; with a camera it also knows which side of the frame you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
-##### **9.5.1 Expected Behavior:**
+##### **9.6.1 Expected Behavior:**
 
 Stand about 30–50 cm in front of the car with the lens facing you (Mounting B) and wait for the dot matrix to settle. The car turns toward your face and follows when you step sideways; cover your face briefly and it keeps its heading for 300 ms before stopping. Success means it tracks you without jerking and stops when you leave. The GIF below shows a typical run.
 
-> The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
+-  **Note:** The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
 
 ![](media/A19.gif)
 
-##### **9.5.2 Test Code:**
+##### **9.6.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -1122,13 +1170,13 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 **This lesson's project has three files**: `Face_Following.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-##### **9.5.3 Flowchart:**
+##### **9.6.3 Flowchart:**
 
 Calibrate for 20 frames at power-on; following begins only after calibration:
 
 ![](media/face_follow_flow.png)
 
-##### **9.5.4 Code Explanation:**
+##### **9.6.4 Code Explanation:**
 
 **(1) Do not stop instantly when a face is lost**
 
@@ -1207,21 +1255,26 @@ Positive `err` means the person is to the right and the nose is left, so speedin
 
 20 ms per iteration is 50 Hz, close to the face detector's real frame rate; faster just rereads the same frame and wastes CPU, slower cannot follow a walking person. The skeleton matches Experiment 2 — read, validate, compute error, differential, delay — but a lost line is searched for because a line does not move, while a lost person must be stopped: chasing someone who walked away is unsafe.
 
-#### **9.6 Experiment 4: AI Vision Module: QR Code Task Cards**
+#### **9.7 Experiment 4: AI Vision Module: QR Code Task Cards**
 
-> **Mounting B:** the lens faces forward, same as Experiment 3.
+- **Mounting B:** the lens faces forward, same as Experiment 3.
 
 
+
+![](media/intro_20.jpg)
 
 Wave a card printed with a QR code in front of the car and one scan sends it forward for one second; show another and it curves off to the left. Four cards each hide one instruction — FORWARD, BACKWARD, LEFT, RIGHT. This lesson teaches the car to remember the card it just read and accept the next one only after that card is taken away.
 
 
 
-##### **9.6.1 Expected Behavior:**
+##### **9.7.1 Expected Behavior:**
 
 This lesson needs four task cards: print the four below and cut them out (leave a white margin all round, do not cut into the code), or display them on a phone or computer screen for the car to scan.
 
-> Search for "QR code generator" online and a number of free tools are available. Use whichever you prefer to generate the QR images (keep each code within about 10 characters).
+:::{admonition} Tip
+:class: tip
+Search for "QR code generator" online and a number of free tools are available. Use whichever you prefer to generate the QR images (keep each code within about 10 characters).
+:::
 
 | FORWARD | BACKWARD |
 | --- | --- |
@@ -1241,7 +1294,7 @@ This lesson needs four task cards: print the four below and cut them out (leave 
 ![](media/A20-2.gif)
 
 
-##### **9.6.2 Test Code:**
+##### **9.7.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -1546,7 +1599,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 **This lesson's project has three files**: `QR_Code_Tasks.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-##### **9.6.3 Flowchart:**
+##### **9.7.3 Flowchart:**
 
 
 Each round does only three things: read the card, decide whether it is a new one, and execute:
@@ -1554,7 +1607,7 @@ Each round does only three things: read the card, decide whether it is a new one
 ![](media/qr_task_flow.png)
 
 
-##### **9.6.4 Code Explanation:**
+##### **9.7.4 Code Explanation:**
 
 
 **(1) Debug print: show the text and its byte count**
@@ -1650,18 +1703,6 @@ Cards store uppercase English such as `FORWARD`, but generation tools and paste 
 Inner 50 and outer 150 are **both positive and merely different**, producing an arc rather than a pivot; pivoting in place in a narrow space tends to throw the car off course. Set `SPEED_TURN_IN` negative if you really want a spin. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
 
 
-#### **9.7 Parts List:**
-
-Parts used in this lesson:
-
-| TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical gripper (partially assembled) ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
-| 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
-| ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
-
-**⚠️The red and yellow building blocks used in this course need to be prepared by yourself!**
-
 #### **9.8 Parameters:**
 
 | Item | Parameter |
@@ -1692,34 +1733,6 @@ The modules in the four experiments of this lesson all sit on the pan-tilt and t
 | Dot matrix CLK / DIN | IO9 / IO8 |
 | Pan-tilt servo | IO42 |
 | Gripper servo | IO11 |
-
-**Mounting A:**
-
-![](media/A-1.png)
-
-![](media/A-2.png)
-
-![](media/A-3.png)
-
-![](media/A-4.png)
-
-![](media/IMG_9076.jpg)
-
-![](media/A-6.png)
-
-TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor showing `MODE:COLOR` sent with no response.
-
-Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
-
-**Mounting B:**
-
-![](media/A-1.png)
-
-![](media/B-2.png)
-
-![](media/IMG_9095.jpg)
-
-![](media/B-3.png)
 
 #### **9.10 Troubleshooting:**
 

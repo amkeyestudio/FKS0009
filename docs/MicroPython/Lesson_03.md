@@ -6,19 +6,31 @@
 
 How does the car see the world? With a small module that shouts 40 kHz bursts — far above human hearing — and times the echo to work out how far away something is. This lesson puts it to three uses: reporting distance (Experiment 1), dodging obstacles (Experiment 2), and following you around (Experiment 3). One pair of eyes, three personalities.
 
-#### **3.2 Principle:**
+#### **3.2 Parts List:**
+
+Parts used in this lesson:
+
+| Ultrasonic module ×1 | 9G servo (180°, with cross arm) ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_05.png) | ![](../media/kit_13.png) | ![](../media/kit_04.png) |
+| Mini tracked tank robot chassis ×1 | 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_02.png) | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
+
+**⚠️These parts were installed on the car in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. For the complete kit, see the parts list in Section 1.4.**
+
+#### **3.3 Principle:**
 
 ![](media/principle_03_ultrasonic.svg)
 
 The HC-SR04 measures time: it sends a burst of sound and starts timing, then stops when the echo returns. The speed of sound is known, so the round-trip time gives the distance. The module works at 40 kHz, above the range of human hearing.
 
-##### **3.2.1 Timing**
+##### **3.3.1 Timing**
 
-![](media/principle_03_timing.svg)
+![](media/csb.png)
 
 A high pulse of at least 10 µs on Trig makes the module emit eight cycles at 40 kHz; it then raises Echo and keeps it high until the echo arrives. That high period is the sound's round-trip time — it does not include the eight transmit cycles (about 200 µs).
 
-##### **3.2.2 From time to centimetres**
+##### **3.3.2 From time to centimetres**
 
 Sound travels at roughly 340 m/s, or 0.034 cm/µs. Multiplying the Echo width by that figure gives the round-trip distance; halve it for one way:
 
@@ -26,15 +38,15 @@ distance(cm) = t(µs) × 0.034 / 2
 
 At t = 588 µs, 588 × 0.034 = 20 cm is the total round trip, and 20 / 2 = 10 cm is the distance to the obstacle.
 
-##### **3.2.3 Blind zone**
+##### **3.3.3 Blind zone**
 
 The module shares one transducer for sending and receiving, and must wait for the residual vibration to decay before it can listen. That recovery corresponds to about 2 cm, so anything closer reads as a jumping value or 0. The far end is 300 cm; beyond it no usable echo returns and the program treats the reading as 0.
 
-#### **3.3 Experiment 1: Ultrasonic Distance Measurement**
+#### **3.4 Experiment 1: Ultrasonic Distance Measurement**
 
 A bat in a pitch-black cave shouts once and listens for the echo to tell whether there is a wall ahead. The ultrasonic module does the same thing with a 40 kHz sound human ears cannot hear. This lesson does no judging and no obstacle avoidance — it simply reads the distance steadily and prints a line to the Shell every second.
 
-##### **3.3.1 Expected Behavior:**
+##### **3.4.1 Expected Behavior:**
 
 With the Shell below Thonny open, one distance value is printed every second in the format **Distance: XX cm**:
 
@@ -43,7 +55,7 @@ With the Shell below Thonny open, one distance value is printed every second in 
 
 ![](media/P_03.png)
 
-##### **3.3.2 Test Code:**
+##### **3.4.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -63,7 +75,7 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **3.3.3 Code Explanation:**
+##### **3.4.3 Code Explanation:**
 
 **(1) Initialization tells the library which pins**
 
@@ -85,11 +97,13 @@ while True:
 
 Out-of-range readings (under 2 or over 300 cm) return 0 — the library prefers reporting invalid over inventing a number. Printed values fall into three groups: 0 means invalid (out of range, no echo, an absorbing surface very close), 2-300 is valid, and wildly varying numbers mean interference (slanted target, soft fabric absorbing sound, another ultrasonic sensor nearby). `time.sleep(1)` sets a one-second period — do not remove it, or overlapping pings scramble the numbers; use `time.sleep_ms(200)` for faster readings.
 
-#### **3.4 Experiment 2: Ultrasonic Obstacle Avoidance**
+#### **3.5 Experiment 2: Ultrasonic Obstacle Avoidance**
+
+![](media/intro_04.jpg)
 
 The ultrasonic module as eyes, the servo as a neck, the motors as legs, and the dot matrix as a face — for the first time all four components appear together: the car looks at the road itself and decides which way to go around. It follows a single rule: anything within 15 cm ahead counts as an obstacle, so it stops, measures each side in turn, and heads toward whichever side is more open.
 
-##### **3.4.1 Expected Behavior:**
+##### **3.5.1 Expected Behavior:**
 
 After power-on the pan-tilt returns to center, the dot matrix shows a heart, the car drives straight, and the Shell prints **Front distance: XX cm** every round:
 
@@ -102,7 +116,7 @@ If the car can go around the obstacle ahead and does not keep pushing against it
 
 ![](media/P_04.png)
 
-##### **3.4.2 Test Code:**
+##### **3.5.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -181,13 +195,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **3.4.3 Flowchart:**
+##### **3.5.3 Flowchart:**
 
 The main loop has only one decision chain: first measure ahead, and if it is far enough, drive on; if not, stop, take a look left and right, turn toward the wider side, and go back to ranging.
 
 ![](media/avoid_flow.png)
 
-##### **3.4.4 Code Explanation:**
+##### **3.5.4 Code Explanation:**
 
 **(1) `0 < distance` filters invalid readings**
 
@@ -236,11 +250,13 @@ while True:
 
 Whichever side has the larger reading is clearer, so `car.right(255, 255)` or `car.left(255, 255)` pivots at full speed for 500 ms; a longer time turns further. A tie falls to `else` and turns left, giving a definite behavior when both sides are blocked. The `sleep_ms(100)` at the end of the loop sets the measuring rhythm.
 
-#### **3.5 Experiment 3: Ultrasonic Following**
+#### **3.6 Experiment 3: Ultrasonic Following**
+
+![](media/intro_05.jpg)
 
 Experiment 2 goes around obstacles; this lesson does the opposite and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it follows; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
 
-##### **3.5.1 Expected Behavior:**
+##### **3.6.1 Expected Behavior:**
 
 Four gestures made in front of the car produce four kinds of feedback:
 
@@ -255,7 +271,7 @@ Four gestures made in front of the car produce four kinds of feedback:
 
 If the car rushes forward as you get closer, first check whether the two ultrasonic wires are swapped: swapping Trig and Echo keeps the reading at 0.
 
-##### **3.5.2 Test Code:**
+##### **3.6.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -322,13 +338,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **3.5.3 Flowchart:**
+##### **3.6.3 Flowchart:**
 
 The main loop has only one decision chain, and each of the four bands corresponds to a set of actions:
 
 ![](media/follow_flow.png)
 
-##### **3.5.4 Code Explanation:**
+##### **3.6.4 Code Explanation:**
 
 **(1) Three thresholds define four zones**
 
@@ -374,18 +390,6 @@ Distance is split into back up under 10 cm, stop at 10-30, follow at 30-50, and 
 
 Ten readings per second mean a target approaching at 1 m/s moves only 10 cm between readings, less than the narrowest zone, so the stop zone cannot be skipped. At 300 ms or more, a fast approach jumps straight from follow to too-close and the stop zone never engages.
 
-#### **3.6 Parts List:**
-
-Parts used in this lesson:
-
-| Ultrasonic module ×1 | 9G servo (180°, with cross arm) ×1 | DRV8835 motor expansion board ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_05.png) | ![](../media/kit_13.png) | ![](../media/kit_04.png) |
-| Mini tracked tank robot chassis ×1 | 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
-| ![](../media/kit_02.png) | ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-
-**⚠️These parts were installed on the car in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. For the complete kit, see the parts list in Section 1.4.**
-
 #### **3.7 Parameters:**
 
 | Item | Parameter |
@@ -415,13 +419,19 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 | Right motor (channel B, BIN/BEN) | Direction / speed | IO40 / IO41 |
 | Dot matrix | CLK / DIN | IO9 / IO8 |
 
-> **Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
+- ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 
-> **Note**: the ESP32Servo library calls `ESP32PWM::allocateTimer(0)` to give the servo its own timer, avoiding a conflict with the motor PWM.
+- ⚠️**Note**: the ESP32Servo library calls `ESP32PWM::allocateTimer(0)` to give the servo its own timer, avoiding a conflict with the motor PWM.
+
+**Experiment 1:**
 
 ![](media/HC-SR04.png)
 
+**Experiment 2:**
+
 ![](media/PRO4.png)
+
+**Experiment 3:**
 
 ![](media/PRO5.png)
 

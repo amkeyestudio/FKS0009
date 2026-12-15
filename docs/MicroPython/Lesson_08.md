@@ -6,11 +6,25 @@
 
 What happens when every skill so far goes into one car? Manual driving, line following, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
 
-#### **8.2 Experiment 1: Wi-Fi Multi-Function Car**
+#### **8.2 Parts List:**
+
+Components used in this lesson:
+
+| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 | Mini Tracked Tank Robot bottom assembly ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
+| Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
+| ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
+| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
+| ![](../media/kit_39.png) | ![](media/wifi.png) |  |
+
+**⚠️Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+
+#### **8.3 Experiment 1: Wi-Fi Multi-Function Car**
 
 The code of the previous fourteen lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and gripper adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
 
-##### **8.2.1 Expected Behavior:**
+##### **8.3.1 Expected Behavior:**
 
 The Shell prints:
 
@@ -33,7 +47,7 @@ All four modes can be switched at any time, and the car stops briefly at the mom
 
 ![](media/A15-1.jpg)
 
-##### **8.2.2 Test Code:**
+##### **8.3.2 Test Code:**
 
 ```python
 import network
@@ -403,13 +417,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **8.2.3 Flowchart:**
+##### **8.3.3 Flowchart:**
 
 The main loop dispatches by mode, and `mode` decides which of the four is running:
 
 ![](media/multi_mode_flow.png)
 
-##### **8.2.4 Code Explanation:**
+##### **8.3.4 Code Explanation:**
 
 **(1) IO8/IO9 are shared — hand the bus back**
 
@@ -543,20 +557,6 @@ while True:
 
 Every loop starts with `server.handle()` and then runs exactly one of line, avoidance and follow according to `mode`. Manual mode has no function: the final timeout branch stops the car after `MANUAL_TIMEOUT` without a command, as in Lesson 2. When a callback changes `mode`, the next iteration naturally runs the new logic.
 
-#### **8.3 Parts List:**
-
-Components used in this lesson:
-
-| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 | Mini Tracked Tank Robot bottom assembly ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
-| Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
-| ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
-| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz wireless router or phone hotspot ×1 |  |
-| ![](../media/kit_39.png) | ![](media/wifi.png) |  |
-
-**⚠️Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
-
 #### **8.4 Parameters:**
 
 | Item | Parameter |
@@ -577,7 +577,7 @@ Components used in this lesson:
 | Pan servo | Signal | IO42 |
 | Gripper servo | Signal | IO11 |
 
-> **Note**: the components in the wiring diagram only illustrate the connections; there is no need to take the ultrasonic module's housing apart for the actual wiring.
+- ⚠️**Note**: the components in the wiring diagram only illustrate the connections; there is no need to take the ultrasonic module's housing apart for the actual wiring.
 
 Note that **IO8 / IO9 appear twice**, and this is not a typo: the dot matrix is a **fake I2C** with bit-banged timing while the line sensor is real hardware I2C, and the two compete for the same pair of pins, so the code switches between them by time slot.
 

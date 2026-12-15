@@ -6,11 +6,32 @@
 
 Driving around is only half the fun — the car should be able to grab things. The 3D-printed gripper at the front opens to 125° and closes to 65°. Experiment 1 works the jaws open and shut to get a feel for them; Experiment 2 plays a real match: drive from a web page, keep score on screen, and the dot matrix grins when you score.
 
-#### **6.2 Experiment 1: Gripper Control and Grabbing**
+#### **6.2 Parts List:**
+
+Parts used in this lesson:
+
+| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed football (31.25 mm) ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_08.png) | ![](../media/kit_13.png) | ![](../media/kit_27.png) |
+| Gripper launch sleeves (left and right) ×1 | 8×16 LED dot matrix ×1 | DRV8835 motor expansion board ×1 |
+| ![](../media/kit_07.png) | ![](../media/kit_06.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
+| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
+
+**⚠️The gripper, football and related parts were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+**Gripper assembly steps (Experiment 2)**
+![](media/IMG_9130.jpg)
+
+![](media/IMG_9130-2.jpg)
+
+![](media/IMG_9130-3.jpg)
+
+#### **6.3 Experiment 1: Gripper Control and Grabbing**
 
 A gripper is mounted on the front of the car: two 3D-printed jaws driven by a 9G servo, with only two postures — closed at 65° and open at 125° — and the later object grabbing and ball kicking both rely on these two angles. Open and close it a few times while it is still empty, see what opening each angle gives, then put something in and try holding it.
 
-##### **6.2.1 Expected Behavior:**
+##### **6.3.1 Expected Behavior:**
 
 | Stage | Behavior |
 | --- | --- |
@@ -22,7 +43,7 @@ A gripper is mounted on the front of the car: two 3D-printed jaws driven by a 9G
 
 ![](media/A9.gif)
 
-##### **6.2.2 Test Code:**
+##### **6.3.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -62,13 +83,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **6.2.3 Flowchart:**
+##### **6.3.3 Flowchart:**
 
 The gripper has no branches, just a four-beat cycle: open, wait, close, wait. The waiting time decides whether the motion is easy to see.
 
 ![](media/gripper_flow.png)
 
-##### **6.2.4 Code Explanation:**
+##### **6.3.4 Code Explanation:**
 
 **(1) Hold the other parts; park the claw at 65 degrees**
 
@@ -104,11 +125,13 @@ while True:
 
 `range(CLAW_CLOSE, CLAW_OPEN + 1)` needs the +1 to include 125, and `range(CLAW_OPEN, CLAW_CLOSE - 1, -1)` needs the -1 to include 65; each direction steps one degree with 15 ms between commands. Opening slowly gives the ball time to roll into the claw — commanding 125 directly snaps the jaws before the ball arrives; closing slowly likewise avoids flicking it out. Grip comes from stall torque, so a smaller angle will not grip harder, only grind the gears.
 
-#### **6.3 Experiment 2: DIY Soccer Competition Car**
+#### **6.4 Experiment 2: DIY Soccer Competition Car**
+
+![](media/IMG_9128.jpg)
 
 One car, a 3D-printed ball and a goal make a match — and if a friend has a car too, you can play it as a head-to-head competition. What we are building is not just a car that runs but a car that plays: the score is on the screen, the matrix jumps to a smiley when a goal is scored, it returns to standby three seconds later, and the score can be cleared and restarted at any time.
 
-##### **6.3.1 Expected Behavior:**
+##### **6.4.1 Expected Behavior:**
 
 The Shell prints `Soccer car ready` and the matrix shows the two square eyes (standby).
 
@@ -131,7 +154,9 @@ How a match is actually played:
 3. Press **Shoot** and the gripper closes to squeeze the ball out.
 4. Once the ball crosses the goal line, press **Goal** to add a point and celebrate on the matrix.
 
-##### **6.3.2 Test Code:**
+In a match the two actions have different goals. **Carry** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
+
+##### **6.4.2 Test Code:**
 
 ```python
 import network
@@ -343,13 +368,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **6.3.3 Flowchart:**
+##### **6.4.3 Flowchart:**
 
 The page sends commands, the board executes them and reports the score and the expression back to the page, forming a closed loop:
 
 ![](media/soccer_flow.png)
 
-##### **6.3.4 Code Explanation:**
+##### **6.4.4 Code Explanation:**
 
 **(1) Web: one request refreshes two fields, plus a poll each second**
 
@@ -447,20 +472,6 @@ while True:
 
 `server.handle()` must run every iteration or the page is dead. The other two jobs record an expiry time and check it in the loop: the timeout uses `ticks_diff()` since the last command, and the smile checks `smile_until`. Do not write `sleep(3)` to wait out the smile — for those three seconds every button on the page would be ignored. Clearing `smile_until` on expiry marks that no celebration is pending.
 
-#### **6.4 Parts List:**
-
-Parts used in this lesson:
-
-| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed football (31.25 mm) ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_08.png) | ![](../media/kit_13.png) | ![](../media/kit_27.png) |
-| Gripper launch sleeves (left and right) ×1 | 8×16 LED dot matrix ×1 | DRV8835 motor expansion board ×1 |
-| ![](../media/kit_07.png) | ![](../media/kit_06.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
-| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
-
-**⚠️The gripper, football and related parts were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
-
 #### **6.5 Parameters:**
 
 | Item | Parameter |
@@ -491,16 +502,15 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 
 ![](media/7201.png)
 
+**Experiment 1:**
+
 ![](media/PRO9.png)
+
+**Experiment 2:**
 
 ![](media/PRO16.png)
 
-**Gripper assembly steps (Experiment 2)**
-![](media/IMG_9130.jpg)
 
-![](media/IMG_9130-2.jpg)
-
-![](media/IMG_9130-3.jpg)
 
 #### **6.7 Troubleshooting:**
 

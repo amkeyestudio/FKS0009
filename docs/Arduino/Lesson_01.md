@@ -6,7 +6,21 @@
 
 Want the car to talk? The secret is the 8×16 dot matrix on its face. Happy, it draws a heart; startled, it flashes an exclamation mark; when it scores, it grins so hard its eyes close. In this lesson we light that face up (Experiment 1), then turn it into a noticeboard you can push messages to from your phone (Experiment 2) — same two wires, twice the fun.
 
-#### **1.2 Experiment 1: 8×16 Dot Matrix Expression Display**
+#### **1.2 Parts List:**
+
+Parts used in this lesson:
+
+| 8×16 LED dot matrix ×1 | Mounting acrylic for the 8×16 matrix ×1 |
+| :---: | :---: |
+| ![](../media/kit_06.png) | ![](../media/kit_10.png) |
+| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 |
+| ![](../media/kit_03.png) | ![](../media/kit_04.png) |
+| 2.4 GHz router or phone hotspot ×1 |  |
+| ![](media/wifi.png) |  |
+
+**⚠️The dot matrix was installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+#### **1.3 Experiment 1: 8×16 Dot Matrix Expression Display**
 
 
 
@@ -14,7 +28,7 @@ From a distance it is a picture; up close, nothing but dots. The 8×16 panel on 
 
 
 
-##### **1.2.1 Expected Behavior:**
+##### **1.3.1 Expected Behavior:**
 
 
 After power-on the panel clears first, then loops through the following rhythm:
@@ -28,7 +42,7 @@ If the heart and smiley light up clearly and the scrolling is continuous with no
 ![](media/A1.gif)
 
 
-##### **1.2.2 Test Code:**
+##### **1.3.2 Test Code:**
 
 ```cpp
 // Dot matrix display signal lines (see wiring table)
@@ -149,7 +163,7 @@ void IIC_end() {
 ```
 
 
-##### **1.2.3 Flowchart:**
+##### **1.3.3 Flowchart:**
 
 
 Sending one frame takes four steps: first tell the chip **to write data**, then set the starting point at column 0, then send the 16 bytes in a row, and finally turn the display on.
@@ -157,7 +171,7 @@ Sending one frame takes four steps: first tell the chip **to write data**, then 
 ![](media/matrix_flow.png)
 
 
-##### **1.2.4 Code Explanation:**
+##### **1.3.4 Code Explanation:**
 
 
 **(1) Font bitmaps: one byte per column, bit0 at the top**
@@ -261,15 +275,17 @@ void matrix_display(unsigned char matrix_value[]) {
 Three start/send/stop groups are three commands: `0x40` selects data-write mode with auto-increment, `0xC0` sets the write pointer to column 0, and `0x8A` turns the display on with a brightness level. The 16 bytes must follow `0xC0` in one continuous transfer; inserting another `IIC_start()` midway leaves only the first column lit. One frame is 19 bytes (about 1.4 ms), far below the eye's resolution, so the whole panel appears to light at once. `setup()` sends 16 zeros first to clear random power-on contents.
 
 
-#### **1.3 Experiment 2: Wi-Fi Dot Matrix Message Display**
+#### **1.4 Experiment 2: Wi-Fi Dot Matrix Message Display**
 
 
+
+![](media/intro_12.jpg)
 
 Back in Experiment 1 the dot matrix could only loop through a few patterns baked into the code. Now turn it into a message board: connect your phone to the same Wi-Fi as the car, open the board's address in a browser, type a sentence, tap send — and the words roll across the dots.
 
 
 
-##### **1.3.1 Expected Behavior:**
+##### **1.4.1 Expected Behavior:**
 
 
 After power-on the serial port prints: `Dot matrix display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
@@ -292,7 +308,7 @@ With the phone on the same Wi-Fi and that address opened in a browser, a dark pa
 ![](media/A12-1.jpg)
 
 
-##### **1.3.2 Test Code:**
+##### **1.4.2 Test Code:**
 
 :::{admonition} Note
 :class: note
@@ -569,7 +585,7 @@ void IIC_end() {
 }
 ```
 
-##### **1.3.3 Flowchart:**
+##### **1.4.3 Flowchart:**
 
 
 From tapping **Send** on the phone to seeing the message light up on the dot matrix, the signal passes through four stages:
@@ -577,7 +593,7 @@ From tapping **Send** on the phone to seeing the message light up on the dot mat
 ![](media/wifi_matrix_flow.png)
 
 
-##### **1.3.4 Code Explanation:**
+##### **1.4.4 Code Explanation:**
 
 
 **(1) Font: five columns per character, uppercase only**
@@ -684,7 +700,7 @@ uint8_t getColumn(int idx) {
 A frame needs only 16 columns, so there is no need to build the whole sentence in memory: divide the global index by 6 to get the character and take the remainder for the column inside it. Both operations must appear together — using only one garbles the text. Column 5 is the gap and past-the-end indices return 0 (off). `renderStatic()` and `renderFrame()` merely assemble 16 columns for `matrix_display()`, explained in Experiment 1.
 
 
-#### **1.4 Font Bitmap Tool:**
+#### **1.5 Font Bitmap Tool:**
 
 
 - The 16 bytes in `heart[]` and `smile[]` were not calculated — they were clicked together in an online tool at [dotmatrixtool.com](http://dotmatrixtool.com/).
@@ -706,20 +722,6 @@ Two spots that commonly trip people up:
 
 > The output generated in the third figure is exactly where `smile[]` in the code came from — use it to check your answer.
 
-
-#### **1.5 Parts List:**
-
-Parts used in this lesson:
-
-| 8×16 LED dot matrix ×1 | Mounting acrylic for the 8×16 matrix ×1 |
-| :---: | :---: |
-| ![](../media/kit_06.png) | ![](../media/kit_10.png) |
-| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 |
-| ![](../media/kit_03.png) | ![](../media/kit_04.png) |
-| 2.4 GHz router or phone hotspot ×1 |  |
-| ![](media/wifi.png) |  |
-
-**⚠️The dot matrix was installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 #### **1.6 Parameters:**
 

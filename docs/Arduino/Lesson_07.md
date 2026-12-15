@@ -6,13 +6,25 @@
 
 Your TV remote can drive this car too. Infrared remote control works by blinking an invisible light in a coded pattern each time you press a key; a receiver on the car translates it back. Experiment 1 teaches the car to hear the keys and print their codes; Experiment 2 wires the four arrow keys to the motors — press and it moves, release and it stops.
 
-#### **7.2 Principle:**
+#### **7.2 Parts List:**
+
+Parts used in this lesson:
+
+| 17-key infrared remote ×1 | IR receiver ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_12.png) | ![](../media/ir_receiver.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | Mini tracked tank robot chassis ×1 |  |
+| ![](../media/kit_03.png) | ![](../media/kit_02.png) |  |
+
+**⚠️The receiver sits on the expansion board; everything here was installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. For the complete kit, see the parts list in Section 1.4.**
+
+#### **7.3 Principle:**
 
 ![](media/principle_07_ir.svg)
 
 An infrared remote does not send key numbers; it sends a frame of pulses encoded in time. The remote turns the key into a fixed frame, drives the IR LED, and transmits it on a 38 kHz carrier. The receiver demodulates the light back into a logic level, and the controller decodes the key.
 
-##### **7.2.1 Modulation**
+##### **7.3.1 Modulation**
 
 ![](media/principle_07_wave.svg)
 
@@ -22,13 +34,13 @@ The raw signal is just a sequence of high and low levels representing 0s and 1s.
 
 Hence the carrier. A 38 kHz square wave is gated by the raw signal — passing while the signal is high, cut off while it is low. The receiver responds only to that 38 kHz rhythm, which is also why remote and receiver have to be a matched pair.
 
-##### **7.2.2 Frame format**
+##### **7.3.2 Frame format**
 
 A NEC frame has four parts: a leader (9 ms high, 4.5 ms low) marking the start, a user code identifying the device, a data code carrying the key, and an inverse data code for checking.
 
 Bits are told apart by pulse spacing: 560 µs of low is a 0, 1690 µs of low is a 1. Decoding is simply measuring each low period.
 
-#### **7.3 Experiment 1: IR Receiving**
+#### **7.4 Experiment 1: IR Receiving**
 
 
 
@@ -36,7 +48,7 @@ The remotes for the TV, the air conditioner and toys all use infrared: press a k
 
 
 
-##### **7.3.1 Expected Behavior:**
+##### **7.4.1 Expected Behavior:**
 
 
 After power-on, the serial port prints:
@@ -66,7 +78,7 @@ Protocol: NEC   Key code: 70 (0x46)   Up
 ![](media/C_10.png)
 
 
-##### **7.3.2 Test Code:**
+##### **7.4.2 Test Code:**
 
 ```cpp
 #include <IRremote.hpp>  // IR decoding library
@@ -133,7 +145,7 @@ const char* keyName(uint8_t cmd) {
 ```
 
 
-##### **7.3.3 Flowchart:**
+##### **7.4.3 Flowchart:**
 
 
 Receiving and decoding are two different jobs: `IrReceiver.decode()` turns the light signal back into a frame of data, and only `decodedIRData` holds fields such as the protocol, the key code and whether it was a long press.
@@ -141,7 +153,7 @@ Receiving and decoding are two different jobs: `IrReceiver.decode()` turns the l
 ![](media/ir_decode_flow.png)
 
 
-##### **7.3.4 Code Explanation:**
+##### **7.4.4 Code Explanation:**
 
 
 **(1) Key codes belong to this remote**
@@ -212,15 +224,17 @@ const char* keyName(uint8_t cmd) {
 Returning `const char*` returns the address of a string literal, not a copy; `switch` maps one code to one name. `default` returns an empty string so unknown codes print nothing instead of garbage or a crash.
 
 
-#### **7.4 Experiment 2: IR Remote Control Car**
+#### **7.5 Experiment 2: IR Remote Control Car**
 
 
+
+![](media/intro_11.jpg)
 
 Give the car a remote: press a direction key and it moves, release and it stops. Infrared is one-way, so a 1.5 s watchdog keeps watch — every valid key restarts the timer, and if no new command arrives before it runs out the car stops by itself. This lesson hooks the four direction keys up to four actions.
 
 
 
-##### **7.4.1 Expected Behavior:**
+##### **7.5.1 Expected Behavior:**
 
 
 After power-on the serial port prints the startup message for the IR remote control car. Pressing a direction key prints:
@@ -240,7 +254,7 @@ About 1.5 s after you release the key, the car stops by itself (nothing more is 
 ![](media/C_11.png)
 
 
-##### **7.4.2 Test Code:**
+##### **7.5.2 Test Code:**
 
 ```cpp
 #include <IRremote.hpp>  // Infrared (IR) decoding library
@@ -375,7 +389,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 ```
 
 
-##### **7.4.3 Flowchart:**
+##### **7.5.3 Flowchart:**
 
 
 The main loop does two independent things: handle a signal if there is one, and check the timeout if there isn't. Neither blocks the other, so waiting for a key never freezes the car's response:
@@ -383,7 +397,7 @@ The main loop does two independent things: handle a signal if there is one, and 
 ![](media/ir_car_flow.png)
 
 
-##### **7.4.4 Code Explanation:**
+##### **7.5.4 Code Explanation:**
 
 
 **(1) Two independent ifs in loop()**
@@ -439,18 +453,6 @@ unsigned long lastKeyTime = 0;  // Timestamp of the last valid key press
 
 `millis()` returns milliseconds since power-on as an `unsigned long`; using `int` would overflow negative after about 24 days. Infrared is one-way — a released remote, dead batteries, walking out of range and bright-light interference all look identical on the car: no more frames. 1.5 s balances a delay you can feel against how far the car can run. Holding a direction key also relies on it: each 108 ms frame resets the timer, so it never reaches 1500 ms.
 
-
-#### **7.5 Parts List:**
-
-Parts used in this lesson:
-
-| 17-key infrared remote ×1 | IR receiver ×1 | DRV8835 motor expansion board ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_12.png) | ![](../media/ir_receiver.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | Mini tracked tank robot chassis ×1 |  |
-| ![](../media/kit_03.png) | ![](../media/kit_02.png) |  |
-
-**⚠️The receiver sits on the expansion board; everything here was installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. For the complete kit, see the parts list in Section 1.4.**
 
 #### **7.6 Parameters:**
 

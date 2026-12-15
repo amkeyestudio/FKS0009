@@ -6,17 +6,29 @@
 
 The car can turn its head now. The palm-sized servo is its neck, with the ultrasonic sensor mounted on top — swing it and the car looks in a new direction. Experiment 1 sweeps the neck from 0° to 180° and back; Experiment 2 adds the ultrasonic sensor and a phone web page, so a tap makes the car look around and report distances.
 
-#### **5.2 Principle:**
+#### **5.2 Parts List:**
+
+Parts used in this lesson:
+
+| 9G servo (180°, with cross arm) ×1 | Ultrasonic module ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: | :---: |
+| ![](../media/kit_13.png) | ![](../media/kit_05.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
+| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
+
+**⚠️The servo, pan-tilt and ultrasonic module were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+#### **5.3 Principle:**
 
 ![](media/principle_05_servo.svg)
 
 A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the controller never has to read the angle back.
 
-##### **5.2.1 PWM input**
+##### **5.3.1 PWM input**
 
 The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel.
 
-#### **5.3 Experiment 1: Servo Control**
+#### **5.4 Experiment 1: Servo Control**
 
 
 
@@ -24,7 +36,7 @@ In the obstacle-avoidance lesson the car turned its head left and right to take 
 
 
 
-##### **5.3.1 Expected Behavior:**
+##### **5.4.1 Expected Behavior:**
 
 
 | Stage | Behavior |
@@ -38,7 +50,7 @@ In the obstacle-avoidance lesson the car turned its head left and right to take 
 ![](media/A8.gif)
 
 
-##### **5.3.2 Test Code:**
+##### **5.4.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -85,7 +97,7 @@ void loop() {
 ```
 
 
-##### **5.3.3 Code Explanation:**
+##### **5.4.3 Code Explanation:**
 
 
 **(1) Reserve four timers for the servo library**
@@ -135,15 +147,17 @@ ESP32 PWM comes from hardware timers. `allocateTimer()` reserves them before `at
 A direct `write(180)` makes the servo rush to the target and the pan, loaded with the ultrasonic sensor, shakes the bracket. One degree per step with 15 ms between commands takes about 2.7 s and looks steady. Below 10 ms the servo cannot keep up and judders — the delay changes how often you command it, not the motor's real speed. The half-second pauses at each end let the last step finish and the shaking settle; the return sweep is symmetric.
 
 
-#### **5.4 Experiment 2: Wi-Fi Connection and Remote Control**
+#### **5.5 Experiment 2: Wi-Fi Connection and Remote Control**
 
 
+
+![](media/intro_13.jpg)
 
 The web page in Lesson 1 could only push text onto the dot matrix. This time the page reaches out and actually moves hardware: three buttons on the phone turn the pan-tilt, a fourth takes a distance reading, and the value comes straight back to the page — no more squinting at the serial port. The car never drives in this lesson; only the pan-tilt and the ultrasonic module obey the page.
 
 
 
-##### **5.4.1 Expected Behavior:**
+##### **5.5.1 Expected Behavior:**
 
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
@@ -168,7 +182,7 @@ With that address opened on the phone, the page shows:
 ![](media/A13-1.jpg)
 
 
-##### **5.4.2 Test Code:**
+##### **5.5.2 Test Code:**
 
 :::{admonition} Note
 :class: note
@@ -282,7 +296,7 @@ int getDistance() {
 }
 ```
 
-##### **5.4.3 Flowchart:**
+##### **5.5.3 Flowchart:**
 
 
 When a web request comes in, `server.handleClient()` looks up the matching callback by URL, runs it and returns:
@@ -290,7 +304,7 @@ When a web request comes in, `server.handleClient()` looks up the matching callb
 ![](media/wifi_web_flow.png)
 
 
-##### **5.4.4 Code Explanation:**
+##### **5.5.4 Code Explanation:**
 
 
 **(1) Home page: serve from Flash and declare the charset**
@@ -346,18 +360,6 @@ void loop() {
 This line listens on port 80, looks up the route and calls the callback. It must run every iteration: adding `delay(1000)` would freeze the page for a second. Lesson 8 adds motor control and state machines around it, but `handleClient()` always comes first.
 
 
-#### **5.5 Parts List:**
-
-Parts used in this lesson:
-
-| 9G servo (180°, with cross arm) ×1 | Ultrasonic module ×1 | DRV8835 motor expansion board ×1 |
-| :---: | :---: | :---: |
-| ![](../media/kit_13.png) | ![](../media/kit_05.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
-| ![](../media/kit_03.png) | ![](media/wifi.png) |  |
-
-**⚠️The servo, pan-tilt and ultrasonic module were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
-
 #### **5.6 Parameters:**
 
 | Item | Parameter |
@@ -386,13 +388,11 @@ Experiment 2 also connects the ultrasonic module:
 | Ultrasonic Trig | IO13 |
 | Ultrasonic Echo | IO12 |
 
-> **Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
+- ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 
 ![](media/7201.png)
 
 ![](media/PRO8.png)
-
-![](media/PRO13.png)
 
 #### **5.8 Troubleshooting:**
 

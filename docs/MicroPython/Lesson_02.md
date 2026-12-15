@@ -6,11 +6,25 @@
 
 So far the car has only glowed — a pretty ornament. From here it moves. A positive speed drives it forward, a negative one backs it up, and zero stops it dead. Experiment 1 tames the motors in code; Experiment 2 moves the remote into a phone web page, so you can drive it from another room.
 
-#### **2.2 Experiment 1: Motor Driving and Speed Control**
+#### **2.2 Parts List:**
+
+Parts used in this lesson:
+
+| DRV8835 motor expansion board ×1 | Mini tracked tank robot chassis ×1 |
+| :---: | :---: |
+| ![](../media/kit_04.png) | ![](../media/kit_02.png) |
+| 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_06.png) | ![](../media/kit_03.png) |
+| 2.4 GHz router or phone hotspot ×1 |  |
+| ![](media/wifi.png) |  |
+
+**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the controller. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+#### **2.3 Experiment 1: Motor Driving and Speed Control**
 
 In the previous lesson the car was only a glowing ornament; in this lesson it moves on its own for the first time. The board-level library wraps direction and speed control into a few actions — forward, backward, turn left, turn right, stop — and you only give an integer speed; the last stretch ramps the duty cycle up and down so the car builds speed and eases to a stop.
 
-##### **2.2.1 Expected Behavior:**
+##### **2.3.1 Expected Behavior:**
 
 After power-on the smiley is displayed and the car stays stopped; one second later the loop starts and executes in order:
 
@@ -31,7 +45,7 @@ The Shell prints the current action at the same time (115200). If the car runs o
 
 ![](media/P_02.png)
 
-##### **2.2.2 Test Code:**
+##### **2.3.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -127,13 +141,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **2.2.3 Flowchart:**
+##### **2.3.3 Flowchart:**
 
 The speed is signed; a single branch decides both the direction pin and the duty cycle:
 
 ![](media/motor_flow.png)
 
-##### **2.2.4 Code Explanation:**
+##### **2.3.4 Code Explanation:**
 
 **(1) Every action needs its own stop**
 
@@ -164,11 +178,13 @@ while True:
 
 `range(0, 256, 5)` raises the duty cycle by 5 to 255, so speed climbs smoothly; `car.forward()` is used because it also sets the direction to forward. Every 20 ms the code updates, and `step` cycles 0-15 to slice the heart bitmap for the scrolling display. `duty % 20 == 0` changes the frame only every 20 steps — changing it every iteration would roll all 16 frames several times and look like flicker. Deceleration uses `range(255, -1, -5)`.
 
-#### **2.3 Experiment 2: Wi-Fi Car Control**
+#### **2.4 Experiment 2: Wi-Fi Car Control**
+
+![](media/intro_14.jpg)
 
 Your phone becomes the remote, and this time it is driving the car. A set of direction buttons on the page: hold one and the car moves, let go and it stops. Wi-Fi has no directionality, so it works through a wall or with your back to the car; the price is variable latency, so the same 1.5 s stop-if-silent rule applies.
 
-##### **2.3.1 Expected Behavior:**
+##### **2.4.1 Expected Behavior:**
 
 The Shell prints:
 
@@ -189,7 +205,7 @@ The phone page shows a set of direction buttons; hold one down and the car keeps
 
 ![](media/A14-1.jpg)
 
-##### **2.3.2 Test Code:**
+##### **2.4.2 Test Code:**
 
 ```python
 import network
@@ -300,13 +316,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **2.3.3 Flowchart:**
+##### **2.4.3 Flowchart:**
 
 From your finger going down to the wheels turning, the signal passes through three layers: the browser, the router and the board:
 
 ![](media/wifi_car_flow.png)
 
-##### **2.3.4 Code Explanation:**
+##### **2.4.4 Code Explanation:**
 
 **(1) Refresh the timer first; unknown values stop**
 
@@ -353,20 +369,6 @@ while True:
 ```
 
 The loop calls `server.handle()` and then checks elapsed time with `ticks_diff()`. Wi-Fi drops packets, phones lock, and people walk out of range — in those cases the release command may never reach the board. The timeout stops the car within 1.5 s instead of letting it run away; change `STOP_AFTER` to tune the protection.
-
-#### **2.4 Parts List:**
-
-Parts used in this lesson:
-
-| DRV8835 motor expansion board ×1 | Mini tracked tank robot chassis ×1 |
-| :---: | :---: |
-| ![](../media/kit_04.png) | ![](../media/kit_02.png) |
-| 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
-| ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-| 2.4 GHz router or phone hotspot ×1 |  |
-| ![](media/wifi.png) |  |
-
-**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the controller. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 #### **2.5 Parameters:**
 

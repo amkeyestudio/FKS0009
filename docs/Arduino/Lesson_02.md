@@ -6,7 +6,21 @@
 
 So far the car has only glowed — a pretty ornament. From here it moves. A positive speed drives it forward, a negative one backs it up, and zero stops it dead. Experiment 1 tames the motors in code; Experiment 2 moves the remote into a phone web page, so you can drive it from another room.
 
-#### **2.2 Experiment 1: Motor Driving and Speed Control**
+#### **2.2 Parts List:**
+
+Parts used in this lesson:
+
+| DRV8835 motor expansion board ×1 | Mini tracked tank robot chassis ×1 |
+| :---: | :---: |
+| ![](../media/kit_04.png) | ![](../media/kit_02.png) |
+| 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
+| ![](../media/kit_06.png) | ![](../media/kit_03.png) |
+| 2.4 GHz router or phone hotspot ×1 |  |
+| ![](media/wifi.png) |  |
+
+**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the controller. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+#### **2.3 Experiment 1: Motor Driving and Speed Control**
 
 
 
@@ -14,7 +28,7 @@ Last lesson the car was still just a light-up ornament; this lesson it moves on 
 
 
 
-##### **2.2.1 Expected Behavior:**
+##### **2.3.1 Expected Behavior:**
 
 
 After power-on the car stops with a smiley on the display, then enters the loop after 1 second and runs through:
@@ -37,7 +51,7 @@ The current action is printed to the serial port at the same time (115200). If t
 ![](media/C_02.png)
 
 
-##### **2.2.2 Test Code:**
+##### **2.3.2 Test Code:**
 
 ```cpp
 // ===== Pins =====
@@ -282,7 +296,7 @@ void loop() {
 ```
 
 
-##### **2.2.3 Flowchart:**
+##### **2.3.3 Flowchart:**
 
 
 Speed is signed, so a single branch settles the direction pin and the duty cycle together:
@@ -290,7 +304,7 @@ Speed is signed, so a single branch settles the direction pin and the duty cycle
 ![](media/motor_flow.png)
 
 
-##### **2.2.4 Code Explanation:**
+##### **2.3.4 Code Explanation:**
 
 
 **(1) driveMotors(): the sign sets direction, the absolute value sets PWM**
@@ -370,15 +384,17 @@ void spinLeft(int speed) {
 `duty` rises by 5 every 20 ms and reaches 255 in about a second; the deceleration loop just changes `+= 5` to `-= 5`. `duty % 20 == 0` makes the panel change frame only every 20 steps — without it, 51 iterations would roll the 16 frames more than three times and look like flicker. The modulo scrolling was explained in lesson 1; here it is simply wrapped in a function.
 
 
-#### **2.3 Experiment 2: Wi-Fi Car Control**
+#### **2.4 Experiment 2: Wi-Fi Car Control**
 
 
+
+![](media/intro_14.jpg)
 
 Use the phone as a remote — this time to drive the car. A direction pad on the page: hold a key and the car goes, release and it stops. Wi-Fi has no directionality, so it works through a wall or from behind the car; the price is a variable delay, so a 1.5 s stop-if-silent timer keeps the car safe: with no new command for 1.5 s, the car stops by itself.
 
 
 
-##### **2.3.1 Expected Behavior:**
+##### **2.4.1 Expected Behavior:**
 
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
@@ -405,7 +421,7 @@ The phone page shows a direction pad; hold a button and the car keeps moving, re
 ![](media/A14-1.jpg)
 
 
-##### **2.3.2 Test Code:**
+##### **2.4.2 Test Code:**
 
 :::{admonition} Note
 :class: note
@@ -546,7 +562,7 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }
 void stopCar()             { driveMotors(0, 0); }
 ```
 
-##### **2.3.3 Flowchart:**
+##### **2.4.3 Flowchart:**
 
 
 Between a finger touching the screen and the wheels turning, the signal passes through three layers — browser, router and board:
@@ -554,7 +570,7 @@ Between a finger touching the screen and the wheels turning, the signal passes t
 ![](media/wifi_car_flow.png)
 
 
-##### **2.3.4 Code Explanation:**
+##### **2.4.4 Code Explanation:**
 
 
 **(1) One endpoint for five actions**
@@ -607,20 +623,6 @@ void loop() {
 
 Two peer tasks: handle web requests, then check the timeout. When the phone leaves Wi-Fi range, locks or switches tabs, `fetch` stops sending and the car only observes 'no more `/cmd` requests'; after 1.5 s it stops, avoiding a run into a wall. A normal release sends `s` and stops immediately; only network failure waits the full 1.5 s, and that window is when collisions happen — do not test with the phone disconnected. On the page, `touch-action:none` disables long-press selection and scroll gestures so the buttons stay held.
 
-
-#### **2.4 Parts List:**
-
-Parts used in this lesson:
-
-| DRV8835 motor expansion board ×1 | Mini tracked tank robot chassis ×1 |
-| :---: | :---: |
-| ![](../media/kit_04.png) | ![](../media/kit_02.png) |
-| 8×16 LED dot matrix ×1 | ESP32-S3 development board ×1 |
-| ![](../media/kit_06.png) | ![](../media/kit_03.png) |
-| 2.4 GHz router or phone hotspot ×1 |  |
-| ![](media/wifi.png) |  |
-
-**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the controller. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 #### **2.5 Parameters:**
 

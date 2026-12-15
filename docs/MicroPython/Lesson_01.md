@@ -6,11 +6,25 @@
 
 Want the car to talk? The secret is the 8×16 dot matrix on its face. Happy, it draws a heart; startled, it flashes an exclamation mark; when it scores, it grins so hard its eyes close. In this lesson we light that face up (Experiment 1), then turn it into a noticeboard you can push messages to from your phone (Experiment 2) — same two wires, twice the fun.
 
-#### **1.2 Experiment 1: 8×16 Dot Matrix Expression Display**
+#### **1.2 Parts List:**
+
+Parts used in this lesson:
+
+| 8×16 LED dot matrix ×1 | Mounting acrylic for the 8×16 matrix ×1 |
+| :---: | :---: |
+| ![](../media/kit_06.png) | ![](../media/kit_10.png) |
+| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 |
+| ![](../media/kit_03.png) | ![](../media/kit_04.png) |
+| 2.4 GHz router or phone hotspot ×1 |  |
+| ![](media/wifi.png) |  |
+
+**⚠️The dot matrix was installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+#### **1.3 Experiment 1: 8×16 Dot Matrix Expression Display**
 
 From a distance it is a picture; up close it is nothing but dots. The 8×16 screen on the front of the car is how it speaks: a heart while it drives, an exclamation mark when it finds an obstacle, a smiley when it scores. In this MicroPython version the board-level library already wraps the driver, so your program only hands over the content — first, light up that face.
 
-##### **1.2.1 Expected Behavior:**
+##### **1.3.1 Expected Behavior:**
 
 After power-on the dot matrix clears first, then cycles through the following rhythm:
 
@@ -22,7 +36,7 @@ If the heart and the smiley are clearly lit and the scrolling is continuous with
 
 ![](media/A1.gif)
 
-##### **1.2.2 Test Code:**
+##### **1.3.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -62,13 +76,13 @@ while True:
 **⚠️Before uploading the code, upload the board-level library `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise `from mini_tracked_tank_robot import ...` will raise `ImportError`. Every lesson after this one uses it as well.
 :::
 
-##### **1.2.3 Flowchart:**
+##### **1.3.3 Flowchart:**
 
 Sending one frame takes four steps: initialize the dot matrix, clear the screen, send the font bitmap, and delay. The low-level sequence of "start signal + bit-by-bit transmission" is already wrapped in the library and is not visible in the program:
 
 ![](media/matrix_flow.png)
 
-##### **1.2.4 Code Explanation:**
+##### **1.3.4 Code Explanation:**
 
 **(1) bytes() stores the bitmap**
 
@@ -108,11 +122,13 @@ Power-on display memory is random, so `car.Matrix_clear()` sends 16 zeros first 
 
 `smile[i:]` takes from byte i to the end and `smile[:i]` takes the first i bytes; concatenated, they shift the picture left by i columns. i runs 0 to 15, so after 16 steps the image wraps to itself with no gap. Slices of `bytes` are still `bytes`, so the result can go straight to `Matrix_display()`. Use `time.sleep_ms(150)` rather than `sleep(0.15)` — the millisecond version avoids floating point and saves resources.
 
-#### **1.3 Experiment 2: Wi-Fi Dot Matrix Message Display**
+#### **1.4 Experiment 2: Wi-Fi Dot Matrix Message Display**
+
+![](media/intro_12.jpg)
 
 The dot matrix from Lesson 1 could only loop a few hard-coded patterns; now it becomes a message board: your phone joins the same Wi-Fi as the car, you open the board's address in a browser, type a message, tap send, and it scrolls across the dots.
 
-##### **1.3.1 Expected Behavior:**
+##### **1.4.1 Expected Behavior:**
 
 After power-on the Shell prints: `Marquee display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
 
@@ -133,7 +149,7 @@ Join the same Wi-Fi on your phone and enter that address in a browser: a dark pa
 
 ![](media/A12-1.jpg)
 
-##### **1.3.2 Test Code:**
+##### **1.4.2 Test Code:**
 
 ```python
 import network
@@ -349,13 +365,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **1.3.3 Flowchart:**
+##### **1.4.3 Flowchart:**
 
 From tapping **send** on the phone to lighting up the matrix, the message has to pass four stages:
 
 ![](media/wifi_matrix_flow.png)
 
-##### **1.3.4 Code Explanation:**
+##### **1.4.4 Code Explanation:**
 
 **(1) Take one column from a long ribbon of text**
 
@@ -490,7 +506,7 @@ while True:
 
 Every iteration starts with `server.handle()` or requests go unanswered. If the message fits in 16 columns it is drawn once under `need_redraw`, then the flag is cleared. Otherwise `ticks_diff()` provides a non-blocking interval — using `sleep(120)` would freeze the loop so phone submissions wait. The `+16` in the modulo gives a blank-panel pause between laps so the first and last characters do not stick together.
 
-#### **1.4 Font Bitmap Tool:**
+#### **1.5 Font Bitmap Tool:**
 
 The 16 bytes in `heart` and `smile` are not calculated by hand; they are clicked out in an online tool. Address: [dotmatrixtool.com](http://dotmatrixtool.com/).
 
@@ -513,20 +529,6 @@ This default of **column major + little endian** happens to be exactly the forma
 Copy these 16 bytes into `smile = bytes([...])` in the code and run it again; the dot matrix now displays the picture you drew.
 
 > The tool outputs C-language `const uint8_t data[]` format, which must be rewritten as `bytes([...])` in MicroPython: **copy only the 16 bytes inside the square brackets**, wrap them with `bytes([` and `])`, and keep the comma separators as they are.
-
-#### **1.5 Parts List:**
-
-Parts used in this lesson:
-
-| 8×16 LED dot matrix ×1 | Mounting acrylic for the 8×16 matrix ×1 |
-| :---: | :---: |
-| ![](../media/kit_06.png) | ![](../media/kit_10.png) |
-| ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 |
-| ![](../media/kit_03.png) | ![](../media/kit_04.png) |
-| 2.4 GHz router or phone hotspot ×1 |  |
-| ![](media/wifi.png) |  |
-
-**⚠️The dot matrix was installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 #### **1.6 Parameters:**
 

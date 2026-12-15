@@ -6,13 +6,25 @@
 
 Give the car a black line and it will drive the whole course by itself. The secret is five downward-looking eyes under the chassis. Experiment 1 prints their readings to the serial port so you can watch black and white turn into 0s and 1s; Experiment 2 lets the car run on its own — it can even pivot through a right-angle turn.
 
-#### **4.2 Principle:**
+#### **4.2 Parts List:**
+
+Components used in this lesson:
+
+| Mini Tracked Tank Robot bottom assembly ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: |
+| ![](../media/kit_02.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
+| ![](../media/kit_03.png) | ![](../media/kit_39.png) |
+
+**⚠️This set of sensors was fixed in place and its wiring was run during the Chapter 2 assembly. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
+
+#### **4.3 Principle:**
 
 ![](media/principle_04_tracking.svg)
 
 The tracking sensor judges the ground by reflected light: an emitter shines infrared at the floor and a receiver measures how much bounces back. White paper reflects strongly, black line weakly, and a comparator inside the module turns that difference into a logic level.
 
-##### **4.2.1 Five sensors in a row**
+##### **4.3.1 Five sensors in a row**
 
 Five sensors sit side by side under the chassis, labelled A to E from left to right. Over black line the output goes low; the code inverts it, so a 1 means that channel sees the line.
 
@@ -31,11 +43,11 @@ The five channels hang off a PCF8574 and are read back as 8 bits in one I2C tran
 
 The further out the sensor that sees the line, the larger the deviation and the harder the correction. The three speed levels in Experiment 2 are chosen from this table.
 
-#### **4.3 Experiment 1: Line-Tracking Sensor**
+#### **4.4 Experiment 1: Line-Tracking Sensor**
 
 Flip the car over and the side facing the ground carries a row of five small black squares, each holding a pair of infrared tubes: one shines down, the other watches the light that comes back — white reflects, black absorbs it. No driving yet: just print the five channels to the Shell and watch black and white become 0s and 1s.
 
-##### **4.3.1 Expected Behavior:**
+##### **4.4.1 Expected Behavior:**
 
 After power-on the Shell prints one line every 200 ms, with the five digits matching the five probes from left to right:
 
@@ -50,7 +62,7 @@ With the car on white paper all five are 0; put a finger or a strip of black tap
 
 ![](media/P_06.png)
 
-##### **4.3.2 Test Code:**
+##### **4.4.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -72,13 +84,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **4.3.3 Flowchart:**
+##### **4.4.3 Flowchart:**
 
 The read sequence has only three steps, but the bit order and the inversion are the two places where it is easiest to go wrong:
 
 ![](media/track_read_flow.png)
 
-##### **4.3.4 Code Explanation:**
+##### **4.4.4 Code Explanation:**
 
 **(1) Initialize the sensor and let it settle**
 
@@ -102,11 +114,11 @@ while True:
 
 `car.Line_get()` returns all five sensor levels at once, assigned left to right to A-E. The library has already inverted them, so **1 means on the black line and 0 means white** — use the values directly, unlike the Arduino version where you must add `!`. `format` builds one Shell line; `sleep_ms(200)` sets the print interval, lower it to see changes more finely.
 
-#### **4.4 Experiment 2: Line Tracking**
+#### **4.5 Experiment 2: Line Tracking**
 
 Put the car on a black track, press reset, and it completes a lap on its own: fast on the straights, slowing the inner wheel on gentle curves to hug the line again, and reversing the inner wheel at a right-angle corner to pivot around. The previous lesson only printed the five readings to the Shell; now those readings actually drive the car, and even a lost line can be searched out.
 
-##### **4.4.1 Expected Behavior:**
+##### **4.5.1 Expected Behavior:**
 
 The Shell below Thonny prints **Line following started** once at the beginning and nothing afterwards — the main loop contains no `print()`, and the 5 ms cycle is left to the motors.
 
@@ -120,7 +132,7 @@ The Shell below Thonny prints **Line following started** once at the beginning a
 
 ![](media/A7.gif)
 
-##### **4.4.2 Test Code:**
+##### **4.5.2 Test Code:**
 
 ```python
 from mini_tracked_tank_robot import MiniTrackedTankRobot
@@ -201,13 +213,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **4.4.3 Flowchart:**
+##### **4.5.3 Flowchart:**
 
 The five-bit code `state` is the fork in the whole program; look at this diagram before reading the `if / elif` chain below:
 
 ![](media/track_car_flow.png)
 
-##### **4.4.4 Code Explanation:**
+##### **4.5.4 Code Explanation:**
 
 **(1) Pack five channels into a byte; clear the timer on line**
 
@@ -284,18 +296,6 @@ The first all-zero frame records `time.ticks_ms()`; `time.ticks_diff()` computes
 ```
 
 `sleep_ms(5)` fixes a 5 ms (200 Hz) cycle: smaller makes steering more sensitive, larger makes it calmer but slower to react. The speeds in the branches were tuned for this period, so changing it means revisiting them.
-
-#### **4.5 Parts List:**
-
-Components used in this lesson:
-
-| Mini Tracked Tank Robot bottom assembly ×1 | DRV8835 motor expansion board ×1 |
-| :---: | :---: |
-| ![](../media/kit_02.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
-| ![](../media/kit_03.png) | ![](../media/kit_39.png) |
-
-**⚠️This set of sensors was fixed in place and its wiring was run during the Chapter 2 assembly. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
 #### **4.6 Parameters:**
 

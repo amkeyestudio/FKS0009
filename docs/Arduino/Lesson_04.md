@@ -6,13 +6,25 @@
 
 Give the car a black line and it will drive the whole course by itself. The secret is five downward-looking eyes under the chassis. Experiment 1 prints their readings to the serial port so you can watch black and white turn into 0s and 1s; Experiment 2 lets the car run on its own — it can even pivot through a right-angle turn.
 
-#### **4.2 Principle:**
+#### **4.2 Parts List:**
+
+Parts used in this lesson:
+
+| Mini tracked tank robot bottom assembly ×1 | DRV8835 motor expansion board ×1 |
+| :---: | :---: |
+| ![](../media/kit_02.png) | ![](../media/kit_04.png) |
+| ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
+| ![](../media/kit_03.png) | ![](../media/kit_39.png) |
+
+⚠️ **This sensor was already fixed in place and wired when the chassis was assembled in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
+
+#### **4.3 Principle:**
 
 ![](media/principle_04_tracking.svg)
 
 The tracking sensor judges the ground by reflected light: an emitter shines infrared at the floor and a receiver measures how much bounces back. White paper reflects strongly, black line weakly, and a comparator inside the module turns that difference into a logic level.
 
-##### **4.2.1 Five sensors in a row**
+##### **4.3.1 Five sensors in a row**
 
 Five sensors sit side by side under the chassis, labelled A to E from left to right. Over black line the output goes low; the code inverts it, so a 1 means that channel sees the line.
 
@@ -31,14 +43,14 @@ The five channels hang off a PCF8574 and are read back as 8 bits in one I2C tran
 
 The further out the sensor that sees the line, the larger the deviation and the harder the correction. The three speed levels in Experiment 2 are chosen from this table.
 
-#### **4.3 Experiment 1: Line-Tracking Sensor**
+#### **4.4 Experiment 1: Line-Tracking Sensor**
 
 
 Turn the Mini Tracked Tank V4.0 over and you'll find five small black blocks along the side that faces the ground, each hiding a pair of infrared tubes: one shines down, the other watches the light that bounces back — white reflects, black swallows it. No driving yet: just print the five channels to the serial port and watch black and white become 0s and 1s.
 
 
 
-##### **4.3.1 Expected Behavior:**
+##### **4.4.1 Expected Behavior:**
 
 
 After power-on the Serial Monitor prints a line every 200 ms; the five numbers correspond to the five sensors from left to right:
@@ -55,7 +67,7 @@ With the car on white paper all five read 0; with a finger or a piece of black t
 ![](media/C_06.png)
 
 
-##### **4.3.2 Test Code:**
+##### **4.4.2 Test Code:**
 
 ```cpp
 #include <Wire.h>
@@ -100,7 +112,7 @@ void loop() {
 ```
 
 
-##### **4.3.3 Flowchart:**
+##### **4.4.3 Flowchart:**
 
 
 The read takes only three steps, but bit order and inversion are the two easiest things to get wrong:
@@ -108,7 +120,7 @@ The read takes only three steps, but bit order and inversion are the two easiest
 ![](media/track_read_flow.png)
 
 
-##### **4.3.4 Code Explanation:**
+##### **4.4.4 Code Explanation:**
 
 
 **(1) The five channels are not in pin order**
@@ -154,14 +166,14 @@ PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must 
 `digitalReadAll()` fetches all eight pins in a single I2C transaction instead of five separate reads; P5-P7 are unused. An infrared pair over a black line reflects little light and the module outputs low, so 'line detected' reads as 0. Applying `!` makes 1 mean 'on the line' and keeps the rest of the logic readable.
 
 
-#### **4.4 Experiment 2: Line Tracking**
+#### **4.5 Experiment 2: Line Tracking**
 
 
 Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go: it completes a lap on its own, quick on the straights, easing the inner wheel back into line through gentle curves, and pivoting in place at a right-angle corner. In Experiment 1 you only watched the five readings; now they actually drive the car, and even a lost line can be searched out.
 
 
 
-##### **4.4.1 Expected Behavior:**
+##### **4.5.1 Expected Behavior:**
 
 
 This lesson's code does not print anything to the Serial Monitor while running (there is no `Serial.print` in `setup()` or `loop()`, so the 5 ms rhythm is left entirely to the motors); simply observe the car following the line.
@@ -177,7 +189,7 @@ This lesson's code does not print anything to the Serial Monitor while running (
 ![](media/A7.gif)
 
 
-##### **4.4.2 Test Code:**
+##### **4.5.2 Test Code:**
 
 ```cpp
 #include <Wire.h>
@@ -345,7 +357,7 @@ void loop() {
 ```
 
 
-##### **4.4.3 Flowchart:**
+##### **4.5.3 Flowchart:**
 
 
 The five-bit `state` value is the fork in the road for the whole program — look at this diagram before reading the `switch`:
@@ -353,7 +365,7 @@ The five-bit `state` value is the fork in the road for the whole program — loo
 ![](media/track_car_flow.png)
 
 
-##### **4.4.4 Code Explanation:**
+##### **4.5.4 Code Explanation:**
 
 
 **(1) driveMotors() has the opposite parameter order from lesson 2**
@@ -451,18 +463,6 @@ Three 'centered' states (middle only, three middle, all five) collapse into stra
 
 Seams, reflections and a lifting nose all cause momentary all-zero readings; stopping instantly makes the car stutter. It keeps turning in the remembered direction for 1.5 s and only stops if the line is really gone. Too short and normal curves count as 'lost'; too long and the car spins far away before giving up.
 
-
-#### **4.5 Parts List:**
-
-Parts used in this lesson:
-
-| Mini tracked tank robot bottom assembly ×1 | DRV8835 motor expansion board ×1 |
-| :---: | :---: |
-| ![](../media/kit_02.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
-| ![](../media/kit_03.png) | ![](../media/kit_39.png) |
-
-⚠️ **This sensor was already fixed in place and wired when the chassis was assembled in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
 
 #### **4.6 Parameters:**
 
