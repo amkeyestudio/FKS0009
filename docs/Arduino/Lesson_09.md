@@ -20,9 +20,13 @@ The module has four algorithms, one command each: `color` returns `COLOR:RED`; `
 
 #### **9.3 Experiment 1: AI Vision Module: Color Tracking and Grabbing**
 
-From this lesson on, the car can see colors. The little camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right, recognition is finished inside the module, and all that comes back over serial is a single word: RED or YELLOW. This lesson lets the car sort blocks by color.
+> **Mounting A:** the lens points down at the ground. Refit the module as shown in Section 9.9 before this experiment.
+
+From this lesson on, the car can see colors. The little camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right, recognition is finished inside the module, and what comes back over serial is a short fixed-format string such as `COLOR:RED`. This lesson lets the car sort blocks by color.
 
 ##### **9.3.1 Expected Behavior:**
+
+Set a red and a yellow block about 10–15 cm in front of the car on a flat surface, with the lens facing down (Mounting A). After power-on the pan-tilt levels off; the car approaches a red block and pushes it left, a yellow block and pushes it right. A correct run ends with each block on its own side. The GIF below shows one successful pass.
 
 ![](media/A17.gif)
 
@@ -312,7 +316,7 @@ void IIC_end() {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel (same as Lesson 7)
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // leftSpeed goes to channel A, rightSpeed goes to channel B
 // First limit to ±255, then take the absolute value for the duty cycle
 void driveMotors(int leftSpeed, int rightSpeed) {
@@ -438,14 +442,17 @@ The field rule sends red left and yellow right; the turn angle still comes from 
 
 #### **9.4 Experiment 2: AI Vision Module: Camera Line Tracking**
 
+> **Mounting A:** the lens points down at the ground, same as Experiment 1.
 
 
-In Lesson 7 the car followed a line with five infrared sensors pressed to the floor. Now lift the eyes: a camera aimed at the ground sees the line further ahead than a ground-hugging probe can, so the car can start steering before it is on top of the line. This lesson keeps the line steady by working from the offset the camera reports.
+
+In Lesson 4 the car followed a line with five infrared sensors pressed to the floor. Now lift the eyes: a camera aimed at the ground sees the line further ahead than a ground-hugging probe can, so the car can start steering before it is on top of the line. This lesson keeps the line steady by working from the offset the camera reports.
 
 
 
 ##### **9.4.1 Expected Behavior:**
 
+Lay a black track on a light floor and set the car on it with the lens facing down (Mounting A). After a few seconds the car follows the line through gentle curves and recovers when it briefly loses the line; a 1.5 s search that finds nothing ends in a stop and a sad face. Success means one full lap without leaving the track. The GIF below shows a typical run.
 
 ![](media/A18.gif)
 
@@ -818,7 +825,7 @@ void loop() {
       }
 ```
 
-When all sensors lose the line, the code does not stop immediately: `lastError` remembers which side it was on and the car pivots that way (wheels in opposite directions) for up to `LOST_TIMEOUT` 600 ms. Inside `SEARCH_DEAD` (+/-15) the direction is too uncertain and blind turning makes things worse, so it stops. Failing to find the line after 600 ms stops the car and shows a sad face — much shorter than lesson 7's 1500 ms because the camera sees the line from centimeters away and by then the car is already past the line's end.
+When the camera loses the line, the code does not stop immediately: `lastError` remembers which side it was on and the car pivots that way (wheels in opposite directions) for up to `LOST_TIMEOUT` 600 ms. Inside `SEARCH_DEAD` (+/-15) the direction is too uncertain and blind turning makes things worse, so it stops. Failing to find the line after 600 ms stops the car and shows a sad face — much shorter than Lesson 4's 1500 ms because the camera sees the line from centimeters away and by then the car is already past the line's end.
 
 **(5) 5 ms is the control period**
 
@@ -827,14 +834,18 @@ When all sensors lose the line, the code does not stop immediately: `lastError` 
 }
 ```
 
-`sleep_ms(5)` sets a 200 Hz loop: too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period — change it and the constants need re-tuning.
+`delay(5)` sets a 200 Hz loop: too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period — change it and the constants need re-tuning.
 
 
 #### **9.5 Experiment 3: AI Vision Module: Face Following**
 
+> **Mounting B:** the lens faces forward. Refit the module as shown in Section 9.9 before this experiment.
+
 Stand in front of the car and it turns to look at you; step left and it turns left; walk away and it comes after you. Lesson 5 followed with ultrasound, which only knew the distance; with a camera it also knows which side of the frame you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
 ##### **9.5.1 Expected Behavior:**
+
+Stand about 30–50 cm in front of the car with the lens facing you (Mounting B) and wait for the dot matrix to settle. The car turns toward your face and follows when you step sideways; cover your face briefly and it keeps its heading for 300 ms before stopping. Success means it tracks you without jerking and stops when you leave. The GIF below shows a typical run.
 
 > The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
 
@@ -1072,7 +1083,7 @@ void IIC_end() {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel (same as Lesson 7)
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // leftSpeed goes to channel A, rightSpeed goes to channel B
 // First limit to ±255, then take the absolute value for the duty cycle
 void driveMotors(int leftSpeed, int rightSpeed) {
@@ -1122,6 +1133,22 @@ Calibrate for 20 frames at power-on; following begins only after calibration:
 **(1) Do not stop instantly when a face is lost**
 
 ```cpp
+  if (!aiCam.isFaceValid()) {
+    // No person detected: stop on timeout
+    showFace(FACE_EYES);
+    if (millis() - lastSeen > LOST_STOP) {
+      stopCar();  // Stop on timeout
+    }
+    delay(20);
+    return;
+  }
+```
+
+Missing a face briefly is normal — the head turns or the light changes — and stopping instantly makes the car jerk forward in steps. A 300 ms grace period (about 15 frames at 50 Hz) filters nearly all of them; during that time no command is issued and the motors keep the previous speed. `showFace()` sits outside the timeout check, so the expression changes immediately, and `continue` ends this iteration before calibration or following. Use `millis()` for the elapsed time: it returns an `unsigned long`, so subtracting `lastSeen` from it stays correct even after the counter wraps.
+
+**(2) Calibrate the center from the first 20 frames**
+
+```cpp
   // Calibrate straight ahead
   // The module's X range is unknown (0-100 or 0-320 pixels),
   // Instead average the first 20 frames, do not hardcode the center
@@ -1143,22 +1170,6 @@ Calibrate for 20 frames at power-on; following begins only after calibration:
   }
 ```
 
-Missing a face briefly is normal — the head turns or the light changes — and stopping instantly makes the car jerk forward in steps. A 300 ms grace period (about 15 frames at 50 Hz) filters nearly all of them; during that time no command is issued and the motors keep the previous speed. `showFace()` sits outside the timeout check, so the expression changes immediately, and `continue` ends this iteration before calibration or following. Always use `ticks_diff()`: after days of running `ticks_ms()` wraps to zero and direct subtraction gives a huge positive number, stopping the car for no reason.
-
-**(2) Calibrate the center from the first 20 frames**
-
-```cpp
-  if (!aiCam.isFaceValid()) {
-    // No person detected: stop on timeout
-    showFace(FACE_EYES);
-    if (millis() - lastSeen > LOST_STOP) {
-      stopCar();  // Stop on timeout
-    }
-    delay(20);
-    return;
-  }
-```
-
 Face X has no standard range — some firmware returns 0-100, others 0-320 pixels — so hard-coding the center breaks with a different module; the pan at 90 degrees is not necessarily the image center either. Have someone stand in front and average the first 20 frames, about 0.4 s, enough to filter single-frame jitter. `//` is integer division, cheaper in MicroPython and fine for a coordinate. `centerX < 0` doubles as 'not calibrated yet'; during calibration the car stops and skips following.
 
 **(3) Dead zone: stop nudging once aligned**
@@ -1172,7 +1183,7 @@ Face X has no standard range — some firmware returns 0-100, others 0-320 pixel
     goForward(FOLLOW_SPEED);
 ```
 
-Face coordinates jitter by about +/-3 pixels even when the person stands still; `DEAD_ZONE = 8` absorbs that noise so the car does not keep correcting left and right without actually moving. The chained comparison `-DEAD_ZONE <= err <= DEAD_ZONE` writes both bounds once and evaluates `err` only once.
+Face coordinates jitter by about +/-3 pixels even when the person stands still; `DEAD_ZONE = 8` absorbs that noise so the car does not keep correcting left and right without actually moving. `abs(err) <= DEAD_ZONE` covers both sides in one check.
 
 **(4) Differential and clamping**
 
@@ -1194,9 +1205,11 @@ Positive `err` means the person is to the right and the nose is left, so speedin
 }
 ```
 
-20 ms per iteration is 50 Hz, close to the face detector's real frame rate; faster just rereads the same frame and wastes CPU, slower cannot follow a walking person. The skeleton matches lesson 18 — read, validate, compute error, differential, delay — but a lost line is searched for because a line does not move, while a lost person must be stopped: chasing someone who walked away is unsafe.
+20 ms per iteration is 50 Hz, close to the face detector's real frame rate; faster just rereads the same frame and wastes CPU, slower cannot follow a walking person. The skeleton matches Experiment 2 — read, validate, compute error, differential, delay — but a lost line is searched for because a line does not move, while a lost person must be stopped: chasing someone who walked away is unsafe.
 
 #### **9.6 Experiment 4: AI Vision Module: QR Code Task Cards**
+
+> **Mounting B:** the lens faces forward, same as Experiment 3.
 
 
 
@@ -1493,7 +1506,7 @@ void IIC_end() {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel (same as Lesson 7)
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // leftSpeed goes to channel A, rightSpeed goes to channel B
 // First limit to ±255, then take the absolute value for the duty cycle
 void driveMotors(int leftSpeed, int rightSpeed) {
@@ -1561,7 +1574,7 @@ Each round does only three things: read the card, decide whether it is a new one
 #endif
 ```
 
-Printing the byte count distinguishes two cases that look the same: correct content with a stray trailing newline (one byte longer) and genuinely wrong content — without the number, a hidden `\r` is almost invisible in the printed text. Python's `len()` counts characters, not bytes; for the four English cards they coincide (7 / 8 / 4 / 5). If a card ever contains Chinese, use `len(qr.encode())` to match the bytes actually received on the serial line.
+Printing the byte count distinguishes two cases that look the same: correct content with a stray trailing newline (one byte longer) and genuinely wrong content — without the number, a hidden `\r` is almost invisible in the printed text. `qr.length()` counts bytes, so the four English cards come out 7 / 8 / 4 / 5; a card with Chinese counts more bytes than characters, because each character takes several bytes.
 
 **(2) No card unlocks; the same card is skipped**
 
@@ -1584,7 +1597,7 @@ Printing the byte count distinguishes two cases that look the same: correct cont
   }
 ```
 
-The camera scans more than ten times a second, so one card is read repeatedly; `lastQr` remembers the last executed content and identical content is skipped so an action runs once. **Clearing `lastQr` when the card is removed is mandatory** — bring the same card back and it would never trigger again. The `delay(20)` before each `continue` matters too: without it `while True` spins tens of thousands of times per second, eating CPU and starving the vision module's serial data.
+The camera scans more than ten times a second, so one card is read repeatedly; `lastQr` remembers the last executed content and identical content is skipped so an action runs once. **Clearing `lastQr` when the card is removed is mandatory** — bring the same card back and it would never trigger again. The `delay(20)` before each `continue` matters too: without it `loop()` spins tens of thousands of times per second, eating CPU and starving the vision module's serial data.
 
 **(3) Record first, then execute**
 
@@ -1634,7 +1647,7 @@ Cards store uppercase English such as `FORWARD`, but generation tools and paste 
   }
 ```
 
-Inner 50 and outer 150 are **both positive and merely different**, producing an arc rather than a pivot; pivoting on a narrow field tends to knock the ball away. Set `SPEED_TURN_IN` negative if you really want a spin. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
+Inner 50 and outer 150 are **both positive and merely different**, producing an arc rather than a pivot; pivoting in place in a narrow space tends to throw the car off course. Set `SPEED_TURN_IN` negative if you really want a spin. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
 
 
 #### **9.7 Parts List:**
@@ -1694,9 +1707,9 @@ The modules in the last four lessons all sit on the pan-tilt and turn with the s
 
 ![](media/A-6.png)
 
-TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor printing **发送 -> MODE:COLOR** with no response.
+TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor showing `MODE:COLOR` sent with no response.
 
-Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for all four mountings, so nothing needs rewiring when the orientation changes.
+Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
 
 **Mounting B:**
 
@@ -1744,4 +1757,4 @@ Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `
 
 (3) Lighting: a QR code is black-and-white contrast, so backlighting or shadows make it unreadable. Let the light source shine from behind you onto the card.
 
-(4) Content: it must be plain English with no spaces. Scan your printed card with a phone to confirm the content really is `FORWARD` — not a trailing space, and not lowercase `forward`. If you actually printed `Forward!`, there is no saving it.
+(4) Content: use plain English letters. The code already calls `trim()` and `toUpperCase()` on the scanned text, so a leading/trailing space or lowercase `forward` is handled automatically. What still fails is a wrong letter, an internal space, or punctuation such as `Forward!` — scan your printed card with a phone to confirm it reads `FORWARD`.

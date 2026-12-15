@@ -238,7 +238,7 @@ Whichever side has the larger reading is clearer, so `car.right(255, 255)` or `c
 
 #### **3.5 Experiment 3: Ultrasonic Following**
 
-The car from Lesson 4 goes around obstacles; this lesson does the opposite and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it follows; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
+Experiment 2 goes around obstacles; this lesson does the opposite and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it follows; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
 
 ##### **3.5.1 Expected Behavior:**
 

@@ -259,7 +259,7 @@ void IIC_end() {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel (same as Lesson 7)
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // leftSpeed goes to channel A, rightSpeed goes to channel B
 void driveMotors(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);  // Left wheel limit

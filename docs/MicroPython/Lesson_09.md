@@ -289,7 +289,7 @@ Each pass calls `cam.read()` for the new frame and `cam.color()` for the result,
 
 #### **9.4 Experiment 2: AI Vision Module: Camera Line Tracking**
 
-Lesson 7 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera aimed at the ground sees the line a dozen centimetres ahead, further than probes mounted down low, so the car can start steering earlier. This lesson keeps the line steady by working from the offset the camera reports.
+Lesson 4 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera aimed at the ground sees the line a dozen centimetres ahead, further than probes mounted down low, so the car can start steering earlier. This lesson keeps the line steady by working from the offset the camera reports.
 
 ##### **9.4.1 Expected Behavior:**
 
@@ -513,7 +513,7 @@ The P term `error * KP` says 'fix this much for this much error' — line to the
             car.stop_motor()
 ```
 
-Losing the line does not stop the car immediately: `last_error` remembers which side it was on and the wheels counter-rotate to search that way for up to 600 ms. Inside `SEARCH_DEAD` (+/-15) the direction is too uncertain and blind turning makes it worse, so the car stops. After 600 ms it stops for good and shows the sad face — shorter than lesson 7's 1500 ms because the camera sees the line from centimeters away and the car is already past the end by then.
+Losing the line does not stop the car immediately: `last_error` remembers which side it was on and the wheels counter-rotate to search that way for up to 600 ms. Inside `SEARCH_DEAD` (+/-15) the direction is too uncertain and blind turning makes it worse, so the car stops. After 600 ms it stops for good and shows the sad face — shorter than Lesson 4's 1500 ms because the camera sees the line from centimeters away and the car is already past the end by then.
 
 **(4) 5 ms is the control period**
 
@@ -712,7 +712,7 @@ Face coordinates jitter by about +/-3 pixels even with a still person; `DEAD_ZON
         time.sleep_ms(20)
 ```
 
-20 ms per iteration is 50 Hz, close to the face detector's frame rate; faster rereads the same frame, slower cannot follow a walking person. The skeleton matches lesson 18, but a lost line is searched for because a line does not move, whereas a lost person is stopped: chasing someone who walked away is unsafe.
+20 ms per iteration is 50 Hz, close to the face detector's frame rate; faster rereads the same frame, slower cannot follow a walking person. The skeleton matches Experiment 2, but a lost line is searched for because a line does not move, whereas a lost person is stopped: chasing someone who walked away is unsafe.
 
 #### **9.6 Experiment 4: AI Vision Module: QR Code Task Cards**
 
@@ -991,7 +991,7 @@ The modules in the last four lessons all sit on the pan-tilt and turn with the s
 
 TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor printing **发送 -> MODE:COLOR** with no response.
 
-Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for all four mountings, so nothing needs rewiring when the orientation changes.
+Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
 
 **Mounting B:**
 

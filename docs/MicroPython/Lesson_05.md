@@ -108,7 +108,7 @@ while True:
 
 #### **5.4 Experiment 2: Wi-Fi Connection and Remote Control**
 
-The web page in Lesson 12 could only push text to the dot matrix; the page in this lesson really reaches out and moves hardware: three buttons on the phone turn the pan-tilt and one button measures distance, and the reading comes straight back to the page so you no longer have to watch the Shell. The car does not drive at all here — only the pan-tilt and the ultrasonic module obey the page.
+The web page in Lesson 1 could only push text to the dot matrix; the page in this lesson really reaches out and moves hardware: three buttons on the phone turn the pan-tilt and one button measures distance, and the reading comes straight back to the page so you no longer have to watch the Shell. The car does not drive at all here — only the pan-tilt and the ultrasonic module obey the page.
 
 ##### **5.4.1 Expected Behavior:**
 
@@ -275,7 +275,7 @@ def on_distance(params):
 
 One ultrasonic reading is converted with `str()` and returned as plain text; the page's `fetch` gets that text and `parseInt` turns it into a number — no HTML wrapper needed.
 
-**(3) Wi-Fi and routes, same as lesson 12**
+**(3) Wi-Fi and routes, same as Lesson 1**
 
 ```python
 # ==================== Connect to Wi-Fi ====================

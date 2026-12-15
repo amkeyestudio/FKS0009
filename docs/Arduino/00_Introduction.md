@@ -100,7 +100,7 @@ A freshly installed Arduino IDE only knows AVR boards, and **Tools → Board** w
 
    ![](media/a32.png)
 
-3. Type `esp32` in the search box, find `esp32 by Espressif Systems`, select version **3.2.0**, and click **INSTALL**. The download progress shows in the output panel; if it breaks off, just click again.
+3. Type `esp32` in the search box, find `esp32 by Espressif Systems`, select version **3.2.0**, and click **INSTALL**. This is the version the tutorials were tested with; if you already have a different version and uploads fail, remove it and install 3.2.0. The download progress shows in the output panel; if it breaks off, just click again.
 
    ![](media/a33.png)
 
@@ -119,7 +119,7 @@ A freshly installed Arduino IDE only knows AVR boards, and **Tools → Board** w
 
    ![](media/image-20260921095313307.png)
 
-3. In **Tools → Port**, select the COM port that belongs to the CH340. If you are not sure which one it is, look under **Ports (COM & LPT)** in Device Manager for `USB-SERIAL CH340 (COMx)`; or unplug the board and plug it back in — the port that disappears and reappears is the right one.
+3. In **Tools → Port**, select the port that belongs to the CH340. On Windows it is a COM port: look under **Ports (COM & LPT)** in Device Manager for `USB-SERIAL CH340 (COMx)`. On macOS it appears as `/dev/cu.usbserial-*` or `/dev/cu.wchusbserial*`. If you are not sure which one it is, unplug the board and plug it back in — the port that disappears and reappears is the right one.
 
    ![](media/a10.png)
 
@@ -141,7 +141,7 @@ Go to **File → New** and paste the following sketch in its entirety. It prints
 */
 void setup() {  
     // put your setup code here, to run once:
-    Serial.begin(9600);  //Set the serial port baud rate to 9600
+    Serial.begin(115200); //Set the serial port baud rate to 115200
 }
 
 void loop() {  
@@ -155,7 +155,7 @@ Click the Upload button on the toolbar; compiling and uploading both happen at t
 
 ![](media/image-20260921100949785.png)
 
-Click the Serial Monitor at the top right: ![](media/a42.png) set the baud rate to **9600**, and a line reading `Hello Keyestudio!` appears in the window every second:
+Click the Serial Monitor at the top right: ![](media/a42.png) set the baud rate to **115200**, and a line reading `Hello Keyestudio!` appears in the window every second:
 
 ![](media/a43.png)
 
@@ -187,9 +187,9 @@ The course uses the following third-party libraries, all provided in the resourc
 
 | Library file | Purpose | Lessons |
 | --- | --- | --- |
-| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Servo lessons |
-| `IRremote.zip` | Infrared (IR) receive and decode | IR lessons |
-| `PCF8574_library-master.zip` | I/O expansion, used for line tracking, etc. | Line-tracking lessons |
+| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Lessons 5, 6, 8, 9 |
+| `IRremote.zip` | Infrared (IR) receive and decode | Lesson 7 |
+| `PCF8574_library-master.zip` | I/O expansion, used for line tracking, etc. | Lesson 4 |
 
 ### 4.4.3 How to install
 
@@ -212,3 +212,15 @@ Here is a complete walkthrough of the process:
 ![](media/a48.gif)
 
 > Adding libraries works the same way on macOS and Windows.
+
+## 4.5 Troubleshooting
+
+**No port appears in Tools → Port.** The CH34x driver is not installed, or the USB cable is power-only. Install the driver from Chapter 3, then use a data cable. On Windows the port reads `USB-SERIAL CH340 (COMx)`; on macOS it reads `/dev/cu.usbserial-*` or `/dev/cu.wchusbserial*`. Unplug and replug the board: the port that disappears and returns is the right one.
+
+**The ESP32 package will not install.** Boards Manager needs an internet connection, and a partially downloaded package can leave the install in a failed state. Check the connection, restart the Arduino IDE, and retry. If a newer version is already installed but sketches fail to compile, remove it and install version 3.2.0, the version these tutorials were tested with.
+
+**Upload fails with a timeout or a sync error.** The wrong board or port is selected, another program is holding the port, or the board is not in upload mode. Select `ESP32S3 Dev Module` and the CH340 port, close any other serial monitor, and press the board's BOOT button while uploading if the error repeats.
+
+**The Serial Monitor shows garbage characters.** The baud rate does not match `Serial.begin()` in the sketch. Set the monitor to 115200 to match the lessons; a mismatch produces random symbols rather than readable text.
+
+**A sketch fails to compile with "class not found" or "no such file".** A required library is missing. Install `ESP32Servo.zip`, `IRremote.zip` and `PCF8574_library-master.zip` from `arduino_libraries/` with **Add .ZIP Library**, one at a time, and restart the IDE so the new libraries are picked up.

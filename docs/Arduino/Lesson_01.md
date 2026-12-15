@@ -265,7 +265,7 @@ Three start/send/stop groups are three commands: `0x40` selects data-write mode 
 
 
 
-Back in Project 1 the dot matrix could only loop through a few patterns baked into the code. Now turn it into a message board: connect your phone to the same Wi-Fi as the car, open the board's address in a browser, type a sentence, tap send — and the words roll across the dots.
+Back in Experiment 1 the dot matrix could only loop through a few patterns baked into the code. Now turn it into a message board: connect your phone to the same Wi-Fi as the car, open the board's address in a browser, type a sentence, tap send — and the words roll across the dots.
 
 
 
@@ -293,6 +293,16 @@ With the phone on the same Wi-Fi and that address opened in a browser, a dark pa
 
 
 ##### **1.3.2 Test Code:**
+
+:::{admonition} Note
+:class: note
+**Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` at the top of the code with your own Wi-Fi name and password — otherwise it won't connect.
+
+Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
+
+**This project has two files**: `WiFi_DotMatrix.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
+:::
+
 
 ```cpp
 #include <WiFi.h>
@@ -559,15 +569,6 @@ void IIC_end() {
 }
 ```
 
-:::{admonition} Note
-:class: note
-**Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` below with your own Wi-Fi name and password — otherwise it won't connect.
-
-Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
-
-**This project has two files**: `WiFi_DotMatrix.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
-:::
-
 ##### **1.3.3 Flowchart:**
 
 
@@ -680,7 +681,7 @@ uint8_t getColumn(int idx) {
 }
 ```
 
-A frame needs only 16 columns, so there is no need to build the whole sentence in memory: divide the global index by 6 to get the character and take the remainder for the column inside it. Both operations must appear together — using only one garbles the text. Column 5 is the gap and past-the-end indices return 0 (off). `renderStatic()` and `renderFrame()` merely assemble 16 columns for `matrix_display()`, explained in lesson 1.
+A frame needs only 16 columns, so there is no need to build the whole sentence in memory: divide the global index by 6 to get the character and take the remainder for the column inside it. Both operations must appear together — using only one garbles the text. Column 5 is the gap and past-the-end indices return 0 (off). `renderStatic()` and `renderFrame()` merely assemble 16 columns for `matrix_display()`, explained in Experiment 1.
 
 
 #### **1.4 Font Bitmap Tool:**

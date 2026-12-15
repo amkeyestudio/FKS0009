@@ -33,12 +33,24 @@ The phone page has four mode buttons at the top, with direction keys and pan-til
 
 All four modes can be switched at any time; at the moment of switching the car stops briefly (the `stopMotor()` in `setMode()`), the pan-tilt recenters, and then it enters the new mode.
 
+![](media/08.gif)
+
 **Screenshot of the web page:**
 
 ![](media/A15-1.jpg)
 
 
 ##### **8.2.2 Test Code:**
+
+:::{admonition} Note
+:class: note
+**Change one thing before uploading**: replace `ssid` and `password` at the top of the code with your own Wi-Fi name and password, or the connection will fail.
+
+Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board does not support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser cannot open the board's IP address.
+
+**This lesson's project has two files**: `WiFi_MultiFunction.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
+:::
+
 
 ```cpp
 #include <WiFi.h>
@@ -264,14 +276,14 @@ void showModeIcon() {
 // ===== Motor control =====
 
 // Only write PWM, do not handle direction
-// Parameters are left/right wheels, mapped internally to channels B/A
+// Parameters are left/right wheels, mapped internally to channels A/B
 void setMotor(int leftSpeed, int rightSpeed) {
   ledcWrite(MOTOR_AEN, leftSpeed);    // Channel A: left wheel
   ledcWrite(MOTOR_BEN, rightSpeed);   // Channel B: right wheel
 }
 
 // Signed speed: forward / reverse
-// Parameters are left/right wheels, mapped internally to channels B/A
+// Parameters are left/right wheels, mapped internally to channels A/B
 // Used in line-tracking mode
 void driveLine(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);
@@ -662,15 +674,6 @@ void loop() {
 }
 ```
 
-:::{admonition} Note
-:class: note
-**Change one thing before uploading**: replace `ssid` and `password` below with your own Wi-Fi name and password, or the connection will fail.
-
-Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board does not support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser cannot open the board's IP address.
-
-**This lesson's project has two files**: `WiFi_MultiFunction.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
-:::
-
 ##### **8.2.3 Flowchart:**
 
 
@@ -779,7 +782,7 @@ void runLine() {
       break;
 ```
 
-Lesson 4's avoidance used a chain of `delay(300)` calls, doing nothing for over a second; this lesson must also serve web requests. Each state here does one thing and returns immediately; time advances the state, and the loop turns hundreds of times in between. `AV_GO` measures the front, `AV_LEFT` waits 300 ms and reads the left, `AV_RIGHT` reads the right, `AV_TURN` recenters and selects a side, and `AV_TURNING` runs for 500 ms — about 1.2 s a lap, split into five pieces.
+Lesson 3's avoidance used a chain of `delay(300)` calls, doing nothing for over a second; this lesson must also serve web requests. Each state here does one thing and returns immediately; time advances the state, and the loop turns hundreds of times in between. `AV_GO` measures the front, `AV_LEFT` waits 300 ms and reads the left, `AV_RIGHT` reads the right, `AV_TURN` recenters and selects a side, and `AV_TURNING` runs for 500 ms — about 1.2 s a lap, split into five pieces.
 
 **(6) Drive commands switch back to manual first**
 
@@ -800,13 +803,13 @@ Lesson 4's avoidance used a chain of `delay(300)` calls, doing nothing for over 
   }
 ```
 
-On a line-following run, pressing forward must first leave line mode or `runLine()` will override the manual command on the next iteration. **Switch mode first, then drive**: `set_mode()` contains `stopMotor()`, so calling `forward()` first makes the car twitch once and stop. The servo and claw branches are placed ahead of this and work in any mode, so you can pan or open the jaws while avoiding or following.
+On a line-following run, pressing forward must first leave line mode or `runLine()` will override the manual command on the next iteration. **Switch mode first, then drive**: `setMode()` contains `stopMotor()`, so calling `forward()` first makes the car twitch once and stop. The servo and claw branches are placed ahead of this and work in any mode, so you can pan or open the jaws while avoiding or following.
 
 **(7) Two motor APIs coexist for a reason**
 
 ```cpp
 // Only write PWM, do not handle direction
-// Parameters are left/right wheels, mapped internally to channels B/A
+// Parameters are left/right wheels, mapped internally to channels A/B
 void setMotor(int leftSpeed, int rightSpeed) {
   ledcWrite(MOTOR_AEN, leftSpeed);    // Channel A: left wheel
   ledcWrite(MOTOR_BEN, rightSpeed);   // Channel B: right wheel

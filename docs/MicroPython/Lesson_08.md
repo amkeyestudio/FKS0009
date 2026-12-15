@@ -27,6 +27,10 @@ The phone page has four mode buttons along the top and the arrow, pan and grippe
 
 All four modes can be switched at any time, and the car stops briefly at the moment of switching (`car.stop_motor()` inside `set_mode()`), recenters the pan-tilt and then enters the new mode.
 
+![](media/08.gif)
+
+**Screenshot of the web page:**
+
 ![](media/A15-1.jpg)
 
 ##### **8.2.2 Test Code:**
@@ -537,7 +541,7 @@ while True:
         car.stop_motor()
 ```
 
-Every loop starts with `server.handle()` and then runs exactly one of line, avoidance and follow according to `mode`. Manual mode has no function: the final timeout branch stops the car after `MANUAL_TIMEOUT` without a command, as in lesson 14. When a callback changes `mode`, the next iteration naturally runs the new logic.
+Every loop starts with `server.handle()` and then runs exactly one of line, avoidance and follow according to `mode`. Manual mode has no function: the final timeout branch stops the car after `MANUAL_TIMEOUT` without a command, as in Lesson 2. When a callback changes `mode`, the next iteration naturally runs the new logic.
 
 #### **8.3 Parts List:**
 

@@ -25,6 +25,8 @@ There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G
 | 125° → 65° | Closes in about 0.9 s |
 | Loop | Repeats continuously |
 
+Note: at power-on Experiment 1 closes the jaws to 65°, while Experiment 2 opens them to `CLAW_OPEN`. The two sketches set a different starting pose on purpose; neither indicates a wiring fault.
+
 ![](media/A9.gif)
 
 
@@ -93,7 +95,7 @@ The gripper has no branches, just a four-beat loop: open, wait, close, wait. The
   clawServo.write(65);
 ```
 
-The mechanism makes 65 degrees the closest the jaws can close; below that they hit a hard stop. Writing 0 keeps the gears pushing against the stop and strips them over time. Do not force the jaws by hand while powered — check the mechanical range with the power off. The timer setup and pulse range are the same as lesson 8's pan servo; only the pin changes.
+The mechanism makes 65 degrees the closest the jaws can close; below that they hit a hard stop. Writing 0 keeps the gears pushing against the stop and strips them over time. Do not force the jaws by hand while powered — check the mechanical range with the power off. The timer setup and pulse range are the same as Lesson 5's pan servo; only the pin changes.
 
 **(2) Open slowly so the ball can roll in**
 
@@ -160,8 +162,20 @@ How the match is actually played:
 3. Press **Shoot** to close the gripper and squeeze the ball out.
 4. Once the ball crosses the line, press **Goal** to add a point and celebrate on the dot matrix.
 
+**Why the web buttons close the jaws directly.** Experiment 1 opens and closes the jaws one degree at a time because a loose ball must have time to roll between the fingers before they trap it. In a match the two actions have different goals. **Carry** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
+
 
 ##### **6.3.2 Test Code:**
+
+:::{admonition} Note
+:class: note
+**Change one thing before uploading**: replace `WIFI_SSID` and `WIFI_PASS` at the top of the code with your own Wi-Fi name and password, or the connection will fail.
+
+Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board does not support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser cannot open the board's IP address.
+
+**This lesson's project has two files**: `Soccer_Robot.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
+:::
+
 
 ```cpp
 #include <WiFi.h>
@@ -425,7 +439,7 @@ void IIC_end() {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel (same as Lesson 7)
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // leftSpeed goes to channel A, rightSpeed goes to channel B
 void driveMotors(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);  // Left wheel limit
@@ -457,15 +471,6 @@ void spinLeft(int speed)   { driveMotors(-speed, speed); }   // Turn left: left 
 void spinRight(int speed)  { driveMotors(speed, -speed); }   // Turn right: left wheel forward, right wheel back
 void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle to zero
 ```
-
-:::{admonition} Note
-:class: note
-**Change one thing before uploading**: replace `WIFI_SSID` and `WIFI_PASS` below with your own Wi-Fi name and password, or the connection will fail.
-
-Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board does not support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser cannot open the board's IP address.
-
-**This lesson's project has two files**: `Soccer_Robot.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
-:::
 
 ##### **6.3.3 Flowchart:**
 
@@ -561,7 +566,7 @@ Parts used in this lesson:
 | ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |  |
 
-**⚠️The gripper, football and related parts were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The gripper and related parts were installed in Chapter 2; the football is supplied in the kit, not installed. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 #### **6.5 Parameters:**
 
@@ -618,18 +623,18 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 
 ##### **6.7.2 Experiment: DIY Soccer Competition Car**
 
-**If Wi-Fi will not connect or the page will not open, check in this order:**
+**Wi-Fi checks (this sketch uses the same network setup as the earlier Wi-Fi lessons):** make sure `WIFI_SSID` and `WIFI_PASS` at the top of the code were replaced before uploading; press RESET if the Serial Monitor prints nothing; use a **2.4 GHz** network, since the board does not support 5 GHz; open the address printed in the Serial Monitor with `http://` included, from a phone on the same network and the same subnet; and turn off **AP isolation** in the router if the IP responds but the page will not load.
 
-(1) **Did you change the credentials?** If `WIFI_SSID` and `WIFI_PASS` at the top of the code are still placeholders when you upload, the connection is guaranteed to fail. Replace them with your router's name and password.
+**Soccer-specific checks:**
 
-(2) **Nothing at all in the Serial Monitor**: press the board's RESET button and try again; the previous sketch may be stuck.
+(1) **The car drives backward when you press a direction key**: the motor cables are swapped. Check the wiring table: channel A (pins 38/21) drives the left wheel and channel B (pins 40/41) the right wheel. Swapping the two 2P motor plugs fixes the direction without changing the code.
 
-![](media/RESET.png)
+(2) **The car does not move at all**: the wheels may be below their starting dead zone. `SPEED_RUN` in the code is the measured speed that actually turns the car; set the speed to that order of magnitude instead of a very small value. Also confirm the battery is fitted, since the holder ships without cells.
 
-(3) **Dots keep printing but no IP appears**: Wi-Fi connection failed. The router must be **2.4 GHz** — the board does not support 5 GHz. If you have no 2.4 GHz band, use a phone hotspot (hotspots default to 2.4 GHz).
+(3) **The gripper cannot hold the ball**: check that the jaws open to 125° and close to 65°, and that nothing blocks the fingers. Writing an angle below 65 drives the servo into its mechanical stop — the grip comes from the servo's stall torque, not from a smaller angle, and forcing it lower strips the gears.
 
-(4) **You have an IP but the page will not open**: include `http://` in the address and use the IP printed in the Serial Monitor; the phone must be on the same Wi-Fi, and the first three octets of both IPs must match.
+(4) **Pressing Goal does not change the score**: the score only increments from the web page's **Goal** button, after the ball has crossed the line. Confirm the button request reaches the board (the dot matrix briefly shows a smiley) and that `score` is not being reset by a stray **Reset** press.
 
-(5) **Subnet matches but still no page**: log in to the router and turn off **AP isolation**; with it enabled, devices on the same Wi-Fi cannot reach each other.
+(5) **The dot matrix shows no expression**: check the CLK and DIN wiring against wiring table in Section 6.6, and confirm the board is powered. The display shows standby eyes until a key is pressed, then a smiley for about 3 s after a goal.
 
 (6) If the ball veers sideways when you shoot, the nose is not square to the goal — the gripper closes inward, so uneven force on the two sides pushes the ball to one side. Back up, adjust the angle, and shoot again.

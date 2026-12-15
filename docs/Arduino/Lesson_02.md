@@ -10,7 +10,7 @@ So far the car has only glowed — a pretty ornament. From here it moves. A posi
 
 
 
-Last lesson the car was still just a light-up ornament; this lesson it moves on its own for the first time. Speed is a signed number: positive runs forward, negative runs backward, zero stops; the four direction keys map to four motions, and the last stretch ramps the duty cycle up and down so the car builds speed and eases to a stop.
+Last lesson the car was still just a light-up ornament; this lesson it moves on its own for the first time. Speed is a signed number: positive runs forward, negative runs backward, zero stops; the program runs through four motions, and the last stretch ramps the duty cycle up and down so the car builds speed and eases to a stop.
 
 
 
@@ -335,7 +335,7 @@ void spinLeft(int speed) {
 }
 ```
 
-`spinRight()` gives the right wheel a negative speed and the left a positive one: one reverses, one drives forward, and the car pivots right. The panel shows a left arrow because a right turn looks leftward from the car's viewpoint. `goForward()` and `goBackward()` simply give both wheels the same sign. These four functions are the interface used again and again by the avoidance and line-following lessons.
+`spinRight()` gives the right wheel a negative speed and the left a positive one: one reverses, one drives forward, and the car pivots right. The panel shows a left arrow because the screen faces the observer: seen head-on, left and right are mirrored, so the icon matches what you see from in front of the car rather than the car's own heading. `goForward()` and `goBackward()` simply give both wheels the same sign. These four functions are the interface used again and again by the avoidance and line-following lessons.
 
 **(3) ledcAttach() does not set pin direction**
 
@@ -374,7 +374,7 @@ void spinLeft(int speed) {
 
 
 
-Use the phone as a remote — this time to drive the car. A direction pad on the page: hold a key and the car goes, release and it stops. Wi-Fi has no directionality, so it works through a wall or from behind the car; the price is a variable delay, so the same 1.5 s stop-if-silent rule applies.
+Use the phone as a remote — this time to drive the car. A direction pad on the page: hold a key and the car goes, release and it stops. Wi-Fi has no directionality, so it works through a wall or from behind the car; the price is a variable delay, so a 1.5 s stop-if-silent timer keeps the car safe: with no new command for 1.5 s, the car stops by itself.
 
 
 
@@ -406,6 +406,16 @@ The phone page shows a direction pad; hold a button and the car keeps moving, re
 
 
 ##### **2.3.2 Test Code:**
+
+:::{admonition} Note
+:class: note
+**Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` at the top of the code with your own Wi-Fi name and password — otherwise it won't connect.
+
+Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
+
+**This project has two files**: `WiFi_Car_Control.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
+:::
+
 
 ```cpp
 #include <WiFi.h>
@@ -506,7 +516,7 @@ void runCmd(String d) {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B the right wheel, as in Lesson 7
+// Channel A drives the left wheel, channel B the right wheel (channel A = left, channel B = right)
 // If left and right are reversed, swap the two sections below
 void driveMotors(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);
@@ -536,15 +546,6 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }
 void stopCar()             { driveMotors(0, 0); }
 ```
 
-:::{admonition} Note
-:class: note
-**Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` below with your own Wi-Fi name and password — otherwise it won't connect.
-
-Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
-
-**This project has two files**: `WiFi_Car_Control.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
-:::
-
 ##### **2.3.3 Flowchart:**
 
 
@@ -567,7 +568,7 @@ Between a finger touching the screen and the wheels turning, the signal passes t
   });
 ```
 
-Instead of one path per direction, everything goes to `/cmd` with parameter `d`: `f` forward, `b` backward, `l` left, `r` right, anything else stop. Lesson 13 used one path per feature; here actions are numerous and each is a single line, so one entry point is simpler. The page uses asynchronous `fetch` GET requests and swallows errors, so a dropped network packet never freezes the UI.
+Instead of one path per direction, everything goes to `/cmd` with parameter `d`: `f` forward, `b` backward, `l` left, `r` right, anything else stop. Lesson 5 used one path per feature; here actions are numerous and each is a single line, so one entry point is simpler. The page uses asynchronous `fetch` GET requests and swallows errors, so a dropped network packet never freezes the UI.
 
 **(2) lastCmdTime is refreshed before the branches**
 
@@ -577,7 +578,7 @@ void runCmd(String d) {
   lastCmdTime = millis();   // Refresh the timeout timer
 ```
 
-The assignment sits before the first `if`, so any `d` counts as 'the phone is still connected', including stop and unknown letters. This is the opposite of lesson 11's infrared car: there, pressing an unassigned key was a mis-press and did not extend the timeout; here the buttons are fixed, so a request proves the phone is connected.
+The assignment sits before the first `if`, so any `d` counts as 'the phone is still connected', including stop and unknown letters. This is the opposite of Lesson 7's infrared car: there, pressing an unassigned key was a mis-press and did not extend the timeout; here the buttons are fixed, so a request proves the phone is connected.
 
 **(3) Unknown commands fall through to stop**
 

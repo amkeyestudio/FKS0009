@@ -6,10 +6,12 @@
 
 Before assembling, read the following carefully — it will save you rework and damaged parts:
 
+> **Do this before you start.** Step 1 needs the pan-tilt servo centred, which means powering the board and uploading a program. Install the CH34x driver (Chapter 3), then the Arduino IDE and ESP32 board package (Sections 4.2–4.3) so you can select the board and port. MicroPython users flash the firmware in Chapter 5 and run the centering script from Thonny. Only then come back to Step 1.
+
 1. **Center the pan-tilt servo first**: Power the pan-tilt servo and return it to the middle position (90°) before fitting the servo horn. If you fit it while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind. The gripper servo is already fitted at the factory, so it does not need centering.
 
-- If you have used Arduino before, download the centering program below, wire the servo as shown in the diagram and upload it.
-- If you are new to Arduino, install the Arduino IDE first (see Section 4.2), then download and upload the centering program.
+- **Arduino**: download the centering program below, wire the servo as shown in the diagram, and upload the `.ino`.
+- **MicroPython**: the same archive contains `Servo_return_to_center_90.py`; run it from Thonny after flashing MicroPython (Chapter 5).
 - ⚠️ Fit the horn only after the servo has been centered.
 
 ![](media/PRO8.png)
@@ -159,7 +161,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step41_control_camera_done.jpg)
 
-- Installed here, all Lessons 1–15 projects are ready to run. Projects 16–20 require optional add-on installation, so let's do the wiring first. For Projects 16–20, complete the wiring and then follow the corresponding steps at the end.
+- Installed here, everything for Lessons 1–8 is ready to run. The AI-vision experiments in Lesson 9 need the optional camera add-on, so do the wiring first; then follow the corresponding steps at the end.
 
 ## 2.3 Wiring Notes
 
@@ -251,15 +253,15 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/2-21.png)
 
-## 2.4 Project-Specific Installation Methods
+## 2.4 Lesson-Specific Installation Methods
 
-### 2.4.1 Project 16 — DIY Soccer Competition Car Assembly
+### 2.4.1 Lesson 6, Experiment 2 — Soccer Car Assembly
 
 ![](media/step42_arm_assembly.jpg)
 
 ![](media/step43_arm_done.jpg)
 
-### 2.4.2 Method A Assembly for Projects 17 and 18
+### 2.4.2 Method A Assembly for Lesson 9, Experiments 1 and 2
 
 ![](media/step44_full_overview.jpg)
 
@@ -267,7 +269,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step46_screen_semi.jpg)
 
-### 2.4.3 Method B Assembly for Projects 19 and 20
+### 2.4.3 Method B Assembly for Lesson 9, Experiments 3 and 4
 
 ![](media/step49_body_side.jpg)
 

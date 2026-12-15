@@ -97,7 +97,7 @@ bool isKnownKey(uint8_t cmd) {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel, same as Lesson 7
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // If left and right are reversed, swap the two sections below
 void driveMotors(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);

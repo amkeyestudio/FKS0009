@@ -98,7 +98,7 @@ void loop() {
   ESP32PWM::allocateTimer(3);
 ```
 
-ESP32 PWM comes from hardware timers; the servo needs 50 Hz and the motors 1 kHz, so they compete for the same resource. `allocateTimer()` reserves them before `attach()` — without it, `attach()` may fail silently and the servo sits still. Four are reserved because a pan and a claw servo will both be used later, one timer each.
+ESP32 PWM comes from hardware timers. `allocateTimer()` reserves them before `attach()` — without it, `attach()` may fail silently and the servo sits still. This sketch reserves four timers (0–3), following the ESP32Servo library's recommended setup.
 
 **(2) 50 Hz and 500-2500 microseconds**
 
@@ -119,7 +119,7 @@ ESP32 PWM comes from hardware timers; the servo needs 50 Hz and the motors 1 kHz
   delay(1000);
 ```
 
-`write(0)` sets a known starting point; without it, the servo stays wherever it was when powered down. `write()` sets a target and returns immediately — the servo turns on its own, so add a delay after large jumps. `write(90)` is only the pulse midpoint; whether that is straight ahead depends on how the horn was fitted. Re-center mechanically instead of fudging the angle, or lesson 4's left and right readings stay biased.
+`write(0)` sets a known starting point; without it, the servo stays wherever it was when powered down. `write()` sets a target and returns immediately — the servo turns on its own, so add a delay after large jumps. `write(90)` is only the pulse midpoint; whether that is straight ahead depends on how the horn was fitted. Re-center mechanically instead of fudging the angle, or Lesson 3's left and right readings stay biased.
 
 **(4) Sweep one degree at a time**
 
@@ -139,7 +139,7 @@ A direct `write(180)` makes the servo rush to the target and the pan, loaded wit
 
 
 
-The web page in Project 12 could only push text onto the dot matrix. This time the page reaches out and actually moves hardware: three buttons on the phone turn the pan-tilt, a fourth takes a distance reading, and the value comes straight back to the page — no more squinting at the serial port. The car never drives in this lesson; only the pan-tilt and the ultrasonic module obey the page.
+The web page in Lesson 1 could only push text onto the dot matrix. This time the page reaches out and actually moves hardware: three buttons on the phone turn the pan-tilt, a fourth takes a distance reading, and the value comes straight back to the page — no more squinting at the serial port. The car never drives in this lesson; only the pan-tilt and the ultrasonic module obey the page.
 
 
 
@@ -169,6 +169,16 @@ With that address opened on the phone, the page shows:
 
 
 ##### **5.4.2 Test Code:**
+
+:::{admonition} Note
+:class: note
+**Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` at the top of the code with your own Wi-Fi name and password — otherwise it won't connect.
+
+Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
+
+**This project has two files**: `WiFi_Connection.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
+:::
+
 
 
 ```cpp
@@ -272,15 +282,6 @@ int getDistance() {
 }
 ```
 
-:::{admonition} Note
-:class: note
-**Before uploading, change one thing**: replace `WIFI_SSID` and `WIFI_PASS` below with your own Wi-Fi name and password — otherwise it won't connect.
-
-Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
-
-**This project has two files**: `WiFi_Connection.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
-:::
-
 ##### **5.4.3 Flowchart:**
 
 
@@ -315,7 +316,9 @@ When a web request comes in, `server.handleClient()` looks up the matching callb
   });
 ```
 
-`server.arg("angle")` is converted with `toInt()`, and `constrain()` is essential — anyone can edit the address bar to `?angle=500`, which drives the servo into its mechanical stop and makes the gears click. Clamping makes every input a legal angle. The callback returns plain text because it is called by JavaScript, not rendered as a page. `panAngle` is only written here; lessons 14 and 15 will read it to know where the pan points.
+`server.arg("angle")` is converted with `toInt()`, and `constrain()` is essential — anyone can edit the address bar to `?angle=500`, which drives the servo into its mechanical stop and makes the gears click. Clamping makes every input a legal angle. The callback returns plain text because it is called by JavaScript, not rendered as a page. `panAngle` is only written here; Lesson 8 will read it to know where the pan points.
+
+**Why a single `write(a)` is fine on the web page.** Experiment 1 sweeps the pan-tilt one degree at a time on its own, with no person watching, so the slow steps let you see the motion and keep the bracket from shaking. Here the angle comes from a click: a person is looking at the page, presses a button once, and expects the servo to reach that angle promptly. A single `write(a)` sets the target and returns immediately while the servo moves by itself, which is exactly the response a button needs. The 15 ms per-degree delay is deliberately not added to the web callback — inserting a sweep there would block `server.handleClient()` for the whole sweep and freeze the page. If the bracket shakes after a jump, the cause is mechanical: a loose horn or an angle past the travel limit, not the missing delay.
 
 **(3) The third argument to pulseIn() is the key change**
 
@@ -340,7 +343,7 @@ void loop() {
 }
 ```
 
-This line listens on port 80, looks up the route and calls the callback. It must run every iteration: adding `delay(1000)` would freeze the page for a second. Lessons 14 and 15 add motor control and state machines around it, but `handleClient()` always comes first.
+This line listens on port 80, looks up the route and calls the callback. It must run every iteration: adding `delay(1000)` would freeze the page for a second. Lesson 8 adds motor control and state machines around it, but `handleClient()` always comes first.
 
 
 #### **5.5 Parts List:**
@@ -395,7 +398,7 @@ Experiment 2 also connects the ultrasonic module:
 
 ##### **5.8.1 Experiment: Servo Control**
 
-(1) The servo doesn't move at all at power-on: first check that the signal wire is on IO42. Wrong pin or no connection means no PWM, so no movement. If the Serial Monitor keeps restarting too, `allocateTimer()` is most likely missing and the timers are competing with the motor PWM.
+(1) The servo doesn't move at all at power-on: first check that the signal wire is on IO42. Wrong pin or no connection means no PWM, so no movement. If the Serial Monitor keeps restarting too, `allocateTimer()` is most likely missing — make sure the timer reservations run before `attach()`.
 
 (2) It moves in jerks: `STEP_DELAY` is too small and the servo can't keep up. Set it to at least 15 ms; below 10 ms it will stutter.
 

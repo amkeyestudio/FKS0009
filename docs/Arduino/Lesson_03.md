@@ -506,7 +506,7 @@ The motors already use LEDC channels and the servo runs at 50 Hz, so they compet
 }
 ```
 
-The body is identical to lesson 3 — pull low, 10 microsecond pulse, `pulseIn()`, multiply by 0.034 and divide by 2, out-of-range to 0 — so it is not repeated here. Wrapping it in a function lets the loop measure front, left and right with three calls; written inline, that would be three copies of the same code and you would forget to update one.
+The body is identical to Experiment 1 — pull low, 10 microsecond pulse, `pulseIn()`, multiply by 0.034 and divide by 2, out-of-range to 0 — so it is not repeated here. Wrapping it in a function lets the loop measure front, left and right with three calls; written inline, that would be three copies of the same code and you would forget to update one.
 
 **(3) Check the front first; `> 0` filters invalid readings**
 
@@ -521,7 +521,7 @@ The body is identical to lesson 3 — pull low, 10 microsecond pulse, `pulseIn()
   if (distance > 0 && distance <= closeDistance) {
 ```
 
-`closeDistance = 15` is the only threshold: above 15 cm the `else` branch drives forward, at or below it the car avoids. `distance > 0` blocks lesson 3's convention that an out-of-range reading returns 0 — without it, an empty road looks like an obstacle and the car stops to look around. Real readings cannot fall below 2 cm, so this check never hides a genuinely close obstacle.
+`closeDistance = 15` is the only threshold: above 15 cm the `else` branch drives forward, at or below it the car avoids. `distance > 0` blocks Experiment 1's convention that an out-of-range reading returns 0 — without it, an empty road looks like an obstacle and the car stops to look around. Real readings cannot fall below 2 cm, so this check never hides a genuinely close obstacle.
 
 **(4) Wait for the servo before measuring**
 
@@ -555,7 +555,7 @@ Turn toward the larger reading at full speed 255; a tie falls to `else` (turn le
 
 
 
-The car in Lesson 4 goes around an obstacle; this lesson flips that and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it comes after you; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
+Experiment 2 goes around an obstacle; this lesson flips that and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it comes after you; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
 
 
 
@@ -857,7 +857,7 @@ The three constants split distance into four behaviors: back up under 10 cm, sto
   }
 ```
 
-`elif` chains short-circuit: once a condition matches, later ones are skipped, so the order cannot change. Both bounds are written out (`> 30` with `<= 30`), so 30 cm falls only in the stop zone. The third branch adds `distance > 0`: lesson 3 returns 0 when there is no echo, and without this check the car treats 'no target' as 'too close' and backs up aggressively; with it, 0 falls into `else` and shows a question mark. `getDistance()` is identical to lesson 3, so it is called directly.
+`else if` chains short-circuit: once a condition matches, later ones are skipped, so the order cannot change. Both bounds are written out (`> 30` with `<= 30`), so 30 cm falls only in the stop zone. The third branch adds `distance > 0`: the ranging experiment returns 0 when there is no echo, and without this check the car treats 'no target' as 'too close' and backs up aggressively; with it, 0 falls into `else` and shows a question mark. `getDistance()` is identical to Experiment 1, so it is called directly.
 
 **(3) The caller sets direction; setMotor() only writes PWM**
 
@@ -882,7 +882,7 @@ void setMotor(int rightSpeed, int leftSpeed) {
     back(105, 150);
 ```
 
-Right 105 and left 150 is deliberate: straight backup would run until the target is out of range and then stop abruptly; backing up at an angle gives a better chance of seeing the target again next cycle. Lesson 4 stops and looks left and right; this lesson backs off while drifting sideways — different ideas, both valid.
+Right 105 and left 150 is deliberate: straight backup would run until the target is out of range and then stop abruptly; backing up at an angle gives a better chance of seeing the target again next cycle. Experiment 2 stops and looks left and right; this lesson backs off while drifting sideways — different ideas, both valid.
 
 **(5) 100 ms keeps a zone from being skipped**
 

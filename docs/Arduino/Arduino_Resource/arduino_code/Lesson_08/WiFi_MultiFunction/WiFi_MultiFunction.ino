@@ -221,14 +221,14 @@ void showModeIcon() {
 // ===== Motor control =====
 
 // Only write PWM, do not handle direction
-// Parameters are left/right wheels, mapped internally to channels B/A
+// Parameters are left/right wheels, mapped internally to channels A/B
 void setMotor(int leftSpeed, int rightSpeed) {
   ledcWrite(MOTOR_AEN, leftSpeed);    // Channel A: left wheel
   ledcWrite(MOTOR_BEN, rightSpeed);   // Channel B: right wheel
 }
 
 // Signed speed: forward / reverse
-// Parameters are left/right wheels, mapped internally to channels B/A
+// Parameters are left/right wheels, mapped internally to channels A/B
 // Used in line-tracking mode
 void driveLine(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);

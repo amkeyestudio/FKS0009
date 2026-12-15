@@ -159,7 +159,7 @@ Receiving and decoding are two different jobs: `IrReceiver.decode()` turns the l
 #define KEY_STOP  64
 ```
 
-IO48 is the receiver's signal pin. The five codes are for this particular remote, not universal values; with a different model, read the codes printed on the Shell and edit these five lines, as the comment at the top warns.
+IO48 is the receiver's signal pin. The five codes are for this particular remote, not universal values; with a different model, read the codes printed on the Serial Monitor and edit these five lines, as the comment at the top warns.
 
 **(2) decode() asks, it does not wait**
 
@@ -171,7 +171,7 @@ void loop() {
     bool holding = IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT;
 ```
 
-`decode()` is non-blocking: it returns true when a complete frame has been decoded and false otherwise, so the loop keeps running with no `delay()` and key bounce is captured in full. Lesson 11 relies on that to check its timeout when no key arrives.
+`decode()` is non-blocking: it returns true when a complete frame has been decoded and false otherwise, so the loop keeps running with no `delay()` and key bounce is captured in full. Experiment 2 relies on that to check its timeout when no key arrives.
 
 **(3) Long presses live in flags; static prevents spam**
 
@@ -342,7 +342,7 @@ bool isKnownKey(uint8_t cmd) {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel, same as Lesson 7
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // If left and right are reversed, swap the two sections below
 void driveMotors(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);
@@ -494,9 +494,9 @@ If nothing responds, check these three things in order:
 
 ##### **7.8.2 Experiment: IR Remote Control Car**
 
-(1) Nothing happens at all and the serial port prints no action: the key codes don't match. Macros such as `KEY_UP = 70` were set for the supplied remote; a different remote sends different codes. First read the actual values printed in Project 10, then edit these macros to match.
+(1) Nothing happens at all and the serial port prints no action: the key codes don't match. Macros such as `KEY_UP = 70` were set for the supplied remote; a different remote sends different codes. First read the actual values printed in Experiment 1, then edit these macros to match.
 
-(2) The actions don't match the keys — press **Up** and the car goes backward: the left and right motor wires are reversed, or the two arguments of `goForward()` were swapped. Test the motors individually using the method from Project 2 and confirm that channel A drives the left wheel.
+(2) The actions don't match the keys — press **Up** and the car goes backward: the left and right motor wires are reversed, or the two arguments of `goForward()` were swapped. Test the motors individually using the method from Lesson 2 and confirm that channel A drives the left wheel.
 
 (3) The range gets shorter and some presses are missed: the receiver is partly hidden by the car shell. It senses from the side, so mounting it at the front edge of the chassis, facing forward and unobstructed, works best.
 

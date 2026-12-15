@@ -121,7 +121,7 @@ The read takes only three steps, but bit order and inversion are the two easiest
 #define OUTE P3  // Far right
 ```
 
-The leftmost sensor is wired to P4; only then do P0-P3 follow, because of the expansion board's routing. Treating P0-P4 as left-to-right shifts every channel by one position and the car runs off the line in lesson 7.
+The leftmost sensor is wired to P4; only then do P0-P3 follow, because of the expansion board's routing. Treating P0-P4 as left-to-right shifts every channel by one position and the car runs off the line in Experiment 2.
 
 **(2) Set inputs first, then speed up I2C**
 
@@ -137,7 +137,7 @@ The leftmost sensor is wired to P4; only then do P0-P3 follow, because of the ex
   pcf8574.pinMode(OUTE, INPUT);
 ```
 
-PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must first be written high to release the line so the external circuit can pull it low. `pinMode(pin, INPUT)` does that — miss any of the five and you read all zeros, which looks like 'all sensors on the line' but is really you holding the pins yourself. `Wire.begin()` uses the default IO8/IO9, shared with the matrix; lesson 15 puts both in one sketch and must hand the bus back and forth. `setClock(400000)` runs at the PCF8574's maximum, cutting one byte read from about 0.9 ms to about 45 microseconds, fast enough for a moving car.
+PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must first be written high to release the line so the external circuit can pull it low. `pinMode(pin, INPUT)` does that — miss any of the five and that pin stays low. The code then inverts every channel with `!`, so a raw low level prints as 1 and looks like 'all sensors on the line' even though nothing is under them. In other words, the raw pin level and the printed value are opposites: raw 0 (line detected) becomes printed 1, raw 1 (white paper) becomes printed 0. `Wire.begin()` uses the default IO8/IO9, shared with the matrix; Lesson 8 puts both in one sketch and must hand the bus back and forth. `setClock(400000)` runs at the PCF8574's maximum, cutting one byte read from about 0.9 ms to about 45 microseconds, fast enough for a moving car.
 
 **(3) Read all eight bits once, then invert each channel**
 
@@ -157,7 +157,7 @@ PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must 
 #### **4.4 Experiment 2: Line Tracking**
 
 
-Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go: it completes a lap on its own, quick on the straights, easing the inner wheel back into line through gentle curves, and pivoting in place at a right-angle corner. Last lesson you only watched the five readings; now they actually drive the car, and even a lost line can be searched out.
+Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go: it completes a lap on its own, quick on the straights, easing the inner wheel back into line through gentle curves, and pivoting in place at a right-angle corner. In Experiment 1 you only watched the five readings; now they actually drive the car, and even a lost line can be searched out.
 
 
 
@@ -493,7 +493,7 @@ Parts used in this lesson:
 
 (2) Readings occasionally jump: the sensors sit too high or the ambient light is too strong. Line tracking relies on reflected light; keep the sensors 5–8 mm above the floor. Direct noon sunlight makes them read white constantly, so move into the shade and try again.
 
-(3) All five are 0 or all five are 1: all 0 means no power or I2C failed to start; all 1 means all five channels are over a black line, or the sensors are so close to the floor that they're touching it.
+(3) Read the printed value with the inversion in mind: printed 1 means a channel is over a black line, printed 0 means white paper. All five printing 0 is the normal state on a light surface — it does not indicate a fault. All five printing 1 means either all five channels are over black at once, or the five `pinMode(INPUT)` calls were skipped: an unconfigured PCF8574 pin reads low, and the code's `!` turns that into a printed 1. Only when the numbers never change at all, under a finger as on white paper, should you suspect wiring (see item 1) or a missing power supply.
 
 ##### **4.8.2 Experiment: Line Tracking**
 

@@ -16,7 +16,7 @@
     00_Introduction
 
 
-5.6 Projects
+5.6 Lessons
 -----------------------------
 
 

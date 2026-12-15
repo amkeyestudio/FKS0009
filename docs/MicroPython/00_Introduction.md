@@ -1,6 +1,6 @@
 ## 5.1 Resource Download
 
-The MicroPython tutorial materials contain the sample programs and board-level libraries for the 20 lessons:
+The MicroPython tutorial materials contain the sample programs and board-level libraries for the 9 lessons:
 
 Resource package: [MicroPython Resources](./MicroPython_Resource.7z)
 

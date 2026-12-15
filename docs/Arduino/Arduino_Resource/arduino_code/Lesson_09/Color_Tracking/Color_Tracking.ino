@@ -281,7 +281,7 @@ void IIC_end() {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel (same as Lesson 7)
+// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
 // leftSpeed goes to channel A, rightSpeed goes to channel B
 // First limit to ±255, then take the absolute value for the duty cycle
 void driveMotors(int leftSpeed, int rightSpeed) {

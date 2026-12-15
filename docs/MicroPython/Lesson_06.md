@@ -85,7 +85,7 @@ car.Claw_set_angle(CLAW_CLOSE)
 time.sleep(1)
 ```
 
-The roles are reversed from lesson 8: the claw is the actor, so motors and pan must be fixed. `car.Motor_init()` plus `car.stop_motor()` prevents the floating right wheel from turning; `car.Servo_init(42)` plus `car.Servo_set_angle(90)` holds the pan still. `car.Claw_set_angle(CLAW_CLOSE)` parks the jaws at 65 degrees, the mechanical closed position — never write 0, which is a hard stop where the gears keep pushing and strip.
+The roles are reversed from Lesson 5: the claw is the actor, so motors and pan must be fixed. `car.Motor_init()` plus `car.stop_motor()` prevents the floating right wheel from turning; `car.Servo_init(42)` plus `car.Servo_set_angle(90)` holds the pan still. `car.Claw_set_angle(CLAW_CLOSE)` parks the jaws at 65 degrees, the mechanical closed position — never write 0, which is a hard stop where the gears keep pushing and strip.
 
 **(2) Open and close one degree at a time**
 

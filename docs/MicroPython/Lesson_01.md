@@ -128,7 +128,9 @@ Join the same Wi-Fi on your phone and enter that address in a browser: a dark pa
 | `LOVE` | Scrolls from right to left, leaves 16 blank columns, then repeats |
 
 ![](media/A12.gif)
+
 **Screenshot of the web page:**
+
 ![](media/A12-1.jpg)
 
 ##### **1.3.2 Test Code:**

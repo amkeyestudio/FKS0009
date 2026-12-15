@@ -96,7 +96,7 @@ void runCmd(String d) {
 }
 
 // ===== Motor driver =====
-// Channel A drives the left wheel, channel B the right wheel, as in Lesson 7
+// Channel A drives the left wheel, channel B the right wheel (channel A = left, channel B = right)
 // If left and right are reversed, swap the two sections below
 void driveMotors(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);
