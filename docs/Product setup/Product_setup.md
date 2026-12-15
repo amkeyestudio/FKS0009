@@ -6,11 +6,11 @@
 
 Before assembling, read the following carefully — it will save you rework and damaged parts:
 
-> **Do this before you start.** Step 1 needs the pan-tilt servo centred, which means powering the board and uploading a program. Install the CH34x driver (Chapter 3), then the Arduino IDE and ESP32 board package (Sections 4.2–4.3) so you can select the board and port. MicroPython users flash the firmware in Chapter 5 and run the centering script from Thonny. Only then come back to Step 1.
+> **Do this before you start.** The first item below centres the pan-tilt servo, which needs the board powered by USB and a program uploaded. Install the CH34x driver (Chapter 3), then the Arduino IDE and ESP32 board package (Sections 4.2–4.3) so you can select the board and port. MicroPython users flash the firmware in Chapter 5 and run the centering script from Thonny. USB power here is only for centering — the batteries stay out until assembly is finished (see item 4).
 
 1. **Center the pan-tilt servo first**: Power the pan-tilt servo and return it to the middle position (90°) before fitting the servo horn. If you fit it while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind. The gripper servo is already fitted at the factory, so it does not need centering.
 
-- **Arduino**: download the centering program below, wire the servo as shown in the diagram, and upload the `.ino`.
+- **Arduino**: the centering program is in the resource pack — wire the servo as shown below, then upload the `.ino`.
 - **MicroPython**: the same archive contains `Servo_return_to_center_90.py`; run it from Thonny after flashing MicroPython (Chapter 5).
 - ⚠️ Fit the horn only after the servo has been centered.
 

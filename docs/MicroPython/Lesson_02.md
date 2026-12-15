@@ -32,9 +32,9 @@ After power-on the smiley is displayed and the car stays stopped; one second lat
 2. Stop for 0.5 seconds (the dot matrix still shows the heart);
 3. Backward for 2 seconds (down arrow on the dot matrix);
 4. Stop for 0.5 seconds;
-5. Turn right in place for 1.5 seconds (left arrow displayed);
+5. Turn right in place for 1.5 seconds (right arrow displayed);
 6. Stop for 0.5 seconds;
-7. Turn left in place for 1.5 seconds (right arrow displayed);
+7. Turn left in place for 1.5 seconds (left arrow displayed);
 8. Stop for 1 second;
 9. Speed control: duty cycle 0→255→0, the car speed changes smoothly with the duty cycle and the heart scrolls in sync;
 10. Stop for 2 seconds and return to step 1.

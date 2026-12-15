@@ -26,7 +26,7 @@ The HC-SR04 measures time: it sends a burst of sound and starts timing, then sto
 
 ##### **3.3.1 Timing**
 
-![](media/csb.png)
+![](media/principle_03_timing.svg)
 
 A high pulse of at least 10 µs on Trig makes the module emit eight cycles at 40 kHz; it then raises Echo and keeps it high until the echo arrives. That high period is the sound's round-trip time — it does not include the eight transmit cycles (about 200 µs).
 
@@ -582,14 +582,14 @@ Four gestures made in front of the car produce four kinds of feedback:
 
 | Hand movement | Distance reading | Car behavior | Dot matrix |
 | --- | --- | --- | --- |
-| Held at 30–50 cm | 30–50 | Follows forward | Heart |
-| Held at 10–30 cm | 10–30 | Stops | Smiley |
+| Held above 30 cm (up to 50) | >30–50 | Follows forward | Heart |
+| Held at 30 cm or closer (down to 10) | 10–30 | Stops | Smiley |
 | Brought within 10 cm | Less than 10 | Backs up | Down arrow |
 | Hand removed | 0 or above 50 | Stops | Question mark |
 
 ![](media/A5.gif)
 
-If the car surges forward as you move closer, first check whether the two ultrasonic wires are swapped: with Trig and Echo reversed, the reading stays at 0.
+If the car ignores your hand and shows a question mark instead of following, first check whether the two ultrasonic wires are swapped: with Trig and Echo reversed, the reading stays at 0 and the code treats it as an invalid reading and stops.
 
 
 ##### **3.6.2 Test Code:**

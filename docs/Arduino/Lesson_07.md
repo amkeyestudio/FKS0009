@@ -36,9 +36,9 @@ Hence the carrier. A 38 kHz square wave is gated by the raw signal — passing w
 
 ##### **7.3.2 Frame format**
 
-A NEC frame has four parts: a leader (9 ms high, 4.5 ms low) marking the start, a user code identifying the device, a data code carrying the key, and an inverse data code for checking.
+A NEC frame has four parts: a leader (9 ms low, 4.5 ms high) marking the start, a user code identifying the device, a data code carrying the key, and an inverse data code for checking.
 
-Bits are told apart by pulse spacing: 560 µs of low is a 0, 1690 µs of low is a 1. Decoding is simply measuring each low period.
+Bits are told apart by pulse spacing: 560 µs of high is a 0, 1690 µs of high is a 1. Decoding is simply measuring each high period. The receiver module inverts the carrier, so an emitted burst appears as a low level at the controller pin.
 
 #### **7.4 Experiment 1: IR Receiving**
 
@@ -428,7 +428,7 @@ void loop() {
 
 When no infrared frame arrives the first `if` is simply skipped and the second still runs — that is what non-blocking means here. The timeout check **must stay outside** `if (decode())`: put it inside and, with no key, it never executes, leaving the car driving at the last speed indefinitely — the key structural point of this lesson.
 
-**(2) Long presses only refresh the timer; unknown keys do not**
+**(2) Every repeated frame refreshes the timer, including unknown keys**
 
 ```cpp
     if (holding) {

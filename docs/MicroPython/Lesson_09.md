@@ -32,9 +32,9 @@ Components used in this lesson:
 
 ![](media/A-6.png)
 
-TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor printing **发送 -> MODE:COLOR** with no response.
+TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every mode command fails. The tell-tale sign is the serial monitor printing **发送 -> MODE:COLOR** with no response.
 
-Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
+Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and the start-up code turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
 
 **Mounting B:**
 
@@ -345,8 +345,8 @@ Lesson 4 followed the line with five infrared probes mounted close to the ground
 
 Tune in this order:
 
-1. **Tune KP first.** Set KD to 0 and raise KP from 0.2 until the car follows the line but weaves through the curves.
-2. **Then add KD.** Start at 0.3 and watch whether the weaving settles. Too much KD and the car shakes — every correction is too violent, like a twitch.
+1. **Tune KP first.** The code starts at `KP = 0.4`; set KD to 0 and adjust KP from there until the car follows the line but weaves through the curves.
+2. **Then add KD.** The code starts at `KD = 0.6`; adjust from there and watch whether the weaving settles. Too much KD and the car shakes — every correction is too violent, like a twitch.
 3. **Tune the speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs wide in the curves, the speed exceeds what the field of view can cover, so bring it back.
 
 Camera line following is far more sensitive to light than infrared. Reflections off the floor and the edges of shadows can all be taken for the line. Test under even incandescent light or daylight, and do not run it next to a window with strong reflections.

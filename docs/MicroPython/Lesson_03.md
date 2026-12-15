@@ -26,7 +26,7 @@ The HC-SR04 measures time: it sends a burst of sound and starts timing, then sto
 
 ##### **3.3.1 Timing**
 
-![](media/csb.png)
+![](media/principle_03_timing.svg)
 
 A high pulse of at least 10 µs on Trig makes the module emit eight cycles at 40 kHz; it then raises Echo and keeps it high until the echo arrives. That high period is the sound's round-trip time — it does not include the eight transmit cycles (about 200 µs).
 
@@ -421,7 +421,6 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 
 - ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 
-- ⚠️**Note**: the ESP32Servo library calls `ESP32PWM::allocateTimer(0)` to give the servo its own timer, avoiding a conflict with the motor PWM.
 
 **Experiment 1:**
 

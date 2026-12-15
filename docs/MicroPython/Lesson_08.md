@@ -22,7 +22,7 @@ Components used in this lesson:
 
 #### **8.3 Experiment 1: Wi-Fi Multi-Function Car**
 
-The code of the previous fourteen lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and gripper adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
+The code of the previous seven lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and gripper adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
 
 ##### **8.3.1 Expected Behavior:**
 

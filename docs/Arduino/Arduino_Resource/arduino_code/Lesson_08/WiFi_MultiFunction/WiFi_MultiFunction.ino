@@ -334,7 +334,7 @@ void runLine() {
       break;
 
     case 0b01100:
-      driveLine(85, BASE_SPEED);              // Left of line: slow right wheel
+      driveLine(85, BASE_SPEED);              // Left of line: slow left wheel
       lastDir = 1;
       break;
 
@@ -351,7 +351,7 @@ void runLine() {
       break;
 
     case 0b00110:
-      driveLine(BASE_SPEED, 85);              // Right of line: slow left wheel
+      driveLine(BASE_SPEED, 85);              // Right of line: slow right wheel
       lastDir = 2;
       break;
 

@@ -504,8 +504,8 @@ Lay a black track on a light floor and set the car on it with the lens facing do
 
 Tune in this order:
 
-1. **Tune KP first.** Set KD to 0 and raise KP from 0.2 until the car follows the line but weaves through bends.
-2. **Then add KD.** Raise it from 0.3 and watch whether the weaving settles. Too much KD makes the car shake — each correction is too violent, like a twitch.
+1. **Tune KP first.** The code starts at `KP = 0.4`; set KD to 0 and adjust KP from there until the car follows the line but weaves through bends.
+2. **Then add KD.** The code starts at `KD = 0.6`; adjust from there and watch whether the weaving settles. Too much KD makes the car shake — each correction is too violent, like a twitch.
 3. **Tune speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs off at bends, the speed has exceeded what the field of view can cover — back it off.
 
 Camera line tracking is far more sensitive to light than infrared. Floor reflections and shadow edges can both be mistaken for a line. Test under even incandescent light or natural daylight, not beside a window with strong glare.

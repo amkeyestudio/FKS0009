@@ -187,9 +187,9 @@ The course uses the following third-party libraries, all provided in the resourc
 
 | Library file | Purpose | Lessons |
 | --- | --- | --- |
-| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Lessons 5, 6, 8, 9 |
+| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Lessons 3, 5, 6, 8, 9 |
 | `IRremote.zip` | Infrared (IR) receive and decode | Lesson 7 |
-| `PCF8574_library-master.zip` | I/O expansion, used for line tracking, etc. | Lesson 4 |
+| `PCF8574_library-master.zip` | I/O expansion, used for line tracking, etc. | Lessons 4, 8 |
 
 ### 4.4.3 How to install
 

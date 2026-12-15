@@ -30,7 +30,7 @@ The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets
 
 #### **5.4 Experiment 1: Servo Control**
 
-In the obstacle avoidance of Lesson 4 the car turned its head left and right to take a look — the part doing the turning was this small servo, with the ultrasonic module on a pan-tilt bracket so the sensor swept along with it. This lesson sweeps it on its own from 0° to 180° and back, so you can see how the angle matches the pulse width.
+In the obstacle avoidance of Lesson 3 the car turned its head left and right to take a look — the part doing the turning was this small servo, with the ultrasonic module on a pan-tilt bracket so the sensor swept along with it. This lesson sweeps it on its own from 0° to 180° and back, so you can see how the angle matches the pulse width.
 
 ##### **5.4.1 Expected Behavior:**
 
@@ -135,7 +135,7 @@ With that address opened on the phone, the page appears:
 | Action | Behavior |
 | --- | --- |
 | Tap **Left 180** | The pan-tilt swings left and the page angle becomes 180 |
-| Tap **Center 90** | The pan-tilt returns to straight ahead |
+| Tap **Center 90** | The pan-tilt returns to straight ahead (the start-up code sets `pan_angle = 90`, but the angle is applied on the first move) |
 | Tap **Right 0** | The pan-tilt swings right |
 | Tap **Measure distance** | The reading changes from `--` to the current distance (cm) |
 
@@ -287,7 +287,7 @@ def on_distance(params):
     return str(car.Ultrasonic_distance())
 ```
 
-One ultrasonic reading is converted with `str()` and returned as plain text; the page's `fetch` gets that text and `parseInt` turns it into a number — no HTML wrapper needed.
+One ultrasonic reading is returned as plain text; the page's `fetch` gets that text and writes it straight into the page with `innerText` — no number conversion or HTML wrapper needed.
 
 **(3) Wi-Fi and routes, same as Lesson 1**
 

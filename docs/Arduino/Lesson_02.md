@@ -381,7 +381,7 @@ void spinLeft(int speed) {
   }
 ```
 
-`duty` rises by 5 every 20 ms and reaches 255 in about a second; the deceleration loop just changes `+= 5` to `-= 5`. `duty % 20 == 0` makes the panel change frame only every 20 steps — without it, 51 iterations would roll the 16 frames more than three times and look like flicker. The modulo scrolling was explained in lesson 1; here it is simply wrapped in a function.
+`duty` rises by 5 every 20 ms and reaches 255 in about a second; the deceleration loop just changes `+= 5` to `-= 5`. `duty % 20 == 0` makes the panel change frame only every 4 steps (duty goes up by 5 each time, so it hits 20 / 40 / 60 ...) — without it, 51 iterations would roll the 16 frames more than three times and look like flicker. The modulo scrolling was explained in lesson 1; here it is simply wrapped in a function.
 
 
 #### **2.4 Experiment 2: Wi-Fi Car Control**

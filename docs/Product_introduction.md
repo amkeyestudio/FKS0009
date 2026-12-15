@@ -135,7 +135,6 @@ Reference table:
 | Red terminal at lower left | `BAT:6-9V` `+` `-` | Battery input here; main power for the whole robot, used at 7–9V |
 | Toggle switch at lower left | `ON` | Master on/off for the board; switch off when unused for long periods |
 | 4P socket at the top | `G` `IO12` `IO13` `V` | Dedicated ultrasonic port; plug the four wires in this order |
-| Three 3P socket groups at the top | `P1` `P2` `P3`, each with `G` `V` plus a free IO (`IO47`, `IO14`) | XH2.54 expansion ports, left empty in this kit |
 | IR receiver at upper left | `IR: IO48` | On-board, for use with the infrared remote |
 | Buzzer at lower left | `Buzzer: IO10` | On-board passive buzzer, unused in the tutorials; add a tone yourself if you like |
 | Double header row at right | `UART I2C`: `5V` `G` `IO18RX` `IO17TX` / `G` `V` `SDA` `SCL` | Serial (including 5V, G) and I2C each broken out once, as spares |

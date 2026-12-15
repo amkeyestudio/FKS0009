@@ -36,9 +36,9 @@ Hence the carrier. A 38 kHz square wave is gated by the raw signal — passing w
 
 ##### **7.3.2 Frame format**
 
-A NEC frame has four parts: a leader (9 ms high, 4.5 ms low) marking the start, a user code identifying the device, a data code carrying the key, and an inverse data code for checking.
+A NEC frame has four parts: a leader (9 ms low, 4.5 ms high) marking the start, a user code identifying the device, a data code carrying the key, and an inverse data code for checking.
 
-Bits are told apart by pulse spacing: 560 µs of low is a 0, 1690 µs of low is a 1. Decoding is simply measuring each low period.
+Bits are told apart by pulse spacing: 560 µs of high is a 0, 1690 µs of high is a 1. Decoding is simply measuring each high period. The receiver module inverts the carrier, so an emitted burst appears as a low level at the controller pin.
 
 #### **7.4 Experiment 1: IR Receiving**
 
@@ -142,7 +142,7 @@ KEY_NAMES = {
 }
 ```
 
-`KEY_NAMES` only translates known codes into Chinese names; every remote can use different codes, so edit the keys from what the Shell prints when you change remotes. This lesson does not use the board-level library — it uses MicroPython's `ir_rx.nec` decoder directly.
+`KEY_NAMES` only translates known codes into English names such as `Forward`; every remote can use different codes, so edit the keys from what the Shell prints when you change remotes. This lesson does not use the board-level library — it uses MicroPython's `ir_rx.nec` decoder directly.
 
 **(2) Repeat codes and errors are handled separately**
 
