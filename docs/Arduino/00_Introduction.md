@@ -213,7 +213,7 @@ Here is a complete walkthrough of the process:
 
 > Adding libraries works the same way on macOS and Windows.
 
-## 4.5 Troubleshooting
+## 4.5 Troubleshooting During Software Installation
 
 **No port appears in Tools → Port.** The CH34x driver is not installed, or the USB cable is power-only. Install the driver from Chapter 3, then use a data cable. On Windows the port reads `USB-SERIAL CH340 (COMx)`; on macOS it reads `/dev/cu.usbserial-*` or `/dev/cu.wchusbserial*`. Unplug and replug the board: the port that disappears and returns is the right one.
 

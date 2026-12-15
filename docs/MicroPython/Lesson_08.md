@@ -20,7 +20,7 @@ Components used in this lesson:
 
 **⚠️Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**
 
-#### **8.3 Experiment 1: Wi-Fi Multi-Function Car**
+#### **8.3 Experiment: Wi-Fi Multi-Function Car**
 
 The code of the previous seven lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and gripper adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
 
