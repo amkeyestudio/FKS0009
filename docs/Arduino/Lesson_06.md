@@ -50,7 +50,6 @@ Note: at power-on Experiment 1 closes the jaws to 65°, while Experiment 2 opens
 
 ![](media/A9.gif)
 
-
 ##### **6.3.2 Test Code:**
 
 ```cpp

@@ -13,10 +13,10 @@ Parts used in this lesson:
 | ESP32-S3 development board ×1 | DRV8835 motor expansion board ×1 | Mini tracked tank robot bottom assembly ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
-| Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×2 |
+| Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×1 |
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
-| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 |  |
-| ![](../media/kit_39.png) | ![](media/wifi.png) |  |
+| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 | Large mechanical gripper (partially assembled) ×1 |
+| ![](../media/kit_39.png) | ![](media/wifi.png) | ![](../media/kit_08.png) |
 
 **⚠️All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
 

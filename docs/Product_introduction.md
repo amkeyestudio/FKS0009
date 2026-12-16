@@ -87,11 +87,11 @@ The development board uses the ESP32-S3, with an ESP32-S3-WROOM-1 module in the 
 Let's go over the board's interfaces in the order you'll use them when wiring:
 
 - **Two USB-C ports**: The one labeled `USB PROG` is for uploading programs and viewing the serial port; the other, labeled `OTG`, is for USB host mode and is not used in this kit. The chip next to the programming port is the CH340, which handles USB-to-serial conversion; the CH34x driver installed in the driver-installation chapter is for it.
-- **DC power jack** (silkscreen `DC 7-12V` nearby): External power enters here; the kit's battery holder connects to this port, and the whole robot runs at 7–9V.
+- **DC power jack** (silkscreen `DC 7-12V` nearby): An external power socket on the main controller; 12V is the board's own upper limit. This kit does not use it — the battery holder plugs into the BAT terminal on the expansion board.
 - **RESET / BOOT buttons**: RESET restarts the board; BOOT combined with reset enters download mode, and you don't need to press it for normal programming.
 - **Header pins on both sides**: Digital, analog, I2C, and serial pins are all broken out separately, marked on the board with `DIGITAL` / `ANALOG` / `POWER` / `I2C BUS` silkscreen groups; see the pin diagram below for numbering.
 
-Power is quoted as 7–9V throughout: the main supply goes in through the DC jack, and the kit uses the 6-cell AA holder (about 9V with alkaline cells, about 7.2V with Ni-MH), which sits inside that range. The `DC 7-12V` silkscreen marks what the board itself can take; the kit does not ship a supply that high. The other path, USB, takes 5V and only powers the board and its logic — it cannot drive the motors.
+The robot runs at 7–9V: the battery holder plugs into the BAT terminal at the lower left of the expansion board, red wire to `+` and black to `-`. That terminal is marked `BAT:6-9V`, its rated range; the kit's 6-cell AA holder (about 9V with alkaline cells, about 7.2V with Ni-MH) sits within 7–9V and within that rating. The main controller's DC jack is marked `DC 7-12V`, the board's own upper limit, and this kit does not use it. The other path, USB, takes 5V and only powers the board and its logic — it cannot drive the motors.
 
 The kit includes two battery holders; pick one. The 6-cell AA holder is the default; the two-cell 18650 holder (7.4V) is the alternative. Do not connect both at once.
 

@@ -10,7 +10,7 @@ Until now the car has felt its way with sound. From here it truly sees. The Tiny
 
 Parts used in this lesson:
 
-| TinyVision AI vision camera ×1 | 9G servo (180°) ×2 | Large mechanical gripper (partially assembled) ×1 |
+| TinyVision AI vision camera ×1 | 9G servo (180°) ×1 | Large mechanical gripper (partially assembled) ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_09.jpg) | ![](../media/kit_13.png) | ![](../media/kit_08.png) |
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
