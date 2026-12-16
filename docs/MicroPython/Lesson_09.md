@@ -32,7 +32,7 @@ Components used in this lesson:
 
 ![](media/A-6.png)
 
-TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every mode command fails. The tell-tale sign is the serial monitor printing **发送 -> MODE:COLOR** with no response.
+TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every mode command fails. The tell-tale sign is the serial monitor printing **SEND -> MODE:COLOR** with no response.
 
 Experiments 3 and 4 switch to mounting B: the module stays on the pan-tilt and the start-up code turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
 
@@ -974,7 +974,7 @@ def do_task(qr):
         return                                                 # Not one of these four cards: do nothing
 ```
 
-Cards store uppercase English such as `FORWARD`, but generation tools and pasting can add whitespace or newlines; `strip()` removes them and `upper()` normalizes case. The code works on a copy `key` and leaves `qr` untouched, so `last_qr` keeps exactly what the module returned — useful for finding a stray trailing space. Cards must use English: the module outputs ASCII, and Chinese becomes multi-byte, making `strip()`, `upper()` and `==` unreliable. Unknown cards return immediately, before the timed delay and `stop_motor()`, so an unrecognized card cannot drive for a full second as if it were a real command.
+Cards store uppercase English such as `FORWARD`, but generation tools and pasting can add whitespace or newlines; `strip()` removes them and `upper()` normalizes case. The code works on a copy `key` and leaves `qr` untouched, so `last_qr` keeps exactly what the module returned — useful for finding a stray trailing space. Cards must use uppercase English for stable comparison. Unknown cards return immediately, before the timed delay and `stop_motor()`, so an unrecognized card cannot drive for a full second as if it were a real command.
 
 **(4) Arc steering and byte counts**
 
@@ -989,7 +989,7 @@ Cards store uppercase English such as `FORWARD`, but generation tools and pastin
         car.drive(SPEED_TURN_OUT, SPEED_TURN_IN)               # Fast left and slow right: arc to the right
 ```
 
-Inner 50 and outer 150 are **both positive and only different**, producing an arc rather than a pivot; pivoting on a narrow field tends to knock the ball away. Set `SPEED_TURN_IN` negative if you want a true spin. The printed `len(qr)` distinguishes 'correct content with a stray newline' from 'wrong content' — a hidden `\r` is hard to spot in printed text. Python's `len()` counts characters, which equal bytes for the four English cards (7 / 8 / 4 / 5); use `len(qr.encode())` for a Chinese card. Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
+Inner 50 and outer 150 are **both positive and only different**, producing an arc rather than a pivot; pivoting on a narrow field tends to knock the ball away. Set `SPEED_TURN_IN` negative if you want a true spin. The printed `len(qr)` distinguishes 'correct content with a stray newline' from 'wrong content' — a hidden `\r` is hard to spot in printed text. Python's `len()` counts characters, which equal bytes for the four English cards (7 / 8 / 4 / 5). Every card runs for `ACTION_TIME` and then stops, so one command cannot drive forever.
 
 #### **9.8 Parameters:**
 

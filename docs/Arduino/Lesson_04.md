@@ -483,6 +483,13 @@ Seams, reflections and a lifting nose all cause momentary all-zero readings; sto
 | VCC | 5V | Supplied by the expansion board |
 | GND | GND | Common ground |
 
+Experiment 2 also requires the left and right wheel motors to be connected:
+
+| Signal | Controller GPIO |
+| --- | :---: |
+| Left wheel AIN / AEN | IO38 / IO21 |
+| Right wheel BIN / BEN | IO40 / IO41 |
+
 ![](media/PRO6.png)
 
 #### **4.8 Troubleshooting:**
@@ -499,7 +506,7 @@ Seams, reflections and a lifting nose all cause momentary all-zero readings; sto
 
 (1) The car weaves on straights: lower `BASE_SPEED` from 115, try 100 for example, and check that the sensors aren't too far off the ground — mounted high, the reflection is weak and the direction drifts.
 
-(2) It cuts the inside and runs off on a gentle curve: raise `RECOVER_OUT` from 125 to 135; the faster outer wheel brings the body back onto the line.
+(2) It cuts the inside and runs off on a gentle curve: gentle curves use the fixed line-follow speed, not `RECOVER_OUT` (which only applies to sharp turns and line-search recovery); lower that fixed speed or tune the sensor thresholds instead.
 
 (3) It pivots on a right-angle turn but can't complete it: raise `RECOVER_IN` from 95 to 110 for more power on the reversing side.
 

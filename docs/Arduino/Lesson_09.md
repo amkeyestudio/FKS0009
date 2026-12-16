@@ -498,7 +498,7 @@ In Lesson 4 the car followed a line with five infrared sensors pressed to the fl
 
 ##### **9.5.1 Expected Behavior:**
 
-Lay a black track on a light floor and set the car on it with the lens facing down (Mounting A). After a few seconds the car follows the line through gentle curves and recovers when it briefly loses the line; a 1.5 s search that finds nothing ends in a stop and a sad face. Success means one full lap without leaving the track. The GIF below shows a typical run.
+Lay a black track on a light floor and set the car on it with the lens facing down (Mounting A). After a few seconds the car follows the line through gentle curves and recovers when it briefly loses the line; a 0.6 s search that finds nothing ends in a stop and a sad face. Success means one full lap without leaving the track. The GIF below shows a typical run.
 
 ![](media/A18.gif)
 
@@ -1178,23 +1178,7 @@ Calibrate for 20 frames at power-on; following begins only after calibration:
 
 ##### **9.6.4 Code Explanation:**
 
-**(1) Do not stop instantly when a face is lost**
-
-```cpp
-  if (!aiCam.isFaceValid()) {
-    // No person detected: stop on timeout
-    showFace(FACE_EYES);
-    if (millis() - lastSeen > LOST_STOP) {
-      stopCar();  // Stop on timeout
-    }
-    delay(20);
-    return;
-  }
-```
-
-Missing a face briefly is normal — the head turns or the light changes — and stopping instantly makes the car jerk forward in steps. A 300 ms grace period (about 15 frames at 50 Hz) filters nearly all of them; during that time no command is issued and the motors keep the previous speed. `showFace()` sits outside the timeout check, so the expression changes immediately, and `continue` ends this iteration before calibration or following. Use `millis()` for the elapsed time: it returns an `unsigned long`, so subtracting `lastSeen` from it stays correct even after the counter wraps.
-
-**(2) Calibrate the center from the first 20 frames**
+**(1) Calibrate the center from the first 20 frames**
 
 ```cpp
   // Calibrate straight ahead
@@ -1219,6 +1203,22 @@ Missing a face briefly is normal — the head turns or the light changes — and
 ```
 
 Face X has no standard range — some firmware returns 0-100, others 0-320 pixels — so hard-coding the center breaks with a different module; the pan at 90 degrees is not necessarily the image center either. Have someone stand in front and average the first 20 frames, about 0.4 s, enough to filter single-frame jitter. `//` is integer division in Arduino C++; it truncates the fraction and is fine for a pixel coordinate. `centerX < 0` doubles as 'not calibrated yet'; during calibration the car stops and skips following.
+
+**(2) Do not stop instantly when a face is lost**
+
+```cpp
+  if (!aiCam.isFaceValid()) {
+    // No person detected: stop on timeout
+    showFace(FACE_EYES);
+    if (millis() - lastSeen > LOST_STOP) {
+      stopCar();  // Stop on timeout
+    }
+    delay(20);
+    return;
+  }
+```
+
+Missing a face briefly is normal — the head turns or the light changes — and stopping instantly makes the car jerk forward in steps. A 300 ms grace period (about 15 frames at 50 Hz) filters nearly all of them; during that time no command is issued and the motors keep the previous speed. `showFace()` sits outside the timeout check, so the expression changes immediately, and `continue` ends this iteration before calibration or following. Use `millis()` for the elapsed time: it returns an `unsigned long`, so subtracting `lastSeen` from it stays correct even after the counter wraps.
 
 **(3) Dead zone: stop nudging once aligned**
 
@@ -1627,7 +1627,7 @@ Each round does only three things: read the card, decide whether it is a new one
 #endif
 ```
 
-Printing the byte count distinguishes two cases that look the same: correct content with a stray trailing newline (one byte longer) and genuinely wrong content — without the number, a hidden `\r` is almost invisible in the printed text. `qr.length()` counts bytes, so the four English cards come out 7 / 8 / 4 / 5; a card with Chinese counts more bytes than characters, because each character takes several bytes.
+Printing the byte count distinguishes two cases that look the same: correct content with a stray trailing newline (one byte longer) and genuinely wrong content — without the number, a hidden `\r` is almost invisible in the printed text. `qr.length()` counts bytes, so the four English cards come out 7 / 8 / 4 / 5.
 
 **(2) No card unlocks; the same card is skipped**
 
@@ -1674,7 +1674,7 @@ Reverse the order and the action fires repeatedly: `doTask()` blocks for `ACTION
   key.toUpperCase(); // Convert to uppercase
 ```
 
-Cards store uppercase English such as `FORWARD`, but generation tools and paste operations can add whitespace or newlines; the code calls `trim()` to remove them and `toUpperCase()` to normalize case. The code works on a copy `key` and leaves `qr` untouched, so `lastQr` stores exactly what the module returned — useful when investigating a stray trailing space. Cards must be in English: the module outputs ASCII and Chinese becomes multi-byte, making `trim()`, `toUpperCase()` and `==` unreliable. An unknown card returns immediately, before the timed delay and `stopCar()` — otherwise a card nobody recognizes would drive for a full second, as if it were a real command.
+Cards store uppercase English such as `FORWARD`, but generation tools and paste operations can add whitespace or newlines; the code calls `trim()` to remove them and `toUpperCase()` to normalize case. The code works on a copy `key` and leaves `qr` untouched, so `lastQr` stores exactly what the module returned — useful when investigating a stray trailing space. Cards must use uppercase English for stable comparison. An unknown card returns immediately, before the timed delay and `stopCar()` — otherwise a card nobody recognizes would drive for a full second, as if it were a real command.
 
 **(5) Turn by drawing an arc; drive for a fixed time**
 

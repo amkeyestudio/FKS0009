@@ -316,6 +316,13 @@ The first all-zero frame records `time.ticks_ms()`; `time.ticks_diff()` computes
 | VCC | 5V | Supplied by the expansion board |
 | GND | GND | Common ground |
 
+Experiment 2 also requires the left and right wheel motors to be connected:
+
+| Signal | Controller GPIO |
+| --- | :---: |
+| Left wheel AIN / AEN | IO38 / IO21 |
+| Right wheel BIN / BEN | IO40 / IO41 |
+
 ![](media/PRO6.png)
 
 #### **4.8 Troubleshooting:**
@@ -336,7 +343,7 @@ The first all-zero frame records `time.ticks_ms()`; `time.ticks_diff()` computes
 
 (2) The car weaves left and right on a straight line. First lower `BASE_SPEED` from 115, for example to 100, and try again; at the same time check whether the probes sit too far above the ground — mounted high, the reflection is weak and the heading drifts easily.
 
-(3) The car cuts the inside of a gentle curve and shoots off. Raise `RECOVER_OUT` from 125 to 135 so the outer wheel spins faster and the body can hug the line again.
+(3) The car cuts the inside of a gentle curve and shoots off. Gentle curves use the fixed line-follow speed, not `RECOVER_OUT` (only sharp turns and line-search recovery use it); lower that fixed speed or tune the sensor thresholds instead.
 
 (4) On a right-angle corner the car pivots but cannot get round. Raise `RECOVER_IN` from 95 to 110 so the reversed side pulls harder.
 
