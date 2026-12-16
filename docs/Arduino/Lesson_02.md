@@ -648,7 +648,7 @@ Two peer tasks: handle web requests, then check the timeout. When the phone leav
 
 (1) The wheels buzz but refuse to turn: the speed is too low to clear the startup dead zone. Put `SPEED_RUN` and `SPEED_TURN` in the region of 150 — don't use values in the teens or twenties.
 
-(2) Turning goes the opposite way: don't rush to change the program. First check channels A and B against the left and right wheels using the wiring table in Section 2.3.1, and confirm that channel A drives the left wheel.
+(2) Turning goes the opposite way: don't rush to change the program. First check channels A and B against the left and right wheels using the wiring table in Section 2.6, and confirm that channel A drives the left wheel.
 
 (3) It only turns one way and won't reverse: the direction pins in `driveMotors()` are written according to the sign of the speed — pass 0 or a positive value and the direction pin stays `HIGH`; reversing requires a negative value, which is exactly what `goBackward()` does with `driveMotors(-speed, -speed)`. If your own call forgets the minus sign, the car will only ever go one way.
 

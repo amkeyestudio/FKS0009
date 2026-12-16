@@ -79,7 +79,7 @@ while True:
 
 :::{admonition} Note
 :class: note
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.2), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
 ##### **5.4.3 Code Explanation:**
@@ -249,7 +249,7 @@ while True:
 
 :::{admonition} Note
 :class: note
-**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.2), otherwise importing the library raises `ImportError`.
+**⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `mini_tracked_tank_robot_web.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
 ##### **5.5.3 Flowchart:**

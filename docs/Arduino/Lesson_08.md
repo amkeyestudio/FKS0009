@@ -45,7 +45,7 @@ The phone page has four mode buttons at the top, with direction keys and pan-til
 | Obstacle avoidance | Exclamation mark | Stops at obstacles, looks left and right, then steers around |
 | Following | Heart | Follows your hand 30–50 cm in front |
 
-All four modes can be switched at any time; at the moment of switching the car stops briefly (the `stopMotor()` in `setMode()`), the pan-tilt recenters, and then it enters the new mode.
+All four modes can be switched at any time. Every mode request calls `setMode()`, which stops the motors and returns the pan-tilt to 90° even if the mode is unchanged; in avoidance mode the pan-tilt also returns to center at the end of each right look (the `AV_RIGHT` step).
 
 ![](media/08.gif)
 

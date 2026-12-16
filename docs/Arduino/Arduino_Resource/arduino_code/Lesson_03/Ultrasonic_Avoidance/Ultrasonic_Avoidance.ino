@@ -98,7 +98,7 @@ void setup() {
   // Dedicated servo timer to avoid conflict with motor PWM
   ESP32PWM::allocateTimer(0);
   myServo.setPeriodHertz(50);  // Servo 50 Hz
-  // Pulse width 500~2400 µs corresponds to 0~180° (SG90 type)
+  // Pulse width 500~2500 µs corresponds to 0~180° (SG90 type)
   // For larger servos like MG995, just use attach(servoPin)
   myServo.attach(servoPin, 500, 2500);
 

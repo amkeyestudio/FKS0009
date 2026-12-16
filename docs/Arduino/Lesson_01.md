@@ -755,7 +755,7 @@ The dot matrix only needs two signal lines plus power:
 
 (3) Only the first column lights and all the rest are dark: the 16 bytes in `matrix_display()` must be sent in a single transfer (after `0xC0` and before `IIC_end()`). Insert an `IIC_start()` in the middle and the chip rewrites from column 0 every time, leaving only one column on screen.
 
-(4) The scrolling runs backwards or looks jerky: the shift formula is `smile[(i + shift) % 16]`; change `+` to `-` to scroll the other way. Lower `delay(150)` for faster scrolling, but below 80 the picture starts to blur.
+(4) The scrolling runs backwards or looks jerky: the shift formula is `smile[(i + shift) % 16]`; to scroll the other way use `(i - shift + 16) % 16` — adding 16 first keeps the index positive, because a negative `% 16` in C++ stays negative and reads outside the array. Lower `delay(150)` for faster scrolling, but below 80 the picture starts to blur.
 
 ##### **1.8.2 Experiment: Wi-Fi Dot Matrix Message Display**
 

@@ -126,7 +126,7 @@ Power-on display memory is random, so `car.Matrix_clear()` sends 16 zeros first 
 
 ![](media/intro_12.jpg)
 
-The dot matrix from Lesson 1 could only loop a few hard-coded patterns; now it becomes a message board: your phone joins the same Wi-Fi as the car, you open the board's address in a browser, type a message, tap send, and it scrolls across the dots.
+The dot matrix from Experiment 1 could only loop a few hard-coded patterns; now it becomes a message board: your phone joins the same Wi-Fi as the car, you open the board's address in a browser, type a message, tap send, and it scrolls across the dots.
 
 ##### **1.4.1 Expected Behavior:**
 

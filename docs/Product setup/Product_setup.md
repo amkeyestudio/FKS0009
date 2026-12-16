@@ -21,7 +21,7 @@ Before assembling, read the following carefully — it will save you rework and 
 ![](./media/image-20250709092645945.png)
 
 3. **Check the parts**: Compare what you have against the kit list. Sort screws and standoffs by size so you don't mix them up and strip the threads.
-4. **Leave the batteries out**: Do not install batteries during assembly and wiring. Fit them only after everything has been checked.
+4. **Keep the power switch OFF**: You may fit the batteries before assembly and wiring, but leave the power switch OFF the whole time. Power on only after all wiring is finished and checked; keeping the batteries out until then is the safest choice.
 
 **⚠️The kit includes the battery holders only, not the batteries; you need 6 AA cells (or two 18650 cells if you use that holder).**
 

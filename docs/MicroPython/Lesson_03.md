@@ -40,7 +40,7 @@ At t = 588 µs, 588 × 0.034 = 20 cm is the total round trip, and 20 / 2 = 10 cm
 
 ##### **3.3.3 Blind zone**
 
-The module shares one transducer for sending and receiving, and must wait for the residual vibration to decay before it can listen. That recovery corresponds to about 2 cm, so anything closer reads as a jumping value or 0. The far end is 300 cm; beyond it no usable echo returns and the program treats the reading as 0.
+The module has separate transmitter and receiver transducers; after sending it must wait for the residual vibration to decay before the receiver listens. That recovery corresponds to about 2 cm, so anything closer reads as a jumping value or 0. The far end is 300 cm; beyond it no usable echo returns and the program treats the reading as 0.
 
 #### **3.4 Experiment 1: Ultrasonic Distance Measurement**
 

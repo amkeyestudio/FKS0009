@@ -40,7 +40,7 @@ At t = 588 µs, 588 × 0.034 = 20 cm is the total round trip, and 20 / 2 = 10 cm
 
 ##### **3.3.3 Blind zone**
 
-The module shares one transducer for sending and receiving, and must wait for the residual vibration to decay before it can listen. That recovery corresponds to about 2 cm, so anything closer reads as a jumping value or 0. The far end is 300 cm; beyond it no usable echo returns and the program treats the reading as 0.
+The module has separate transmitter and receiver transducers; after sending it must wait for the residual vibration to decay before the receiver listens. That recovery corresponds to about 2 cm, so anything closer reads as a jumping value or 0. The far end is 300 cm; beyond it no usable echo returns and the program treats the reading as 0.
 
 #### **3.4 Experiment 1: Ultrasonic Distance Measurement**
 
@@ -282,7 +282,7 @@ void setup() {
   // Dedicated servo timer to avoid conflict with motor PWM
   ESP32PWM::allocateTimer(0);
   myServo.setPeriodHertz(50);  // Servo 50 Hz
-  // Pulse width 500~2400 µs corresponds to 0~180° (SG90 type)
+  // Pulse width 500~2500 µs corresponds to 0~180° (SG90 type)
   // For larger servos like MG995, just use attach(servoPin)
   myServo.attach(servoPin, 500, 2500);
 
@@ -501,7 +501,7 @@ The main loop has a single chain of decisions: measure ahead first and keep goin
   // Dedicated servo timer to avoid conflict with motor PWM
   ESP32PWM::allocateTimer(0);
   myServo.setPeriodHertz(50);  // Servo 50 Hz
-  // Pulse width 500~2400 µs corresponds to 0~180° (SG90 type)
+  // Pulse width 500~2500 µs corresponds to 0~180° (SG90 type)
   // For larger servos like MG995, just use attach(servoPin)
   myServo.attach(servoPin, 500, 2500);
 ```
