@@ -21,7 +21,7 @@
 
 
 .. toctree::
-    :maxdepth: 1
+    :maxdepth: 2
 
     Lesson_01
     Lesson_02
