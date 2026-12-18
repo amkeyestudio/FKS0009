@@ -337,7 +337,7 @@ This lesson never initializes the motors, yet the loop calls `car.quiet_motor()`
 
 Shared servo wiring for both experiments:
 
-| Servo wire | Colour (typical) | Connects to |
+| Servo wire | Color (typical) | Connects to |
 | --- | --- | --- |
 | Signal | orange / yellow | IO42 |
 | Power | red | 5V |

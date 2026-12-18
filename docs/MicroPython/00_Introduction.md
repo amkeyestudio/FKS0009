@@ -57,7 +57,7 @@ For macOS choose the matching dmg; the download procedure is the same as on Wind
 
 ## 5.3 Flashing the MicroPython Firmware
 
-**⚠️Before you begin**: The controller board uses an onboard CH340 chip for USB-to-serial communication. Before connecting it to your computer for the first time, install the CH34x driver as described in the **Driver Installation** chapter, otherwise no COM port will appear in the port list below.
+**⚠️Before you begin**: The development board uses an onboard CH340 chip for USB-to-serial communication. Before connecting it to your computer for the first time, install the CH34x driver as described in the **Driver Installation** chapter, otherwise no COM port will appear in the port list below.
 
 The board ships without MicroPython firmware, so Thonny cannot connect to it until the firmware has been flashed once.
 
@@ -125,7 +125,7 @@ Board-level libraries for the Mini Tracked Tank Robot. The files must first be c
 | --- | --- | --- |
 | `mini_tracked_tank_robot.py` | Motor, pan-tilt/gripper servo, dot matrix, line tracking, and ultrasonic drivers | All |
 | `mini_tracked_tank_robot_web.py` | Minimal HTTP server (non-blocking, so the main loop can drive the car at the same time) | Lessons 1, 2, 5, 6, 8 |
-| `aicam.py` | Serial driver for the AI vision module | Lesson 9 |
+| `aicam.py` | Serial driver for the TinyVision AI vision camera | Lesson 9 |
 | `ir_rx/` | Infrared NEC decoding (Peter Hinch, MIT license) | Lesson 7 |
 
 How to copy: in the **Files** panel on the left of Thonny, enter the `lib` directory on the board, then right-click and upload the files and folders listed above.

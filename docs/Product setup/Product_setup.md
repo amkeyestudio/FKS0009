@@ -6,7 +6,7 @@
 
 Before assembling, read the following carefully — it will save you rework and damaged parts:
 
-> **Do this before you start.** The first item below centres the pan-tilt servo, which needs the board powered by USB and a program uploaded. Install the CH34x driver (Chapter 3), then the Arduino IDE and ESP32 board package (Sections 4.2–4.3) so you can select the board and port. MicroPython users flash the firmware in Chapter 5 and run the centering script from Thonny. USB power here is only for centering — the batteries stay out until assembly is finished (see item 4).
+> **Do this before you start.** The first item below centers the pan-tilt servo, which needs the board powered by USB and a program uploaded. Install the CH34x driver (Chapter 3), then the Arduino IDE and ESP32 board package (Sections 4.2–4.3) so you can select the board and port. MicroPython users flash the firmware in Chapter 5 and run the centering script from Thonny. USB power here is only for centering — the batteries stay out until assembly is finished (see item 4).
 
 1. **Center the pan-tilt servo first**: Power the pan-tilt servo and return it to the middle position (90°) before fitting the servo horn. If you fit it while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind. The gripper servo is already fitted at the factory, so it does not need centering.
 
@@ -255,7 +255,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ## 2.4 Lesson-Specific Installation Methods
 
-### 2.4.1 Lesson 6, Experiment 2 — Soccer Car Assembly
+### 2.4.1 Lesson 6, Experiment 2 — Soccer Competition Car Assembly
 
 ![](media/step42_arm_assembly.jpg)
 
@@ -277,6 +277,6 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step51_final_with_camera.jpg)
 
-### 2.4.4 Connecting the AI module
+### 2.4.4 Connecting the TinyVision AI vision camera
 
 ![](media/2-22.png)

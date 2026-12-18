@@ -349,7 +349,7 @@ void spinLeft(int speed) {
 }
 ```
 
-`spinRight()` gives the right wheel a negative speed and the left a positive one: one reverses, one drives forward, and the car pivots right. The panel shows a left arrow because the screen faces the observer: seen head-on, left and right are mirrored, so the icon matches what you see from in front of the car rather than the car's own heading. `goForward()` and `goBackward()` simply give both wheels the same sign. These four functions are the interface used again and again by the avoidance and line-following lessons.
+`spinRight()` gives the right wheel a negative speed and the left a positive one: one reverses, one drives forward, and the car pivots right. The panel shows a left arrow because the screen faces the observer: seen head-on, left and right are mirrored, so the icon matches what you see from in front of the car rather than the car's own heading. `goForward()` and `goBackward()` simply give both wheels the same sign. These four functions are the interface used again and again by the avoidance and line-tracking lessons.
 
 **(3) ledcAttach() does not set pin direction**
 

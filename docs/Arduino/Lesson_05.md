@@ -375,7 +375,7 @@ This line listens on port 80, looks up the route and calls the callback. It must
 
 Shared servo wiring for both experiments:
 
-| Servo wire | Colour (typical) | Connects to |
+| Servo wire | Color (typical) | Connects to |
 | --- | --- | --- |
 | Signal | orange / yellow | IO42 |
 | Power | red | 5V |

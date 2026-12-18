@@ -4,18 +4,18 @@
 
 ## 1.1 Introduction
 
-This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and an AI vision module for object grabbing, color tracking, camera-based line following, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 9 lessons (20 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
+This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and an TinyVision AI vision camera for object grabbing, color tracking, camera-based line tracking, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 9 lessons (20 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
 
 The robot uses an Espressif ESP32-S3 as its main controller and a chassis with two tracks on the left and right. It can turn in place and handles obstacles and slopes more steadily than wheeled robots. An 8×16 dot matrix display on the front shows expressions and status, so you can tell which step the program is running without connecting to a computer. The motor driver board delivers 3A of current, plenty for the two track motors plus the servos on the pan-tilt and gripper, with headroom for extra modules.
 
-Assembly is simple: most parts are fixed with screws and standoffs, and the expansion board plugs directly onto the main controller's header pins, so no soldering is needed. Following a few steps, you also walk through the basic concepts of line tracking, obstacle avoidance, ultrasonic ranging, motor driving, and wireless remote control. The first eight lessons build up the robot's functions one by one, and Lesson 9 connects the AI vision module.
+Assembly is simple: most parts are fixed with screws and standoffs, and the expansion board plugs directly onto the development board's header pins, so no soldering is needed. Following a few steps, you also walk through the basic concepts of line tracking, obstacle avoidance, ultrasonic ranging, motor driving, and wireless remote control. The first eight lessons build up the robot's functions one by one, and Lesson 9 connects the TinyVision AI vision camera.
 
 ## 1.2 Features
 
-1. **Wireless main controller**: The ESP32-S3 runs the control logic and has built-in Wi-Fi and BLE. Programs are uploaded and debugged over serial with a single USB cable, so no separate programmer is needed.
+1. **Wireless development board**: The ESP32-S3 runs the control logic and has built-in Wi-Fi and BLE. Programs are uploaded and debugged over serial with a single USB cable, so no separate programmer is needed.
 2. **Tracked chassis**: Each track is driven by its own motor, allowing in-place turning. It handles obstacles and slopes more steadily than wheeled designs, has a low center of gravity, and is less likely to tip over.
 3. **Visible status**: The 8×16 dot matrix display shows expressions and direction icons directly, so you can tell which step the program is on without opening the serial monitor on a computer.
-4. **Sufficient sensing**: Ultrasonic ranging and infrared line tracking form the base; the AI vision module is added for advanced work, so the robot acts on whatever it detects.
+4. **Sufficient sensing**: Ultrasonic ranging and infrared line tracking form the base; the TinyVision AI vision camera is added for advanced work, so the robot acts on whatever it detects.
 5. **Hands-on capable**: The pan-tilt servo turns the ultrasonic sensor and camera to scan, and the front gripper picks up objects, handling tasks such as color sorting and target transport.
 6. **Phone control**: Connect the phone and the robot to the same Wi-Fi network, then open a browser and enter the IP address to control it—no extra app or module required.
 7. **Two languages**: The same hardware comes with two tutorial tracks, Arduino (C/C++) and MicroPython; just pick the language you are more familiar with.
@@ -47,7 +47,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 10 | 8×16 dot matrix mounting <br>bent acrylic plate | 1 | ![](media/kit_10.png) |
 | 11 | Top acrylic plate | 1 | ![](media/kit_11.png) |
 | 12 | Line-tracking and gripper <br>connecting acrylic plate | 1 | ![](media/kit_38.png) |
-| 13 | 5-channel IIC line-tracking sensor module | 1 | ![](media/kit_39.png) |
+| 13 | 5-channel I2C line-tracking sensor module | 1 | ![](media/kit_39.png) |
 | 14 | 17-key infrared remote control | 1 | ![](media/kit_12.png) |
 | 15 | Servo | 1 | ![](media/kit_13.png) |
 | 16 | Cable sleeve | 1 | ![](media/kit_14.png) |
@@ -65,7 +65,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 28 | MX1.25 to Dupont female cable | 1 | ![](media/kit_25.png) |
 | 29 | Hook-and-loop tape | 3 | ![](media/kit_26.png) |
 | 30 | 3D-printed soccer ball | 1 | ![](media/kit_27.png) |
-| 31 | Line-following track | 1 | ![](media/kit_28.png) |
+| 31 | Line-tracking track | 1 | ![](media/kit_28.png) |
 | 32 | M2 nuts | 8 | ![](media/kit_29.png) |
 | 33 | M2×8mm round-head Phillips screws | 8 | ![](media/kit_30.png) |
 | 34 | M3×6mm round-head Phillips screws | 22 | ![](media/kit_32.png) |
@@ -87,11 +87,11 @@ The development board uses the ESP32-S3, with an ESP32-S3-WROOM-1 module in the 
 Let's go over the board's interfaces in the order you'll use them when wiring:
 
 - **Two USB-C ports**: The one labeled `USB PROG` is for uploading programs and viewing the serial port; the other, labeled `OTG`, is for USB host mode and is not used in this kit. The chip next to the programming port is the CH340, which handles USB-to-serial conversion; the CH34x driver installed in the driver-installation chapter is for it.
-- **DC power jack** (silkscreen `DC 7-12V` nearby): An external power socket on the main controller; 12V is the board's own upper limit. This kit does not use it — the battery holder plugs into the BAT terminal on the expansion board.
+- **DC power jack** (silkscreen `DC 7-12V` nearby): An external power socket on the development board; 12V is the board's own upper limit. This kit does not use it — the battery holder plugs into the BAT terminal on the expansion board.
 - **RESET / BOOT buttons**: RESET restarts the board; BOOT combined with reset enters download mode, and you don't need to press it for normal programming.
 - **Header pins on both sides**: Digital, analog, I2C, and serial pins are all broken out separately, marked on the board with `DIGITAL` / `ANALOG` / `POWER` / `I2C BUS` silkscreen groups; see the pin diagram below for numbering.
 
-The robot runs at 7–9V: the battery holder plugs into the BAT terminal at the lower left of the expansion board, red wire to `+` and black to `-`. That terminal is marked `BAT:6-9V`, its rated range; the kit's 6-cell AA holder (about 9V with alkaline cells, about 7.2V with Ni-MH) sits within 7–9V and within that rating. The main controller's DC jack is marked `DC 7-12V`, the board's own upper limit, and this kit does not use it. The other path, USB, takes 5V and only powers the board and its logic — it cannot drive the motors.
+The robot runs at 7–9V: the battery holder plugs into the BAT terminal at the lower left of the expansion board, red wire to `+` and black to `-`. That terminal is marked `BAT:6-9V`, its rated range; the kit's 6-cell AA holder (about 9V with alkaline cells, about 7.2V with Ni-MH) sits within 7–9V and within that rating. The development board's DC jack is marked `DC 7-12V`, the board's own upper limit, and this kit does not use it. The other path, USB, takes 5V and only powers the board and its logic — it cannot drive the motors.
 
 The kit includes two battery holders; pick one. The 6-cell AA holder is the default; the two-cell 18650 holder (7.4V) is the alternative. Do not connect both at once.
 
@@ -111,12 +111,12 @@ Here are the groups most often used in this kit, explained clearly:
 | Digital `io42` | IO42 | Pan-tilt servo signal |
 | Digital `io11` | IO11 | Gripper servo signal |
 | Analog `io8/SDA` `io9/SCL` | IO8 / IO9 | Dot matrix DIN / CLK; line tracking also uses these two for I2C |
-| Serial `TX` `RX` | IO17 / IO18 | AI vision module |
+| Serial `TX` `RX` | IO17 / IO18 | TinyVision AI vision camera |
 | I2C `SCL` `SDA` `V` `G` | IO9 / IO8 | Line-tracking sensor (PCF8574, address 0x20), socket on the expansion board |
 
 ## 1.6 Expansion Board
 
-The expansion board stacks onto the main controller. It does three things: carries the motors' high current, turns the controller's dense header pins into pluggable sockets, and distributes battery power to the motors and servos.
+The expansion board stacks onto the development board. It does three things: carries the motors' high current, turns the controller's dense header pins into pluggable sockets, and distributes battery power to the motors and servos.
 
 ![](media/ks5039_board.png)
 
@@ -154,7 +154,7 @@ The program uses a signed number to represent speed: a positive value runs forwa
 
 ## 1.7 AI Vision Module
 
-The AI vision module is a 52×54 mm square box, with the camera in the center of the front and a small LCD on the back.
+The TinyVision AI vision camera is a 52×54 mm square box, with the camera in the center of the front and a small LCD on the back.
 
 ![](media/kt0382_module.jpg)
 

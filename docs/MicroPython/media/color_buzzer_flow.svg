@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 620" width="100%" font-family="sans-serif">
+  <rect width="640" height="620" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="16" fill="#222">Singing and Dancing Car Flowchart</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="54" font-size="12" fill="#6b7280">Stage 1: Face mode (power-up)</text>
+
+  <rect x="200" y="62" width="240" height="42" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="320" y="83" text-anchor="middle" font-size="14" fill="#1d4ed8">Read serial port, get face detection result</text>
+  <line x1="320" y1="104" x2="320" y2="126" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="185" y="128" width="270" height="42" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="320" y="149" text-anchor="middle" font-size="14" fill="#15803d">Face detected?</text>
+
+  <path d="M455 149 L558 149 L558 194" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="506" y="142" text-anchor="middle" font-size="12" fill="#6b7280">No</text>
+  <rect x="483" y="194" width="150" height="42" rx="8" fill="#f9fafb" stroke="#9ca3af" stroke-width="1.5"/>
+  <text x="558" y="215" text-anchor="middle" font-size="13" fill="#374151">Idle: eyes look left and right</text>
+  <line x1="558" y1="236" x2="558" y2="548" stroke="#6b7280" stroke-width="1.6"/>
+
+  <line x1="320" y1="170" x2="320" y2="196" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="334" y="188" font-size="12" fill="#6b7280">Yes</text>
+  <rect x="210" y="198" width="220" height="42" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="320" y="219" text-anchor="middle" font-size="14" fill="#c2410c">Sing Happy Birthday, car dances</text>
+  <line x1="320" y1="240" x2="320" y2="266" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="190" y="268" width="260" height="42" rx="8" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="320" y="289" text-anchor="middle" font-size="14" fill="#7e22ce">Switch to color mode, clear buffer, pause 1 s</text>
+  <line x1="320" y1="310" x2="320" y2="336" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <text x="20" y="332" font-size="12" fill="#6b7280">Stage 2: Color mode (permanent)</text>
+
+  <rect x="200" y="338" width="240" height="42" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="320" y="359" text-anchor="middle" font-size="14" fill="#1d4ed8">Read serial port, get current color</text>
+  <line x1="320" y1="380" x2="320" y2="402" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="185" y="404" width="270" height="42" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="320" y="425" text-anchor="middle" font-size="14" fill="#15803d">New target color and different from last?</text>
+
+  <line x1="455" y1="425" x2="558" y2="425" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="506" y="418" text-anchor="middle" font-size="12" fill="#6b7280">No</text>
+  <line x1="558" y1="425" x2="558" y2="548" stroke="#6b7280" stroke-width="1.6"/>
+
+  <line x1="320" y1="446" x2="320" y2="472" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="334" y="464" font-size="12" fill="#6b7280">Yes</text>
+  <rect x="210" y="474" width="220" height="42" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="320" y="495" text-anchor="middle" font-size="14" fill="#1d4ed8">Pick a song by color</text>
+
+  <line x1="210" y1="495" x2="178" y2="495" stroke="#9ca3af" stroke-width="1" stroke-dasharray="4 3"/>
+  <text x="170" y="490" text-anchor="end" font-size="12" fill="#6b7280">Red: Jingle Bells  Yellow: Twinkle</text>
+  <text x="170" y="508" text-anchor="end" font-size="12" fill="#6b7280">Green: Christmas carol  Blue: Ode to Joy</text>
+
+  <line x1="320" y1="516" x2="320" y2="542" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="190" y="544" width="260" height="42" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="320" y="565" text-anchor="middle" font-size="14" fill="#c2410c">Sound each note, car spins left and right</text>
+  <line x1="320" y1="586" x2="320" y2="600" stroke="#6b7280" stroke-width="1.6"/>
+
+  <line x1="558" y1="548" x2="558" y2="600" stroke="#6b7280" stroke-width="1.6"/>
+  <line x1="320" y1="600" x2="558" y2="600" stroke="#6b7280" stroke-width="1.6"/>
+
+  <text x="320" y="614" text-anchor="middle" font-size="12" fill="#6b7280">Face triggers once; remove and re-hold a card to play the next song; a reverse turn after each song restores the starting orientation; idle eyes switch direction every 0.5 s</text>
+</svg>

@@ -4,7 +4,7 @@
 
 ![](media/lesson_intro_08.jpg)
 
-What happens when every skill so far goes into one car? Manual driving, line following, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
+What happens when every skill so far goes into one car? Manual driving, line tracking, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
 
 #### **8.2 Parts List:**
 
@@ -15,7 +15,7 @@ Components used in this lesson:
 | ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×1 |
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
-| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz wireless router or phone hotspot ×1 | Large mechanical gripper (partially assembled) ×1 |
+| 5-channel I2C line-tracking sensor module ×1 | 2.4 GHz wireless router or phone hotspot ×1 | Large mechanical gripper (partially assembled) ×1 |
 | ![](../media/kit_39.png) | ![](media/wifi.png) | ![](../media/kit_08.png) |
 
 **⚠️Everything was installed in Chapter 2. This table is for reference only, so there is no need to remove anything; the wiring notes below only describe the wiring method for reference and do not require disassembly. See the kit list in 1.4 for the full bill of materials.**

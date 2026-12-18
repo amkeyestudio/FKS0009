@@ -4,7 +4,7 @@
 
 ![](media/lesson_intro_08.jpg)
 
-What happens when every skill so far goes into one car? Manual driving, line following, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
+What happens when every skill so far goes into one car? Manual driving, line tracking, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
 
 #### **8.2 Parts List:**
 
@@ -15,7 +15,7 @@ Parts used in this lesson:
 | ![](../media/kit_03.png) | ![](../media/kit_04.png) | ![](../media/kit_02.png) |
 | Ultrasonic module ×1 | 8×16 LED dot matrix display ×1 | 9G servo (180°) ×1 |
 | ![](../media/kit_05.png) | ![](../media/kit_06.png) | ![](../media/kit_13.png) |
-| 5-channel IIC line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 | Large mechanical gripper (partially assembled) ×1 |
+| 5-channel I2C line-tracking sensor module ×1 | 2.4 GHz Wi-Fi router or phone hotspot ×1 | Large mechanical gripper (partially assembled) ×1 |
 | ![](../media/kit_39.png) | ![](media/wifi.png) | ![](../media/kit_08.png) |
 
 **⚠️All parts were assembled in Chapter 2; this table is only for reference and nothing needs to be taken apart. The wiring notes below only show how the connections are made, also for reference — no disassembly is needed. For the full parts list, see 1.4 Kit Contents.**
@@ -817,7 +817,7 @@ Lesson 3's avoidance used a chain of `delay(300)` calls, doing nothing for over 
   }
 ```
 
-On a line-following run, pressing forward must first leave line mode or `runLine()` will override the manual command on the next iteration. **Switch mode first, then drive**: `setMode()` contains `stopMotor()`, so calling `forward()` first makes the car twitch once and stop. The servo and claw branches are placed ahead of this and work in any mode, so you can pan or open the jaws while avoiding or following.
+On a line-tracking run, pressing forward must first leave line mode or `runLine()` will override the manual command on the next iteration. **Switch mode first, then drive**: `setMode()` contains `stopMotor()`, so calling `forward()` first makes the car twitch once and stop. The servo and claw branches are placed ahead of this and work in any mode, so you can pan or open the jaws while avoiding or tracking.
 
 **(7) Two motor APIs coexist for a reason**
 
@@ -830,7 +830,7 @@ void setMotor(int leftSpeed, int rightSpeed) {
 }
 ```
 
-`setMotor()` writes two PWM values and leaves the direction pins alone, so its arguments must be positive; direction is decided by the `forward()`, `back()`, `left()` and `right()` wrappers. `driveLine()` takes signed speeds and sets direction itself — line following needs one wheel reversed to pivot on the spot, so it must accept negatives. This is not leftover code: the two modes have different needs. Both take left wheel first, so check which function you are calling before editing.
+`setMotor()` writes two PWM values and leaves the direction pins alone, so its arguments must be positive; direction is decided by the `forward()`, `back()`, `left()` and `right()` wrappers. `driveLine()` takes signed speeds and sets direction itself — line tracking needs one wheel reversed to pivot on the spot, so it must accept negatives. This is not leftover code: the two modes have different needs. Both take left wheel first, so check which function you are calling before editing.
 
 
 #### **8.4 Parameters:**

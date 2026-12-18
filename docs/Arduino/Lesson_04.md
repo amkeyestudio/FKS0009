@@ -1,4 +1,4 @@
-### Lesson 4: Line Following
+### Lesson 4: Line Tracking
 
 #### **4.1 Introduction:**
 
@@ -13,7 +13,7 @@ Parts used in this lesson:
 | Mini tracked tank robot bottom assembly ×1 | DRV8835 motor expansion board ×1 |
 | :---: | :---: |
 | ![](../media/kit_02.png) | ![](../media/kit_04.png) |
-| ESP32-S3 development board ×1 | 5-channel IIC line-tracking sensor module ×1 |
+| ESP32-S3 development board ×1 | 5-channel I2C line-tracking sensor module ×1 |
 | ![](../media/kit_03.png) | ![](../media/kit_39.png) |
 
 ⚠️ **This sensor was already fixed in place and wired when the chassis was assembled in Chapter 2. This table is for reference only — do not remove it. The wiring notes below only show how the connections are made, for reference; no disassembly is needed. For the full parts list, see 1.4 Kit List.**
@@ -32,7 +32,7 @@ The five channels hang off a PCF8574 and are read back as 8 bits in one I2C tran
 
 | Reading A B C D E | Line under | Action in code |
 | --- | --- | --- |
-| 0 0 1 0 0 | centre | straight |
+| 0 0 1 0 0 | center | straight |
 | 0 1 1 0 0 | slightly left | gentle left trim |
 | 0 1 0 0 0 | left | turn left |
 | 1 1 0 0 0, 1 0 0 0 0 | far left | hard left, up to a pivot |
@@ -176,7 +176,7 @@ Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go: it com
 ##### **4.5.1 Expected Behavior:**
 
 
-This lesson's code does not print anything to the Serial Monitor while running (there is no `Serial.print` in `setup()` or `loop()`, so the 5 ms rhythm is left entirely to the motors); simply observe the car following the line.
+This lesson's code does not print anything to the Serial Monitor while running (there is no `Serial.print` in `setup()` or `loop()`, so the 5 ms rhythm is left entirely to the motors); simply observe the car tracking the line.
 
 | Situation | Behavior |
 | --- | --- |

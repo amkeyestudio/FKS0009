@@ -80,7 +80,7 @@ Open the IDE and take a tour of the window first. The 2.x layout is fixed: a row
 
 ### 4.3.1 Installing the CH34x driver
 
-The controller board uses an on-board CH340 chip for USB-to-serial conversion. Install the driver before your first session; the Windows and macOS steps are in the **Driver Installation** chapter.
+The development board uses an on-board CH340 chip for USB-to-serial conversion. Install the driver before your first session; the Windows and macOS steps are in the **Driver Installation** chapter.
 
 ### 4.3.2 Installing the ESP32 board support package
 
@@ -111,7 +111,7 @@ A freshly installed Arduino IDE only knows AVR boards, and **Tools → Board** w
 
 ### 4.3.3 Selecting the board and port
 
-1. Connect the controller board to the computer with a USB cable.
+1. Connect the development board to the computer with a USB cable.
 
 ![](media/9193.png)
 

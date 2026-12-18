@@ -1,4 +1,4 @@
-### Lesson 6: Gripper & Football Match
+### Lesson 6: Gripper & Soccer Competition Car
 
 #### **6.1 Introduction:**
 
@@ -10,7 +10,7 @@ Driving around is only half the fun — the car should be able to grab things. T
 
 Parts used in this lesson:
 
-| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed football (31.25 mm) ×1 |
+| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed soccer (31.25 mm) ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_08.png) | ![](../media/kit_13.png) | ![](../media/kit_27.png) |
 | Gripper launch sleeves (left and right) ×1 | 8×16 LED dot matrix ×1 | DRV8835 motor expansion board ×1 |
@@ -18,11 +18,16 @@ Parts used in this lesson:
 | ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |  |
 
-**⚠️The gripper and related parts were installed in Chapter 2; the football is supplied in the kit, not installed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The gripper and related parts were installed in Chapter 2; the soccer is supplied in the kit, not installed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+
+**Gripper assembly steps (Experiment 2)**
+![](media/IMG_9130.jpg)
+
+![](media/IMG_9130-2.jpg)
+
+![](media/IMG_9130-3.jpg)
 
 #### **6.3 Experiment 1: Gripper Control and Grabbing**
-
-
 
 There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G servo, with only two poses — closed at 65°, open at 125° — and the object grabbing and ball kicking later on both rely on those two angles. Run it open and closed a few times with nothing in the jaws, see what opening each angle gives, then try holding something.
 
@@ -40,13 +45,6 @@ There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G
 | Loop | Repeats continuously |
 
 Note: at power-on Experiment 1 closes the jaws to 65°, while Experiment 2 opens them to `CLAW_OPEN`. The two sketches set a different starting pose on purpose; neither indicates a wiring fault.
-
-**Gripper assembly steps (Experiment 2)**
-![](media/IMG_9130.jpg)
-
-![](media/IMG_9130-2.jpg)
-
-![](media/IMG_9130-3.jpg)
 
 ![](media/A9.gif)
 
@@ -145,8 +143,6 @@ The return is equally slow so the ball is not flicked out or missed. Gripping fo
 
 
 #### **6.4 Experiment 2: DIY Soccer Competition Car**
-
-
 
 ![](media/IMG_9128.jpg)
 
@@ -590,7 +586,7 @@ One refresh sends 19 bytes with three level changes per bit — over four hundre
 
 Shared gripper wiring for both experiments:
 
-| Servo wire | Colour (typical) | Connects to |
+| Servo wire | Color (typical) | Connects to |
 | --- | --- | --- |
 | Signal | orange / yellow | IO11 |
 | Power | red | 5V |

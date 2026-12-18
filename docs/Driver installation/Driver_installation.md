@@ -16,7 +16,7 @@ The driver package is **CH341SER**, which covers the whole CH34x family (CH340 /
 
 **Check the driver**
 
-1. After connecting the main controller with a USB cable, right-click `This PC` on the desktop and choose "Manage → Device Manager".
+1. After connecting the development board with a USB cable, right-click `This PC` on the desktop and choose "Manage → Device Manager".
 2. Expand "Ports (COM & LPT)". If you see `USB-SERIAL CH340 (COMx)`, the driver is already installed and you can skip the rest of the installation.
 
    ![](media/a10.png)
@@ -113,7 +113,7 @@ macOS 13 and later do not have this option. If double-clicking the pkg brings up
 
 **Confirm the driver is installed**
 
-1. Plug in the main controller, open "System Information → Hardware → USB", and look in the USB device tree on the right for a device whose Vendor ID is `0x1a86`—this is CH340's vendor identifier, and its presence means the system recognizes the board.
+1. Plug in the development board, open "System Information → Hardware → USB", and look in the USB device tree on the right for a device whose Vendor ID is `0x1a86`—this is CH340's vendor identifier, and its presence means the system recognizes the board.
 
    ![](media/a28.png)
 

@@ -1,4 +1,4 @@
-### Lesson 6: Gripper & Football Match
+### Lesson 6: Gripper & Soccer Competition Car
 
 #### **6.1 Introduction:**
 
@@ -10,7 +10,7 @@ Driving around is only half the fun — the car should be able to grab things. T
 
 Parts used in this lesson:
 
-| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed football (31.25 mm) ×1 |
+| Large mechanical gripper (semi-assembled) ×1 | 9G servo (180°, with cross arm) ×1 | 3D-printed soccer (31.25 mm) ×1 |
 | :---: | :---: | :---: |
 | ![](../media/kit_08.png) | ![](../media/kit_13.png) | ![](../media/kit_27.png) |
 | Gripper launch sleeves (left and right) ×1 | 8×16 LED dot matrix ×1 | DRV8835 motor expansion board ×1 |
@@ -18,7 +18,7 @@ Parts used in this lesson:
 | ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |  |
 
-**⚠️The gripper, football and related parts were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The gripper, soccer and related parts were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 **Gripper assembly steps (Experiment 2)**
 ![](media/IMG_9130.jpg)
@@ -486,7 +486,7 @@ while True:
 
 Shared gripper wiring for both experiments:
 
-| Servo wire | Colour (typical) | Connects to |
+| Servo wire | Color (typical) | Connects to |
 | --- | --- | --- |
 | Signal | orange / yellow | IO11 |
 | Power | red | 5V |
