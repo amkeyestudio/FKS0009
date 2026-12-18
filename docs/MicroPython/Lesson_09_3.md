@@ -1,4 +1,4 @@
-### Experiment 3: Face Following
+### AI Vision Module Experiment 3: Face Following
 
 - **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
 

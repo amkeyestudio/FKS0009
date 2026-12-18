@@ -1,4 +1,4 @@
-### Experiment 2: Camera Line Tracking
+### AI Vision Module Experiment 2: Camera Line Tracking
 
 - **Mounting A:** the lens points down at the ground, same as Experiment 1.
 

@@ -1,4 +1,4 @@
-### Experiment 4: QR Code Task Cards
+### AI Vision Module Experiment 4: QR Code Task Cards
 
 - **Mounting B:** the lens faces forward, same as Experiment 3.
 

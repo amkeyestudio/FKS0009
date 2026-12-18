@@ -1,4 +1,4 @@
-### Experiment 5: Singing and Dancing Car
+### AI Vision Module Experiment 5: Singing and Dancing Car
 
 ![](media/lesson_intro_09_5.jpg)
 

@@ -1,4 +1,4 @@
-### Experiment 1: Color Tracking and Grabbing
+### AI Vision Module Experiment 1: Color Tracking and Grabbing
 
 - **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
 

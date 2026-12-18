@@ -22,7 +22,7 @@
 
 
 .. toctree::
-    :maxdepth: 2
+    :maxdepth: 1
 
     Lesson_01
     Lesson_02
@@ -33,3 +33,8 @@
     Lesson_07
     Lesson_08
     Lesson_09
+    Lesson_09_1
+    Lesson_09_2
+    Lesson_09_3
+    Lesson_09_4
+    Lesson_09_5
