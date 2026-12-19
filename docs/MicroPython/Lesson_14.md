@@ -1,12 +1,12 @@
-### AI Vision Module Experiment 5: Singing and Dancing Car
+### Lesson 14: AI Vision Module - Singing and Dancing Car
 
 ![](media/lesson_intro_09_5.jpg)
 
 The car does more than see colors and push blocks — it can sing. Hold your face up to the lens on power-up and it grins, sings Happy Birthday once, then switches to color recognition automatically. After that, a red card plays Jingle Bells, yellow plays Twinkle Twinkle Little Star, green plays a We Wish You a Merry Christmas, and blue plays Ode to Joy, all while the car spins and sways on the spot. Four colors, four songs, with a dot-matrix smile — like a little dog that sings and dances.
 
-#### **5.1 Expected Behavior：**
+#### **14.1 Expected Behavior：**
 
-- **Mounting B:** the lens faces forward, same as Experiment 3.
+- **Mounting B:** the lens faces forward, same as Lesson 12.
 
 On power-up, hold your face about 10–15 cm in front of the lens; the car sings Happy Birthday once, then automatically switches to color recognition. Then hold red, yellow, green and blue cards (or building blocks) up in turn — each color triggers one song:
 
@@ -20,7 +20,9 @@ On power-up, hold your face about 10–15 cm in front of the lens; the car sings
 
 The face triggers only once; after singing, the car switches permanently to color mode and no longer looks for a face. A color card held still plays once; after the song it pauses 1 second and the smile stays on. Take the card away and hold it back up to trigger it again. While singing, the car spins and sways on the spot, then makes a reverse turn to restore its starting orientation before stopping. When idle, the dot matrix shows two eyes glancing left and right, switching direction every 0.5 seconds.
 
-#### **5.2 Test Code：**
+![](media/P14.gif)
+
+#### **14.2 Test Code：**
 
 ```python
 # Color_Buzzer.py - Singing and Dancing Car
@@ -257,13 +259,13 @@ while True:
 This lesson uses three files: `Color_Buzzer.py`, `aicam.py`, and `mini_tracked_tank_robot.py`. The last two are board libraries and must be copied into the board's `/lib` directory first; save `Color_Buzzer.py` in the board root and press F5 in Thonny to run it online. A missing file causes an `ImportError`.
 :::
 
-#### **5.3 Flowchart：**
+#### **14.3 Flowchart：**
 
 On power-up it enters face mode; after detecting a face and singing Happy Birthday it switches to color mode. From then on each loop reads the color, and a new target color selects a song and starts the song-and-dance; when the song ends it clears the buffer and returns to idle:
 
 ![](media/color_buzzer_flow.svg)
 
-#### **5.4 Code Explanation：**
+#### **14.4 Code Explanation：**
 
 **(1) Face first, then switch to color**
 
@@ -350,8 +352,8 @@ The camera scans more than ten times a second, so the same card is read over and
 
 
 
-#### **5.5 Troubleshooting：**
-##### **5.5.1 Experiment: Singing and Dancing Car**
+#### **14.5 Troubleshooting：**
+##### **14.5.1 Experiment: Singing and Dancing Car**
 
 (1) **It keeps singing while the card is held still**: normally each song plays once. If it repeats, check whether the card is wobbling at the edge of the frame — a color that comes and goes keeps clearing `last_color`. Hold the card steady and face the lens squarely.
 

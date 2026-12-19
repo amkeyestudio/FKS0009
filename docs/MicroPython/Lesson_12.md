@@ -1,4 +1,4 @@
-### AI Vision Module Experiment 3: Face Following
+### Lesson 12: AI Vision Module - Face Following
 
 - **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
 
@@ -6,13 +6,13 @@
 
 Stand in front of the car and it turns to look at you; walk to the left and it turns left; step away and it follows. Lesson 5 followed with ultrasound, which only knew the distance; with a camera we also know which side of the picture you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
-##### **3.1 Expected Behavior:**
+##### **12.1 Expected Behavior:**
 
 -  **Note:** The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
 
 ![](media/A19.gif)
 
-##### **3.2 Test Code:**
+##### **12.2 Test Code:**
 
 ```python
 import time
@@ -122,13 +122,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **3.3 Flowchart:**
+##### **12.3 Flowchart:**
 
 Calibrate 20 frames first after power-on, and only start following when calibration is done:
 
 ![](media/face_follow_flow.png)
 
-##### **3.4 Code Explanation:**
+##### **12.4 Code Explanation:**
 
 **(1) Do not stop instantly when the face is lost**
 
@@ -191,11 +191,11 @@ Face coordinates jitter by about +/-3 pixels even with a still person; `DEAD_ZON
         time.sleep_ms(20)
 ```
 
-20 ms per iteration is 50 Hz, close to the face detector's frame rate; faster rereads the same frame, slower cannot follow a walking person. The skeleton matches Experiment 2, but a lost line is searched for because a line does not move, whereas a lost person is stopped: chasing someone who walked away is unsafe.
+20 ms per iteration is 50 Hz, close to the face detector's frame rate; faster rereads the same frame, slower cannot follow a walking person. The skeleton matches Lesson 11, but a lost line is searched for because a line does not move, whereas a lost person is stopped: chasing someone who walked away is unsafe.
 
-#### **3.5 Troubleshooting:**
+#### **12.5 Troubleshooting:**
 
-##### **3.5.1 Experiment: Face Following**
+##### **12.5.1 Experiment: Face Following**
 
 (1) If no face coordinates can be read in the Shell and `AiCam` does not respond when initialized, check the TinyVision AI vision camera wiring first: TX to IO18, RX to IO17, crossed, at 9600 baud. A module that does not respond at all shows up as `OSError: [Errno 19] ENODEV` — check that the wire is not loose or reversed, then **Run/Save to the board** again.
 

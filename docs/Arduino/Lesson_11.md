@@ -1,6 +1,6 @@
-### AI Vision Module Experiment 2: Camera Line Tracking
+### Lesson 11: AI Vision Module - Camera Line Tracking
 
-- **Mounting A:** the lens points down at the ground, same as Experiment 1.
+- **Mounting A:** the lens points down at the ground, same as Lesson 10.
 
 
 
@@ -10,7 +10,7 @@ In Lesson 4 the car followed a line with five infrared sensors pressed to the fl
 
 
 
-#### **2.1 Expected Behavior:**
+#### **11.1 Expected Behavior:**
 
 Lay a black track on a light floor and set the car on it with the lens facing down (Mounting A). After a few seconds the car follows the line through gentle curves and recovers when it briefly loses the line; a 0.6 s search that finds nothing ends in a stop and a sad face. Success means one full lap without leaving the track. The GIF below shows a typical run.
 
@@ -25,7 +25,7 @@ Tune in this order:
 Camera line tracking is far more sensitive to light than infrared. Floor reflections and shadow edges can both be mistaken for a line. Test under even incandescent light or natural daylight, not beside a window with strong glare.
 
 
-#### **2.2 Test Code:**
+#### **11.2 Test Code:**
 
 ```cpp
 #include "AiCam.h"  // Vision module driver
@@ -304,7 +304,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 **This lesson's project has three files**: `Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the TinyVision AI vision camera live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-#### **2.3 Flowchart:**
+#### **11.3 Flowchart:**
 
 
 Having a line and not having one are two completely different paths; which one you enter is decided by the **valid flag**:
@@ -312,7 +312,7 @@ Having a line and not having one are two completely different paths; which one y
 ![](media/camera_line_flow.png)
 
 
-#### **2.4 Code Explanation:**
+#### **11.4 Code Explanation:**
 
 
 **(1) offset has a value even when it is not trustworthy**
@@ -396,9 +396,9 @@ When the camera loses the line, the code does not stop immediately: `lastError` 
 
 `delay(5)` sets a 200 Hz loop: too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period — change it and the constants need re-tuning.
 
-#### **2.5 Troubleshooting:**
+#### **11.5 Troubleshooting:**
 
-##### **2.5.1 Experiment: Camera Line Tracking**
+##### **11.5.1 Experiment: Camera Line Tracking**
 
 (1) **Not a single line on the Serial Monitor**: check the wiring first. The TinyVision AI vision camera's TX goes to controller IO18 and RX to IO17 — the two must cross; the baud rate is 9600, and a mismatch gives either garbage or nothing at all.
 

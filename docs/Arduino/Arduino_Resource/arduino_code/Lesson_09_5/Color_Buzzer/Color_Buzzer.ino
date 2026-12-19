@@ -240,7 +240,7 @@ void loop() {
     }
   }
 
-  // Idle: eyes look left and right (shared by both stages)
+  // Standby: eyes look left and right (shared by both stages)
   if (millis() - lastLook >= LOOK_INTERVAL) {
     lastLook = millis();  // Record this switch time
     lookingLeft = !lookingLeft;  // Flip left/right

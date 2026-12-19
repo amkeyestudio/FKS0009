@@ -33,8 +33,9 @@
     Lesson_07
     Lesson_08
     Lesson_09
-    Lesson_09_1
-    Lesson_09_2
-    Lesson_09_3
-    Lesson_09_4
-    Lesson_09_5
+    Lesson_10
+    Lesson_11
+    Lesson_12
+    Lesson_13
+    Lesson_14
+    Lesson_15

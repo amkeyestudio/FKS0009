@@ -135,7 +135,12 @@ class AiCam:
                 self.qrValue = v
 
         elif mode == 'CARD':
-            self.cardValue = data
+            v = data.strip()        # Remove leading/trailing whitespace
+            # Clear buffer when no card is present, to avoid repeat triggers after the card is removed
+            if not v or v.upper() == 'NONE':
+                self.cardValue = ''
+            else:
+                self.cardValue = v
 
         elif mode == 'LINE':
             values = data.split(',')
@@ -153,6 +158,9 @@ class AiCam:
 
     def clearQr(self):
         self.qrValue = ''
+
+    def clearCard(self):
+        self.cardValue = ''
 
     # ==================== Accessors ====================
     def color(self):

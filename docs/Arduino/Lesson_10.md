@@ -1,4 +1,4 @@
-### AI Vision Module Experiment 1: Color Tracking and Grabbing
+### Lesson 10: AI Vision Module - Color Tracking and Grabbing
 
 - **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
 
@@ -6,13 +6,13 @@
 
 From this lesson on, the car can see colors. The TinyVision AI vision camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right, recognition is finished inside the module, and what comes back over serial is a short fixed-format string such as `COLOR:RED`. This lesson lets the car sort blocks by color.
 
-#### **1.1 Expected Behavior:**
+#### **10.1 Expected Behavior:**
 
 Set a red and a yellow block about 10–15 cm in front of the car on a flat surface, with the lens facing down (Mounting A). After power-on the pan-tilt levels off; the car approaches a red block and pushes it left, a yellow block and pushes it right. A correct run ends with each block on its own side. The GIF below shows one successful pass.
 
 ![](media/A17.gif)
 
-#### **1.2 Test Code:**
+#### **10.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -337,13 +337,13 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 **This lesson's project has three files**: `Color_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the TinyVision AI vision camera live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-#### **1.3 Flowchart:**
+#### **10.3 Flowchart:**
 
 The eight actions after a color is recognized run in order, five on the outbound trip and three on the way back:
 
 ![](media/color_pick_flow.png)
 
-#### **1.4 Code Explanation:**
+#### **10.4 Code Explanation:**
 
 **(1) The TinyVision AI vision camera only reports a color**
 
@@ -422,9 +422,9 @@ During the several seconds of picking and delivering, the TinyVision AI vision c
 
 The field rule sends red left and yellow right; the turn angle still comes from `T_TURN` milliseconds with no encoder. Delivery and the three-step return mirror the outbound path; with no encoder or ranging, distance is all timing, so after a few laps the car drifts. This lesson uses `delay()` throughout — during those seconds web, remote and sensor input are ignored; Lesson 8 already showed how a state machine avoids that blocking.
 
-#### **1.5 Troubleshooting:**
+#### **10.5 Troubleshooting:**
 
-##### **1.5.1 Experiment: Color Tracking and Grabbing**
+##### **10.5.1 Experiment: Color Tracking and Grabbing**
 
 (1) **It keeps printing "Target recognized" but the car does not move**: check whether `T_APPROACH` was changed to 0, or whether low battery voltage leaves the motors too weak to drive.
 

@@ -1,12 +1,12 @@
-### AI Vision Module Experiment 2: Camera Line Tracking
+### Lesson 11: AI Vision Module - Camera Line Tracking
 
-- **Mounting A:** the lens points down at the ground, same as Experiment 1.
+- **Mounting A:** the lens points down at the ground, same as Lesson 10.
 
 ![](media/intro_18.jpg)
 
 Lesson 4 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera aimed at the ground sees the line a dozen centimetres ahead, further than probes mounted down low, so the car can start steering earlier. This lesson keeps the line steady by working from the offset the camera reports.
 
-##### **2.1 Expected Behavior:**
+##### **11.1 Expected Behavior:**
 
 ![](media/A18.gif)
 
@@ -18,7 +18,7 @@ Tune in this order:
 
 Camera line tracking is far more sensitive to light than infrared. Reflections off the floor and the edges of shadows can all be taken for the line. Test under even incandescent light or daylight, and do not run it next to a window with strong reflections.
 
-##### **2.2 Test Code:**
+##### **11.2 Test Code:**
 
 ```python
 import time
@@ -159,13 +159,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **2.3 Flowchart:**
+##### **11.3 Flowchart:**
 
 Having a line and having lost it are two completely different paths, and **the valid flag** decides which one is taken:
 
 ![](media/camera_line_flow.png)
 
-##### **2.4 Code Explanation:**
+##### **11.4 Code Explanation:**
 
 **(1) offset has a value even when it is not trustworthy**
 
@@ -238,9 +238,9 @@ Losing the line does not stop the car immediately: `last_error` remembers which 
 
 `sleep_ms(5)` sets a 200 Hz loop; too long and the car cannot follow a curve, too short and CPU is wasted. `KP` and `KD` were tuned for this period, so changing it means retuning them.
 
-#### **2.5 Troubleshooting:**
+#### **11.5 Troubleshooting:**
 
-##### **2.5.1 Experiment: Camera Line Tracking**
+##### **11.5.1 Experiment: Camera Line Tracking**
 
 (1) An `ImportError` as soon as it starts, saying `aicam` or `mini_tracked_tank_robot` cannot be found, means the library files are not in the board's `lib/`. Use Thonny to save `aicam.py` and `mini_tracked_tank_robot.py` into the `lib/` directory on the board's file system, then run it again.
 

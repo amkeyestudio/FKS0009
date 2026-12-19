@@ -1,4 +1,4 @@
-### AI Vision Module Experiment 3: Face Following
+### Lesson 12: AI Vision Module - Face Following
 
 - **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
 
@@ -6,7 +6,7 @@
 
 Stand in front of the car and it turns to look at you; step left and it turns left; walk away and it comes after you. Lesson 5 followed with ultrasound, which only knew the distance; with a camera it also knows which side of the frame you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
-#### **3.1 Expected Behavior:**
+#### **12.1 Expected Behavior:**
 
 Stand about 30–50 cm in front of the car with the lens facing you (Mounting B) and wait for the dot matrix to settle. The car turns toward your face and follows when you step sideways; cover your face briefly and it keeps its heading for 300 ms before stopping. Success means it tracks you without jerking and stops when you leave. The GIF below shows a typical run.
 
@@ -14,7 +14,7 @@ Stand about 30–50 cm in front of the car with the lens facing you (Mounting B)
 
 ![](media/A19.gif)
 
-#### **3.2 Test Code:**
+#### **12.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>
@@ -285,13 +285,13 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 **This lesson's project has three files**: `Face_Following.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the TinyVision AI vision camera live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-#### **3.3 Flowchart:**
+#### **12.3 Flowchart:**
 
 Calibrate for 20 frames at power-on; following begins only after calibration:
 
 ![](media/face_follow_flow.png)
 
-#### **3.4 Code Explanation:**
+#### **12.4 Code Explanation:**
 
 **(1) Calibrate the center from the first 20 frames**
 
@@ -368,11 +368,11 @@ Positive `err` means the person is to the right and the nose is left, so speedin
 }
 ```
 
-20 ms per iteration is 50 Hz, close to the face detector's real frame rate; faster just rereads the same frame and wastes CPU, slower cannot follow a walking person. The skeleton matches Experiment 2 — read, validate, compute error, differential, delay — but a lost line is searched for because a line does not move, while a lost person must be stopped: chasing someone who walked away is unsafe.
+20 ms per iteration is 50 Hz, close to the face detector's real frame rate; faster just rereads the same frame and wastes CPU, slower cannot follow a walking person. The skeleton matches Lesson 11 — read, validate, compute error, differential, delay — but a lost line is searched for because a line does not move, while a lost person must be stopped: chasing someone who walked away is unsafe.
 
-#### **3.5 Troubleshooting:**
+#### **12.5 Troubleshooting:**
 
-##### **3.5.1 Experiment: Face Following**
+##### **12.5.1 Experiment: Face Following**
 
 (1) **The car follows too eagerly and weaves**: lower `KP` from 0.5 to 0.3, or raise `DEAD_ZONE` from 8 to 15.
 

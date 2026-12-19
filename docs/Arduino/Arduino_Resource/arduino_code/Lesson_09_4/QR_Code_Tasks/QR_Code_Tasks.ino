@@ -1,73 +1,108 @@
-#include <ESP32Servo.h>
+// QR code expression cards: scan a QR code and the 8x16 dot matrix shows a matching kaomoji
+// Six cards: HAPPY / LOVE / SAD / SPEECHLESS / WINK show a still face, PARTY plays a celebration animation
+// Wiring: dot matrix CLK=9 DIN=8; vision module RX=18 TX=17 (same as earlier lessons, common ground)
+
 #include "AiCam.h"  // Vision module driver
 
-// ===== Motor pins =====
-#define MOTOR_AIN 38  // Channel A direction: left wheel
-#define MOTOR_AEN 21  // Channel A speed: left wheel
-#define MOTOR_BIN 40  // Channel B direction: right wheel
-#define MOTOR_BEN 41  // Channel B speed: right wheel
+// ===== Pins =====
+#define CLK_Pin 9   // Dot matrix clock, connect to module CLK
+#define DIN_Pin 8   // Dot matrix data, connect to module DIN
+#define CAM_RX  18  // Controller RX pin, connect to module TX
+#define CAM_TX  17  // Controller TX pin, connect to module RX
 
-// ===== Pan-tilt servo =====
-// Camera and ultrasonic module share a housing on the pan-tilt; this servo changes their direction
-#define PAN_SERVO_PIN 42  // Pan-tilt servo
-#define PAN_CENTER    90  // Straight ahead, camera level
-
-// ===== Vision module serial port =====
-// Controller RX <- module TX, controller TX -> module RX, common ground required
-#define CAM_RX 18  // Controller RX pin
-#define CAM_TX 17  // Controller TX pin
-
-// ===== Dot matrix pins =====
-#define CLK_Pin 9  // Clock, connect to module CLK
-#define DIN_Pin 8  // Data, connect to module DIN
-
-// ===== Task parameters =====
-// Straight 150: below about 70 there is a startup dead zone, 150 gives a reliable start
-#define SPEED_MOVE     150  // Forward / backward speed
-
-// Turning uses different speeds on the two sides rather than reversing: reversing only spins in place, while this lesson needs to turn while moving
-#define SPEED_TURN_OUT 150  // Outer wheel speed when turning
-#define SPEED_TURN_IN   50  // Inner wheel speed when turning
-
-// Action duration per card, determines travel distance
-#define ACTION_TIME   1000  // Auto-stop when time is up
-
-// ===== Debug switches =====
-// 1 prints scanned content and byte count, 0 turns it off
-#define DEBUG_OUT 1
+// ===== Animation parameters =====
+#define BLINK_MS       120  // Blank frame of the celebration animation
+#define PARTY_FRAME_MS 280  // Duration of each celebration frame
+#define DEBUG_OUT        1  // 1 prints scanned QR codes, 0 turns it off
 
 // ===== Expression numbers =====
-// Using numbers makes it easy for showFace() to detect expression changes and avoid redundant display writes
-#define FACE_EYES  0  // Standby: eyes
-#define FACE_SMILE 1  // Card recognized: smiley
+// One number per bitmap; showFace uses the number to avoid redundant display writes
+#define FACE_HAPPY_ID       0
+#define FACE_LOVE_ID        1
+#define FACE_SAD_ID         2
+#define FACE_SPEECHLESS_ID  3
+#define FACE_WINK_ID        4
+#define FACE_LAUGH_ID       5  // Used by the PARTY animation only
+#define FACE_BLANK_ID       6  // Blank frame, used by the PARTY animation only
+#define FACE_COUNT          7  // Total expressions
 
-// 16 bytes correspond to 16 columns, each byte's 8 bits to 8 rows in a column, bit0 is the top row
+// ===== Expression bitmaps =====
+// Column format: 16 bytes for 16 columns, 8 bits per byte for 8 rows, bit0 is the top row
+const unsigned char FACE_HAPPY[16] = {
+  0x00, 0x00, 0x04, 0x02, 0x04, 0x20, 0x40, 0x40,
+  0x40, 0x40, 0x20, 0x04, 0x02, 0x04, 0x00, 0x00
+};  // Happy ^_^
+const unsigned char FACE_LOVE[16] = {
+  0x00, 0x00, 0x06, 0x0C, 0x06, 0x20, 0x40, 0x40,
+  0x40, 0x40, 0x20, 0x06, 0x0C, 0x06, 0x00, 0x00
+};  // Heart eyes ♥_♥
+const unsigned char FACE_SAD[16] = {
+  0x00, 0x00, 0x04, 0x1C, 0x04, 0x40, 0x20, 0x20,
+  0x20, 0x20, 0x40, 0x04, 0x1C, 0x04, 0x00, 0x00
+};  // Sad T_T
+const unsigned char FACE_SPEECHLESS[16] = {
+  0x00, 0x00, 0x04, 0x04, 0x04, 0x00, 0x40, 0x40,
+  0x40, 0x40, 0x00, 0x04, 0x04, 0x04, 0x00, 0x00
+};  // Speechless -_-
+const unsigned char FACE_WINK[16] = {
+  0x00, 0x00, 0x0A, 0x04, 0x00, 0x20, 0x40, 0x40,
+  0x40, 0x40, 0x20, 0x04, 0x04, 0x04, 0x00, 0x00
+};  // Wink >_~
+const unsigned char FACE_LAUGH[16] = {
+  0x00, 0x00, 0x04, 0x02, 0x04, 0x00, 0x40, 0xA0,
+  0xA0, 0x40, 0x00, 0x04, 0x02, 0x04, 0x00, 0x00
+};  // Laugh ^o^, used by the PARTY animation
+const unsigned char FACE_BLANK[16] = {
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+  0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+};  // Blank, used by the PARTY animation
 
-// Standby: two square eyes, columns 4/5 and 10/11 lit on rows 2-4
-unsigned char eyes[] = {
-  0x00, 0x00, 0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00,
-  0x00, 0x00, 0x1C, 0x1C, 0x00, 0x00, 0x00, 0x00
+// Number -> bitmap pointer table, showFace looks up the bitmap by number
+const unsigned char* FACE_TABLE[FACE_COUNT] = {
+  FACE_HAPPY, FACE_LOVE, FACE_SAD, FACE_SPEECHLESS,
+  FACE_WINK, FACE_LAUGH, FACE_BLANK
 };
 
-// Smiley
-unsigned char smile[] = {
-  0x00, 0x00, 0x1C, 0x02, 0x02, 0x02, 0x5C, 0x40,
-  0x40, 0x5C, 0x02, 0x02, 0x02, 0x1C, 0x00, 0x00
+// QR code text -> expression number, five still expression cards
+struct QrFace {
+  const char *text;  // QR code text, compared in uppercase
+  int faceId;        // Matching expression number
+};
+const QrFace QR_MAP[] = {
+  {"HAPPY",      FACE_HAPPY_ID},
+  {"LOVE",       FACE_LOVE_ID},
+  {"SAD",        FACE_SAD_ID},
+  {"SPEECHLESS", FACE_SPEECHLESS_ID},
+  {"WINK",       FACE_WINK_ID}
 };
 
 AiCam aiCam(CAM_RX, CAM_TX);  // Vision module instance
-Servo panServo;               // Pan-tilt servo
 
-// Content of the last card executed, to distinguish a held card from a new one
-String lastQr = "";
+// ===== Runtime state =====
+String lastQr = "";             // Last card: only a different card triggers, face stays until then
+int curFace = -1;               // Current expression number, -1 means not shown
 
-// Current expression, -1 means not shown
-int curFace = -1;
+// Animation sequence: used by PARTY
+int   animSeq[8];               // Frame sequence, stores expression numbers
+unsigned long animDur[8];       // Duration of each frame
+int   animLen = 0;              // Frame count, 0 means a still display
+int   animStep = 0;             // Current frame index
+bool  animOnce = false;         // true plays one round and stops, false loops
+unsigned long animStartMs = 0;  // Start time of the current frame
+
+// ===== Function declarations =====
+void showFace(int faceId);
+void onCard(String qr);
+void startAnim(const int seq[], const unsigned long dur[], int len, bool once);
+void tickAnim();
+void matrix_display(unsigned char matrix_value[]);
+void IIC_start();
+void IIC_send(unsigned char send_data);
+void IIC_end();
 
 void setup() {
 #if DEBUG_OUT
-  // Debug serial port, not compiled when DEBUG_OUT is 0
-  Serial.begin(115200);
+  Serial.begin(115200);  // Debug serial port
 #endif
 
   // Pull both lines HIGH to set the bus idle
@@ -75,144 +110,126 @@ void setup() {
   pinMode(DIN_Pin, OUTPUT);
   digitalWrite(CLK_Pin, HIGH);
   digitalWrite(DIN_Pin, HIGH);
-  showFace(FACE_EYES);  // Show standby expression
 
-  // Motor pins
-  pinMode(MOTOR_BIN, OUTPUT);      // Right wheel direction
-  pinMode(MOTOR_AIN, OUTPUT);      // Left wheel direction
-  ledcAttach(MOTOR_BEN, 1000, 8);  // Right wheel PWM: 1 kHz, 8-bit
-  ledcAttach(MOTOR_AEN, 1000, 8);  // Left wheel PWM
-  stopCar();                       // Stop on power on
+  // Show happy as the initial expression, held still
+  showFace(FACE_HAPPY_ID);
 
-  // Pan-tilt: point the camera straight ahead on power on
-  ESP32PWM::allocateTimer(0);                 // Allocate an LEDC timer
-  panServo.setPeriodHertz(50);                // 50 Hz
-  panServo.attach(PAN_SERVO_PIN, 500, 2500);  // IO42, pulse width 500-2500 µs
-  panServo.write(PAN_CENTER);                 // Turn to straight ahead
-  delay(300);                                 // Wait for the servo to settle
-
-  // Start the vision module in QR code mode
+  // Vision module: start and switch to QR code mode
   aiCam.begin();          // Open Serial2 and bind pins
   aiCam.setMode("qr");    // Send MODE:QR
-
-  delay(1000);  // Wait for mode switch to finish, avoid reading stray data during switching
+  delay(1000);            // Wait for mode switch to finish, avoid stray data
 }
 
-// ===== Main loop =====
-// Each cycle: read serial -> check for a new card -> execute or stop
 void loop() {
-  aiCam.readSerial();  // Read the serial port and update the buffer
+  aiCam.readSerial();             // Read the serial port and update the buffer
 
   String qr = aiCam.getQrCode();  // Current QR code content, empty means no card
 
 #if DEBUG_OUT
-  // Print the raw content and byte count when content changes
-  // The four cards are 7 / 8 / 4 / 5 bytes respectively
-  static String lastPrinted = "";        // static persists across cycles
+  // Print once when content changes
+  static String lastPrinted = "";
   if (qr.length() > 0 && qr != lastPrinted) {
     lastPrinted = qr;
     Serial.print("QR code scanned: ");
-    Serial.print(qr);
-    Serial.print("  Byte count ");
-    Serial.println(qr.length());
+    Serial.println(qr);
   }
 #endif
 
-  // No card
-  // Clear lastQr to release the lock
-  if (qr.length() == 0) {
-    lastQr = "";          // Allow the next card to trigger
-    stopCar();            // Stop the car
-    showFace(FACE_EYES);  // Standby expression
-    delay(20);
-    return;               // End this cycle
+  // Respond only to a new card; no card or the same card keeps the current face
+  if (qr.length() > 0 && qr != lastQr) {
+    lastQr = qr;    // Record this card to avoid repeated triggering
+    onCard(qr);     // Show a face or start an animation
   }
 
-  // Same card not removed
-  // Skip, do not execute again
-  if (qr == lastQr) {
-    delay(20);
+  tickAnim();  // Advance the animation without blocking
+}
+
+// Scanned a new card: show a face or start an animation
+void onCard(String qr) {
+  String key = qr;
+  key.trim();        // Remove leading and trailing whitespace
+  key.toUpperCase(); // Uppercase makes the QR text case-insensitive
+
+  // PARTY card plays the celebration animation, looping
+  if (key == "PARTY") {
+    // Happy -> laugh -> love -> happy -> blank -> happy, looping
+    int seq[] = {FACE_HAPPY_ID, FACE_LAUGH_ID, FACE_LOVE_ID,
+                 FACE_HAPPY_ID, FACE_BLANK_ID, FACE_HAPPY_ID};
+    unsigned long dur[] = {PARTY_FRAME_MS, PARTY_FRAME_MS, PARTY_FRAME_MS,
+                           PARTY_FRAME_MS, BLINK_MS, PARTY_FRAME_MS};
+    startAnim(seq, dur, 6, false);
     return;
   }
 
-  // New card
-  // Record before executing to avoid repeated triggering during execution
-  lastQr = qr;    // Record this card
-  doTask(qr);     // Execute action, blocks internally for 1 s
+  // Five expression cards: look up and show the still face
+  for (int i = 0; i < (int)(sizeof(QR_MAP) / sizeof(QR_MAP[0])); i++) {
+    if (key == QR_MAP[i].text) {
+      animLen = 0;    // Still display, stop any running animation
+      showFace(QR_MAP[i].faceId);
+      return;
+    }
+  }
 
-  delay(20);
+  // Unlisted content is ignored, keeping the current face
 }
 
-// ===== Task execution =====
-// Each of the four cards runs an action and stops automatically when time is up
-//   FORWARD  both wheels forward at the same speed
-//   BACKWARD both wheels reverse at the same speed
-//   LEFT     left 50 / right 150, arc to the left
-//   RIGHT    left 150 / right 50, arc to the right
-void doTask(String qr) {
-  showFace(FACE_SMILE);  // Show smiley
+// Start an animation: seq is expression numbers, dur is per-frame durations
+// once=true plays one round and stops at the last frame, false loops
+void startAnim(const int seq[], const unsigned long dur[], int len, bool once) {
+  for (int i = 0; i < len && i < 8; i++) {
+    animSeq[i] = seq[i];       // Copy the frame number
+    animDur[i] = dur[i];       // Copy the frame duration
+  }
+  animLen = len;               // Record the frame count
+  animOnce = once;             // Record the play mode
+  animStep = 0;                // Start at the first frame
+  animStartMs = millis();      // Record the start time
+  showFace(animSeq[0]);        // Show the first frame immediately
+}
 
-  // Convert to uppercase before comparing
-  String key = qr;
-  key.trim();        // Remove leading and trailing whitespace
-  key.toUpperCase(); // Convert to uppercase
+// Advance the animation without blocking: switch frames when due, no delay in the main loop
+void tickAnim() {
+  if (animLen == 0) return;  // Still display, nothing to advance
 
-  bool known = true;  // Whether it is a known card
+  unsigned long now = millis();
+  if (now - animStartMs < animDur[animStep]) return;  // Current frame not due yet
 
-  if (key == "FORWARD") {
-    goForward(SPEED_MOVE);                        // Both wheels forward at the same speed
-  } else if (key == "BACKWARD") {
-    goBackward(SPEED_MOVE);                       // Both wheels reverse at the same speed
-  } else if (key == "LEFT") {
-    driveMotors(SPEED_TURN_IN, SPEED_TURN_OUT);   // Left slow, right fast, arc to the left
-  } else if (key == "RIGHT") {
-    driveMotors(SPEED_TURN_OUT, SPEED_TURN_IN);   // Left fast, right slow, arc to the right
+  animStartMs = now;  // Update the start time
+
+  if (animStep < animLen - 1) {
+    animStep++;                 // Move to the next frame
+  } else if (animOnce) {
+    animLen = 0;                // One round only, stop at the last frame
+    return;
   } else {
-    known = false;  // Not one of the four cards, no action
+    animStep = 0;               // Loop back to the first frame
   }
-
-  // Drive motors only for known cards
-  if (known) {
-    delay(ACTION_TIME);  // Run for the full set duration
-    stopCar();           // Stop when time is up
-  }
+  showFace(animSeq[animStep]);
 }
 
-// ===== Dot matrix display =====
-// Only refresh the display when the expression changes
-// Writing the display needs over 20 bytes of software I2C; frequent calls slow the main loop
-void showFace(int face) {
-  if (face == curFace) return;  // Expression unchanged
-  curFace = face;               // Record the current expression
-
-  if (face == FACE_EYES) {
-    matrix_display(eyes);   // Standby
-  } else {
-    matrix_display(smile);  // Smiley
-  }
+// Show one expression frame; skip if unchanged, software I2C is slow so avoid redundant writes
+void showFace(int faceId) {
+  if (faceId == curFace) return;  // Expression unchanged
+  curFace = faceId;               // Record the current expression
+  matrix_display((unsigned char*)FACE_TABLE[faceId]);
 }
 
-// Write the 16-byte font bitmap into the dot matrix display buffer
+// Write the 16-byte bitmap into the dot matrix display buffer
 // Sequence: write data command -> start address -> send 16 bytes -> turn display on
 void matrix_display(unsigned char matrix_value[]) {
-  // 0x40: write data mode, auto-increment address
   IIC_start();
-  IIC_send(0x40);
+  IIC_send(0x40);  // Write data mode, auto-increment address
   IIC_end();
 
-  // 0xC0: start address 0
   IIC_start();
-  IIC_send(0xC0);
-
-  // Write 16 columns consecutively
+  IIC_send(0xC0);  // Start address 0
   for (int i = 0; i < 16; i++) {
-    IIC_send(matrix_value[i]);
+    IIC_send(matrix_value[i]);  // Write 16 columns consecutively
   }
   IIC_end();
 
-  // 0x8A: display on
   IIC_start();
-  IIC_send(0x8A);
+  IIC_send(0x8A);  // Display on
   IIC_end();
 }
 
@@ -231,18 +248,14 @@ void IIC_send(unsigned char send_data) {
   for (int i = 0; i < 8; i++) {
     digitalWrite(CLK_Pin, LOW);  // Pull clock LOW to prepare data
     delayMicroseconds(3);
-
-    // Send bit by bit starting from bit0
-    if (send_data & 0x01) {
+    if (send_data & 0x01) {      // Send bit by bit starting from bit0
       digitalWrite(DIN_Pin, HIGH);
     } else {
       digitalWrite(DIN_Pin, LOW);
     }
     delayMicroseconds(3);
-
     digitalWrite(CLK_Pin, HIGH); // Pull clock HIGH for the module to sample
     delayMicroseconds(3);
-
     send_data = send_data >> 1;  // Shift right to get the next bit
   }
 }
@@ -258,38 +271,3 @@ void IIC_end() {
   digitalWrite(DIN_Pin, HIGH);
   delayMicroseconds(3);
 }
-
-// ===== Motor driver =====
-// Channel A drives the left wheel, channel B drives the right wheel (channel A = left, channel B = right)
-// leftSpeed goes to channel A, rightSpeed goes to channel B
-// First limit to ±255, then take the absolute value for the duty cycle
-void driveMotors(int leftSpeed, int rightSpeed) {
-  leftSpeed  = constrain(leftSpeed,  -255, 255);  // Left wheel limit
-  rightSpeed = constrain(rightSpeed, -255, 255);  // Right wheel limit
-
-  // Channel B: right wheel
-  if (rightSpeed >= 0) {
-    digitalWrite(MOTOR_BIN, HIGH);     // Pull HIGH: forward rotation
-    ledcWrite(MOTOR_BEN, rightSpeed);  // Duty cycle = speed
-  } else {
-    digitalWrite(MOTOR_BIN, LOW);      // Pull LOW: reverse rotation
-    ledcWrite(MOTOR_BEN, -rightSpeed); // Take absolute value, direction set by direction pin
-  }
-
-  // Channel A: left wheel
-  if (leftSpeed >= 0) {
-    digitalWrite(MOTOR_AIN, HIGH);    // Pull HIGH: forward rotation
-    ledcWrite(MOTOR_AEN, leftSpeed);  // Duty cycle = speed
-  } else {
-    digitalWrite(MOTOR_AIN, LOW);     // Pull LOW: reverse rotation
-    ledcWrite(MOTOR_AEN, -leftSpeed); // Take absolute value of duty cycle
-  }
-}
-
-// Basic actions
-// Single speed parameter, same value for both wheels
-void goForward(int speed)  { driveMotors(speed, speed); }    // Forward: both wheels forward at the same speed
-void goBackward(int speed) { driveMotors(-speed, -speed); }  // Backward: both wheels reverse at the same speed
-void spinLeft(int speed)   { driveMotors(-speed, speed); }   // Turn left: spin in place
-void spinRight(int speed)  { driveMotors(speed, -speed); }   // Turn right: spin in place
-void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle to zero

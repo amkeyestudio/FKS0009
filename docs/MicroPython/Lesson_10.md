@@ -1,4 +1,4 @@
-### AI Vision Module Experiment 1: Color Tracking and Grabbing
+### Lesson 10: AI Vision Module - Color Tracking and Grabbing
 
 - **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
 
@@ -6,11 +6,11 @@
 
 From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the controller to process — it is a small computer in its own right, doing the recognition inside the module and returning a single word to the Shell: RED or YELLOW. This lesson lets the car sort blocks by color.
 
-##### **1.1 Expected Behavior:**
+##### **10.1 Expected Behavior:**
 
 ![](media/A17.gif)
 
-##### **1.2 Test Code:**
+##### **10.2 Test Code:**
 
 ```python
 import time
@@ -159,13 +159,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **1.3 Flowchart:**
+##### **10.3 Flowchart:**
 
 Once a color is recognized the eight steps run in sequence, five on the way out and three on the way back:
 
 ![](media/color_pick_flow.png)
 
-##### **1.4 Code Explanation:**
+##### **10.4 Code Explanation:**
 
 **(1) Three durations decide how far and how far around**
 
@@ -269,9 +269,9 @@ while True:
 
 Each pass calls `cam.read()` for the new frame and `cam.color()` for the result, accepting only red and yellow. `clearColor()` before the action is essential: the module keeps the previous result, so without clearing it the car repeats the same task after the ball is gone. During the two or three seconds of motion the module keeps sending frames, so `cam.flush()` discards the backlog — otherwise the first reading after the action is stale. A second `clearColor()` and a 2 s cool-down give the operator time to remove or replace the block.
 
-#### **1.5 Troubleshooting:**
+#### **10.5 Troubleshooting:**
 
-##### **1.5.1 Experiment: Color Tracking and Grabbing**
+##### **10.5.1 Experiment: Color Tracking and Grabbing**
 
 (1) If the Shell below Thonny never shows a recognition result, or `AiCam` raises an error on initialization and no data arrives, do not start editing the code — check first that the TinyVision AI vision camera's TX goes to IO18 and its RX to IO17, that the two wires are crossed, and that the baud rate is 9600. A module that never replies and reports `OSError: [Errno 19] ENODEV` is usually a loose or reversed wire; an `OSError` saying the pin is in use means IO18/IO17 are used elsewhere, so remove that and **Run/Save to the board** again.
 
