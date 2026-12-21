@@ -421,8 +421,6 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 
 - ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 
-- ⚠️**Note**: the ESP32Servo library calls `ESP32PWM::allocateTimer(0)` to give the servo its own timer, avoiding a conflict with the motor PWM.
-
 **Experiment 1:**
 
 ![](media/HC-SR04.png)

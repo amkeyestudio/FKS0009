@@ -161,7 +161,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step41_control_camera_done.jpg)
 
-- Installed here, everything for Lessons 1–8 is ready to run. The AI-vision experiments in Lesson 9 need the optional camera add-on, so do the wiring first; then follow the corresponding steps at the end.
+- Installed here, everything for Lessons 1–8 is ready to run. The TinyVision AI vision camera comes standard in the kit and is used in the Lesson 9 AI-vision experiments, so do the wiring first; then follow the corresponding steps at the end.
 
 ## 2.3 Wiring Notes
 
