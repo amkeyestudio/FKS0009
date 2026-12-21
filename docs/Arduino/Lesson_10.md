@@ -1,12 +1,12 @@
 ### Lesson 10: AI Vision Module - Color Tracking and Grabbing
 
-- **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
-
 ![](media/intro_17.jpg)
 
 From this lesson on, the car can see colors. The TinyVision AI vision camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right, recognition is finished inside the module, and what comes back over serial is a short fixed-format string such as `COLOR:RED`. This lesson lets the car sort blocks by color.
 
 #### **10.1 Expected Behavior:**
+
+- **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
 
 Set a red and a yellow block about 10–15 cm in front of the car on a flat surface, with the lens facing down (Mounting A). After power-on the pan-tilt levels off; the car approaches a red block and pushes it left, a yellow block and pushes it right. A correct run ends with each block on its own side. The GIF below shows one successful pass.
 

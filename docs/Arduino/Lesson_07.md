@@ -42,14 +42,9 @@ Bits are told apart by pulse spacing: 560 µs of high is a 0, 1690 µs of high i
 
 #### **7.4 Experiment 1: IR Receiving**
 
-
-
 The remotes for the TV, the air conditioner and toys all use infrared: press a key and what leaves the remote is a stream of invisible light blinking 38,000 times a second — your eye sees nothing, the receiver turns the flicker into 0s and 1s. This lesson drives nothing yet; it only teaches the car to understand the remote and print the key value to the serial port.
 
-
-
 ##### **7.4.1 Expected Behavior:**
-
 
 After power-on, the serial port prints:
 
@@ -76,7 +71,6 @@ Protocol: NEC   Key code: 70 (0x46)   Up
 ```
 
 ![](media/C_10.png)
-
 
 ##### **7.4.2 Test Code:**
 
@@ -144,17 +138,13 @@ const char* keyName(uint8_t cmd) {
 }
 ```
 
-
 ##### **7.4.3 Flowchart:**
-
 
 Receiving and decoding are two different jobs: `IrReceiver.decode()` turns the light signal back into a frame of data, and only `decodedIRData` holds fields such as the protocol, the key code and whether it was a long press.
 
 ![](media/ir_decode_flow.png)
 
-
 ##### **7.4.4 Code Explanation:**
-
 
 **(1) Key codes belong to this remote**
 
@@ -223,19 +213,13 @@ const char* keyName(uint8_t cmd) {
 
 Returning `const char*` returns the address of a string literal, not a copy; `switch` maps one code to one name. `default` returns an empty string so unknown codes print nothing instead of garbage or a crash.
 
-
 #### **7.5 Experiment 2: IR Remote Control Car**
-
-
 
 ![](media/intro_11.jpg)
 
 Give the car a remote: press a direction key and it moves, release and it stops. Infrared is one-way, so a 1.5 s watchdog keeps watch — every valid key restarts the timer, and if no new command arrives before it runs out the car stops by itself. This lesson hooks the four direction keys up to four actions.
 
-
-
 ##### **7.5.1 Expected Behavior:**
-
 
 After power-on the serial port prints the startup message for the IR remote control car. Pressing a direction key prints:
 
@@ -252,7 +236,6 @@ About 1.5 s after you release the key, the car stops by itself (nothing more is 
 ![](media/A11.gif)
 
 ![](media/C_11.png)
-
 
 ##### **7.5.2 Test Code:**
 
@@ -388,17 +371,13 @@ void spinRight(int speed)  { driveMotors(speed, -speed); }   // Turn right: left
 void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle set to zero
 ```
 
-
 ##### **7.5.3 Flowchart:**
-
 
 The main loop does two independent things: handle a signal if there is one, and check the timeout if there isn't. Neither blocks the other, so waiting for a key never freezes the car's response:
 
 ![](media/ir_car_flow.png)
 
-
 ##### **7.5.4 Code Explanation:**
-
 
 **(1) Two independent ifs in loop()**
 
@@ -452,7 +431,6 @@ unsigned long lastKeyTime = 0;  // Timestamp of the last valid key press
 ```
 
 `millis()` returns milliseconds since power-on as an `unsigned long`; using `int` would overflow negative after about 24 days. Infrared is one-way — a released remote, dead batteries, walking out of range and bright-light interference all look identical on the car: no more frames. 1.5 s balances a delay you can feel against how far the car can run. Holding a direction key also relies on it: each 108 ms frame resets the timer, so it never reaches 1500 ms.
-
 
 #### **7.6 Parameters:**
 

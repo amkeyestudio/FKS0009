@@ -22,14 +22,9 @@ Parts used in this lesson:
 
 #### **1.3 Experiment 1: 8×16 Dot Matrix Expression Display**
 
-
-
 From a distance it is a picture; up close, nothing but dots. The 8×16 panel on the front of the car is how it talks to you — a heart when it sets off, an exclamation mark when something gets in its way, a smiley when it scores. Lesson 1 leaves the motors and sensors alone and simply brings that face to life.
 
-
-
 ##### **1.3.1 Expected Behavior:**
-
 
 After power-on the panel clears first, then loops through the following rhythm:
 
@@ -40,7 +35,6 @@ After power-on the panel clears first, then loops through the following rhythm:
 If the heart and smiley light up clearly and the scrolling is continuous with no missing columns, the wiring and the font bitmaps are both correct.
 
 ![](media/A1.gif)
-
 
 ##### **1.3.2 Test Code:**
 
@@ -162,17 +156,13 @@ void IIC_end() {
 }
 ```
 
-
 ##### **1.3.3 Flowchart:**
-
 
 Sending one frame takes four steps: first tell the chip **to write data**, then set the starting point at column 0, then send the 16 bytes in a row, and finally turn the display on.
 
 ![](media/matrix_flow.png)
 
-
 ##### **1.3.4 Code Explanation:**
-
 
 **(1) Font bitmaps: one byte per column, bit0 at the top**
 
@@ -274,21 +264,15 @@ void matrix_display(unsigned char matrix_value[]) {
 
 Three start/send/stop groups are three commands: `0x40` selects data-write mode with auto-increment, `0xC0` sets the write pointer to column 0, and `0x8A` turns the display on with a brightness level. The 16 bytes must follow `0xC0` in one continuous transfer; inserting another `IIC_start()` midway leaves only the first column lit. One frame is 19 bytes (about 1.4 ms), far below the eye's resolution, so the whole panel appears to light at once. `setup()` sends 16 zeros first to clear random power-on contents.
 
-
 #### **1.4 Experiment 2: Wi-Fi Dot Matrix Message Display**
-
-
 
 ![](media/intro_12.jpg)
 
 Back in Experiment 1 the dot matrix could only loop through a few patterns baked into the code. Now turn it into a message board: connect your phone to the same Wi-Fi as the car, open the board's address in a browser, type a sentence, tap send — and the words roll across the dots.
 
-
-
 ##### **1.4.1 Expected Behavior:**
 
-
-After power-on the serial port prints: `Dot matrix display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
+After power-on the serial port prints: `dot matrix display ready, open on your phone: http://172.20.10.4` (the actual IP is whatever is printed)
 
 With the car and the phone on the same Wi-Fi, enter that IP address in the phone browser to open the control page.
 
@@ -296,7 +280,7 @@ With the car and the phone on the same Wi-Fi, enter that IP address in the phone
 
 With the phone on the same Wi-Fi and that address opened in a browser, a dark page appears: an input box, a **Send to Dot Matrix** button and two lines of instructions below.
 
-| Input | Dot matrix behavior |
+| Input | dot matrix behavior |
 | --- | --- |
 | `HI` | Centered and held still |
 | `LOVE` | Scrolls right to left, then leaves 16 blank columns before looping |
@@ -306,7 +290,6 @@ With the phone on the same Wi-Fi and that address opened in a browser, a dark pa
 **Screenshot of the web page:**
 
 ![](media/A12-1.jpg)
-
 
 ##### **1.4.2 Test Code:**
 
@@ -318,7 +301,6 @@ Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (t
 
 **This project has two files**: `WiFi_DotMatrix.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
 :::
-
 
 ```cpp
 #include <WiFi.h>
@@ -587,14 +569,11 @@ void IIC_end() {
 
 ##### **1.4.3 Flowchart:**
 
-
 From tapping **Send** on the phone to seeing the message light up on the dot matrix, the signal passes through four stages:
 
 ![](media/wifi_matrix_flow.png)
 
-
 ##### **1.4.4 Code Explanation:**
-
 
 **(1) Font: five columns per character, uppercase only**
 
@@ -699,9 +678,7 @@ uint8_t getColumn(int idx) {
 
 A frame needs only 16 columns, so there is no need to build the whole sentence in memory: divide the global index by 6 to get the character and take the remainder for the column inside it. Both operations must appear together — using only one garbles the text. Column 5 is the gap and past-the-end indices return 0 (off). `renderStatic()` and `renderFrame()` merely assemble 16 columns for `matrix_display()`, explained in Experiment 1.
 
-
 #### **1.5 Font Bitmap Tool:**
-
 
 - The 16 bytes in `heart[]` and `smile[]` were not calculated — they were clicked together in an online tool at [dotmatrixtool.com](http://dotmatrixtool.com/).
 - The middle is a 16×16 grid; under it are the `Generate` and `Clear` buttons, then a row of four drop-down boxes: `Width`, `Height`, `Byte Order` and `Endian`.
@@ -722,7 +699,6 @@ Two spots that commonly trip people up:
 
 > The output generated in the third figure is exactly where `smile[]` in the code came from — use it to check your answer.
 
-
 #### **1.6 Parameters:**
 
 | Item | Parameter |
@@ -738,7 +714,7 @@ Two spots that commonly trip people up:
 
 The dot matrix only needs two signal lines plus power:
 
-| Dot matrix pin | Controller GPIO |
+| dot matrix pin | Controller GPIO |
 | --- | :---: |
 | CLK | IO9 |
 | DIN | IO8 |

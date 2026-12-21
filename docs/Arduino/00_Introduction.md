@@ -75,7 +75,6 @@ Open the IDE and take a tour of the window first. The 2.x layout is fixed: a row
 | 15 | Code editor | Where you write code; an error puts a red cross in front of the line number |
 | 16 | Output panel | Compilation and upload messages appear here; the Serial Monitor opens here too |
 
-
 ## 4.3 Board configuration
 
 ### 4.3.1 Installing the CH34x driver
@@ -91,7 +90,7 @@ A freshly installed Arduino IDE only knows AVR boards, and **Tools → Board** w
 1. Open **File → Preferences**, paste one of the two URLs below into **Additional boards manager URLs** (if one doesn't work, use the other), and click **OK**:
 
    `https://espressif.github.io/arduino-esp32/package_esp32_index.json`
-   
+
    `https://raw.githubusercontent.com/espressif/arduino-esp32/gh-pages/package_esp32_index.json`
 
    ![](media/a31.png)
@@ -103,7 +102,6 @@ A freshly installed Arduino IDE only knows AVR boards, and **Tools → Board** w
 3. Type `esp32` in the search box, find `esp32 by Espressif Systems`, select version **3.2.0**, and click **INSTALL**. This is the version the tutorials were tested with; if you already have a different version and uploads fail, remove it and install 3.2.0. The download progress shows in the output panel; if it breaks off, just click again.
 
    ![](media/a33.png)
-
 
 4. Once installed the button turns to **REMOVE** and the version reads 3.2.0 — that means it worked.
 
@@ -136,7 +134,7 @@ Go to **File → New** and paste the following sketch in its entirety. It prints
 ```cpp
 /*
   keyestudio 
-  Print “Hello Keyestudio!”
+  Print "Hello Keyestudio!"
   http://www.keyestudio.com
 */
 void setup() {  
@@ -189,7 +187,7 @@ The course uses the following third-party libraries, all provided in the resourc
 | --- | --- | --- |
 | `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Lessons 3, 5, 6, 8, 9 |
 | `IRremote.zip` | Infrared (IR) receive and decode | Lesson 7 |
-| `PCF8574_library-master.zip` | I/O expansion, used for line tracking, etc. | Lessons 4, 8 |
+| `PCF8574_library-master.zip` | I/O expansion, used for line-tracking, etc. | Lessons 4, 8 |
 
 ### 4.4.3 How to install
 

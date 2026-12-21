@@ -260,7 +260,7 @@ Experiment 2 goes around obstacles; this lesson does the opposite and makes it a
 
 Four gestures made in front of the car produce four kinds of feedback:
 
-| Hand movement | Distance reading | Car behavior | Dot matrix |
+| Hand movement | Distance reading | Car behavior | dot matrix |
 | --- | --- | --- | --- |
 | Hold at 30–50 cm | 30–50 | Follow forward | Heart |
 | Hold at 10–30 cm | 10–30 | Stop | Smiley |
@@ -398,8 +398,8 @@ Ten readings per second mean a target approaching at 1 m/s moves only 10 cm betw
 | Trig / Echo | IO13 / IO12 |
 | Trigger pulse | 10 µs |
 | Range | 2–300 cm, out of range returns 0 |
-| Pan-tilt servo | IO42, 50 Hz, 500–2500 µs for 0–180° |
-| Dot matrix | CLK = IO9, DIN = IO8 |
+| pan-tilt servo | IO42, 50 Hz, 500–2500 µs for 0–180° |
+| dot matrix | CLK = IO9, DIN = IO8 |
 
 #### **3.8 Wiring:**
 
@@ -414,13 +414,14 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 
 | Module | Pin | Controller GPIO |
 | --- | --- | :---: |
-| Pan-tilt servo (Exp. 2) | Signal | IO42 |
+| pan-tilt servo (Exp. 2) | Signal | IO42 |
 | Left motor (channel A, AIN/AEN) | Direction / speed | IO38 / IO21 |
 | Right motor (channel B, BIN/BEN) | Direction / speed | IO40 / IO41 |
-| Dot matrix | CLK / DIN | IO9 / IO8 |
+| dot matrix | CLK / DIN | IO9 / IO8 |
 
 - ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 
+- ⚠️**Note**: the ESP32Servo library calls `ESP32PWM::allocateTimer(0)` to give the servo its own timer, avoiding a conflict with the motor PWM.
 
 **Experiment 1:**
 

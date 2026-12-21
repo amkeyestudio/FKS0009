@@ -1,12 +1,12 @@
 ### Lesson 12: AI Vision Module - Face Following
 
-- **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
-
 ![](media/intro_19.jpg)
 
 Stand in front of the car and it turns to look at you; step left and it turns left; walk away and it comes after you. Lesson 5 followed with ultrasound, which only knew the distance; with a camera it also knows which side of the frame you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
 #### **12.1 Expected Behavior:**
+
+- **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
 
 Stand about 30–50 cm in front of the car with the lens facing you (Mounting B) and wait for the dot matrix to settle. The car turns toward your face and follows when you step sideways; cover your face briefly and it keeps its heading for 300 ms before stopping. Success means it tracks you without jerking and stops when you leave. The GIF below shows a typical run.
 
@@ -361,7 +361,7 @@ Face coordinates jitter by about +/-3 pixels even when the person stands still; 
 
 Positive `err` means the person is to the right and the nose is left, so speeding up the left wheel and slowing the right turns back. `TURN_MAX 80` leaves margin under the base speed of 100 — at 100 a correction would reverse a wheel — so the car curves rather than pivoting on the spot. `int()` truncates toward zero and slightly weakens the correction; raise `KP` instead of relying on rounding.
 
-**(5) 50 Hz, and the difference from line tracking**
+**(5) 50 Hz, and the difference from line-tracking**
 
 ```cpp
   delay(20);  // 20 ms per cycle

@@ -1,16 +1,12 @@
 ### Lesson 11: AI Vision Module - Camera Line Tracking
 
-- **Mounting A:** the lens points down at the ground, same as Lesson 10.
-
-
-
 ![](media/intro_18.jpg)
 
 In Lesson 4 the car followed a line with five infrared sensors pressed to the floor. Now lift the eyes: a camera aimed at the ground sees the line further ahead than a ground-hugging probe can, so the car can start steering before it is on top of the line. This lesson keeps the line steady by working from the offset the camera reports.
 
-
-
 #### **11.1 Expected Behavior:**
+
+- **Mounting A:** the lens points down at the ground, same as Lesson 10.
 
 Lay a black track on a light floor and set the car on it with the lens facing down (Mounting A). After a few seconds the car follows the line through gentle curves and recovers when it briefly loses the line; a 0.6 s search that finds nothing ends in a stop and a sad face. Success means one full lap without leaving the track. The GIF below shows a typical run.
 
@@ -22,8 +18,7 @@ Tune in this order:
 2. **Then add KD.** The code starts at `KD = 0.6`; adjust from there and watch whether the weaving settles. Too much KD makes the car shake — each correction is too violent, like a twitch.
 3. **Tune speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs off at bends, the speed has exceeded what the field of view can cover — back it off.
 
-Camera line tracking is far more sensitive to light than infrared. Floor reflections and shadow edges can both be mistaken for a line. Test under even incandescent light or natural daylight, not beside a window with strong glare.
-
+Camera line-tracking is far more sensitive to light than infrared. Floor reflections and shadow edges can both be mistaken for a line. Test under even incandescent light or natural daylight, not beside a window with strong glare.
 
 #### **11.2 Test Code:**
 
@@ -306,14 +301,11 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 
 #### **11.3 Flowchart:**
 
-
 Having a line and not having one are two completely different paths; which one you enter is decided by the **valid flag**:
 
 ![](media/camera_line_flow.png)
 
-
 #### **11.4 Code Explanation:**
-
 
 **(1) offset has a value even when it is not trustworthy**
 

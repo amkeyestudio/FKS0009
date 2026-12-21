@@ -26,18 +26,13 @@ A servo is a closed-loop positioning device rather than a plain motor: give it a
 
 ##### **5.3.1 PWM input**
 
-The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel.
+The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel. Equivalently, 1 ms gives 45° and 2 ms gives 135°.
 
 #### **5.4 Experiment 1: Servo Control**
 
-
-
 In the obstacle-avoidance lesson the car turned its head left and right to take a look — that turn was the work of this small servo, with the ultrasonic module mounted on a pan-tilt bracket so the sensor sweeps along with it. This lesson sweeps it on its own from 0° to 180° and back, so you can see how the angle matches the pulse width.
 
-
-
 ##### **5.4.1 Expected Behavior:**
-
 
 | Stage | Behavior |
 | --- | --- |
@@ -48,7 +43,6 @@ In the obstacle-avoidance lesson the car turned its head left and right to take 
 | Loop | Repeats continuously |
 
 ![](media/A8.gif)
-
 
 ##### **5.4.2 Test Code:**
 
@@ -96,9 +90,7 @@ void loop() {
 }
 ```
 
-
 ##### **5.4.3 Code Explanation:**
-
 
 **(1) Reserve four timers for the servo library**
 
@@ -146,19 +138,13 @@ ESP32 PWM comes from hardware timers. `allocateTimer()` reserves them before `at
 
 A direct `write(180)` makes the servo rush to the target and the pan, loaded with the ultrasonic sensor, shakes the bracket. One degree per step with 15 ms between commands takes about 2.7 s and looks steady. Below 10 ms the servo cannot keep up and judders — the delay changes how often you command it, not the motor's real speed. The half-second pauses at each end let the last step finish and the shaking settle; the return sweep is symmetric.
 
-
 #### **5.5 Experiment 2: Wi-Fi Connection and Remote Control**
-
-
 
 ![](media/intro_13.jpg)
 
 The web page in Lesson 1 could only push text onto the dot matrix. This time the page reaches out and actually moves hardware: three buttons on the phone turn the pan-tilt, a fourth takes a distance reading, and the value comes straight back to the page — no more squinting at the serial port. The car never drives in this lesson; only the pan-tilt and the ultrasonic module obey the page.
 
-
-
 ##### **5.5.1 Expected Behavior:**
-
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
 
@@ -170,9 +156,9 @@ With that address opened on the phone, the page shows:
 
 | Action | Result |
 | --- | --- |
-| Tap **Left 180°** | Pan-tilt turns left and the angle on the page becomes 180 |
-| Tap **Center 90°** | Pan-tilt returns to straight ahead |
-| Tap **Right 0°** | Pan-tilt turns right |
+| Tap **Left 180°** | pan-tilt turns left and the angle on the page becomes 180 |
+| Tap **Center 90°** | pan-tilt returns to straight ahead |
+| Tap **Right 0°** | pan-tilt turns right |
 | Tap **Measure distance** | The value changes from `--` to the current distance (cm) |
 
 ![](media/A13.gif)
@@ -180,7 +166,6 @@ With that address opened on the phone, the page shows:
 **Screenshot of the web page:**
 
 ![](media/A13-1.jpg)
-
 
 ##### **5.5.2 Test Code:**
 
@@ -192,8 +177,6 @@ Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (t
 
 **This project has two files**: `WiFi_Connection.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
 :::
-
-
 
 ```cpp
 #include <WiFi.h>
@@ -298,14 +281,11 @@ int getDistance() {
 
 ##### **5.5.3 Flowchart:**
 
-
 When a web request comes in, `server.handleClient()` looks up the matching callback by URL, runs it and returns:
 
 ![](media/wifi_web_flow.png)
 
-
 ##### **5.5.4 Code Explanation:**
-
 
 **(1) Home page: serve from Flash and declare the charset**
 
@@ -358,7 +338,6 @@ void loop() {
 ```
 
 This line listens on port 80, looks up the route and calls the callback. It must run every iteration: adding `delay(1000)` would freeze the page for a second. Lesson 8 adds motor control and state machines around it, but `handleClient()` always comes first.
-
 
 #### **5.6 Parameters:**
 

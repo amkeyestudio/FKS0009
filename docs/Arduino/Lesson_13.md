@@ -1,16 +1,12 @@
 ### Lesson 13: AI Vision Module - QR Code Expression Cards
 
-- **Mounting B:** the lens faces forward, same as Lesson 12. This lesson uses no pan-tilt servo or motors — only the vision module and the dot matrix.
-
-
-
 ![](media/intro_20.jpg)
 
 Wave a card printed with a QR code in front of the car and the dot matrix immediately shows a face: HAPPY gives a smiley, LOVE gives heart eyes, SAD gives a sad face. Five of the six cards show a still expression; the sixth, PARTY, runs a changing animation like a celebration. The car does not move in this lesson — the vision module reads the card and the dot matrix shows the face.
 
-
-
 #### **13.1 Expected Behavior:**
+
+- **Mounting B:** the lens faces forward, same as Lesson 12. This lesson uses no pan-tilt servo or motors — only the vision module and the dot matrix.
 
 This lesson needs six expression cards: print the six below and cut them out (leave a white margin all round, do not cut into the code), then hold them about 10-25 cm in front of the camera.
 

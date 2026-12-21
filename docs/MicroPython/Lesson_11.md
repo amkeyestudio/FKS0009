@@ -1,12 +1,12 @@
 ### Lesson 11: AI Vision Module - Camera Line Tracking
 
-- **Mounting A:** the lens points down at the ground, same as Lesson 10.
-
 ![](media/intro_18.jpg)
 
 Lesson 4 followed the line with five infrared probes mounted close to the ground; here the eyes are lifted — a camera aimed at the ground sees the line a dozen centimetres ahead, further than probes mounted down low, so the car can start steering earlier. This lesson keeps the line steady by working from the offset the camera reports.
 
-##### **11.1 Expected Behavior:**
+#### **11.1 Expected Behavior:**
+
+- **Mounting A:** the lens points down at the ground, same as Lesson 10.
 
 ![](media/A18.gif)
 
@@ -16,9 +16,9 @@ Tune in this order:
 2. **Then add KD.** The code starts at `KD = 0.6`; adjust from there and watch whether the weaving settles. Too much KD and the car shakes — every correction is too violent, like a twitch.
 3. **Tune the speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs wide in the curves, the speed exceeds what the field of view can cover, so bring it back.
 
-Camera line tracking is far more sensitive to light than infrared. Reflections off the floor and the edges of shadows can all be taken for the line. Test under even incandescent light or daylight, and do not run it next to a window with strong reflections.
+Camera line-tracking is far more sensitive to light than infrared. Reflections off the floor and the edges of shadows can all be taken for the line. Test under even incandescent light or daylight, and do not run it next to a window with strong reflections.
 
-##### **11.2 Test Code:**
+#### **11.2 Test Code:**
 
 ```python
 import time
@@ -159,13 +159,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **11.3 Flowchart:**
+#### **11.3 Flowchart:**
 
 Having a line and having lost it are two completely different paths, and **the valid flag** decides which one is taken:
 
 ![](media/camera_line_flow.png)
 
-##### **11.4 Code Explanation:**
+#### **11.4 Code Explanation:**
 
 **(1) offset has a value even when it is not trustworthy**
 

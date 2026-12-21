@@ -6,7 +6,6 @@
 
 Until now the car has felt its way with sound. From here it truly sees. The TinyVision AI vision camera on the pan-tilt has its own processor and returns a short fixed-format string instead of a picture — RED, LINE, FACE or QR. Four experiments, four superpowers: sort by color (Lesson 10), follow a line by sight (Lesson 11), chase a face (Lesson 12), and read QR task cards (Lesson 13).
 
-
 #### **9.2 Parts List:**
 
 Parts used in this lesson:
@@ -47,7 +46,6 @@ Lessons 12, 13 and 15 switch to Mounting B: the module stays on the pan-tilt and
 
 ![](media/B-3.png)
 
-
 #### **9.3 Principle:**
 
 ![](media/principle_09_vision.svg)
@@ -60,7 +58,6 @@ The controller does three things: pick a mode, send the command, parse the retur
 
 The module has four algorithms, one command each: `color` recognizes colors and returns `COLOR:RED`; `line` finds the black line and returns `LINE:offset,angle,valid`; `face` finds a face and returns `FACE:x,y`; `qr` reads a QR code and returns `QR:content`. Every reply is a fixed-format string that the controller splits on the colon. Color mode is the most direct: pixels are classified by color and the dominant one in the region is returned.
 
-
 #### **9.4 Parameters:**
 
 | Item | Parameter |
@@ -71,8 +68,7 @@ The module has four algorithms, one command each: `color` recognizes colors and 
 | Recognition modes | `color` / `line` / `face` / `qr` |
 | Reply format | `COLOR:color` / `LINE:offset,angle,valid` / `FACE:x,y` / `QR:content` |
 | Card contents | `FORWARD` / `BACKWARD` / `LEFT` / `RIGHT` |
-| Pan-tilt angle | 90° (fixed, does not take part in following) |
-
+| pan-tilt angle | 90° (fixed, does not take part in following) |
 
 #### **9.5 Wiring:**
 
@@ -89,8 +85,8 @@ In all four experiments of this lesson the module sits on the pan-tilt and turns
 | --- | :---: |
 | Left wheel AIN / AEN | IO38 / IO21 |
 | Right wheel BIN / BEN | IO40 / IO41 |
-| Dot matrix CLK / DIN | IO9 / IO8 |
-| Pan-tilt servo | IO42 |
+| dot matrix CLK / DIN | IO9 / IO8 |
+| pan-tilt servo | IO42 |
 | Gripper servo | IO11 |
 
 ```{toctree}

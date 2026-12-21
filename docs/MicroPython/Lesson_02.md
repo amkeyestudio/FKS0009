@@ -385,6 +385,7 @@ The loop calls `server.handle()` and then checks elapsed time with `ticks_diff()
 | Left motor (physical left wheel) | Channel A (AIN/AEN) | IO38 | IO21 |
 | Right motor (physical right wheel) | Channel B (BIN/BEN) | IO40 | IO41 |
 
+Experiment 2 uses no sensors — only the motors are connected; Wi-Fi is built into the chip.
 
 ![](media/Moter_8x16.png)
 

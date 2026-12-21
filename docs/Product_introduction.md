@@ -4,18 +4,18 @@
 
 ## 1.1 Introduction
 
-This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and an TinyVision AI vision camera for object grabbing, color tracking, camera-based line tracking, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 9 lessons (20 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
+This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and an TinyVision AI vision camera for object grabbing, color tracking, camera-based line-tracking, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 9 lessons (20 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
 
 The robot uses an Espressif ESP32-S3 as its main controller and a chassis with two tracks on the left and right. It can turn in place and handles obstacles and slopes more steadily than wheeled robots. An 8×16 dot matrix display on the front shows expressions and status, so you can tell which step the program is running without connecting to a computer. The motor driver board delivers 3A of current, plenty for the two track motors plus the servos on the pan-tilt and gripper, with headroom for extra modules.
 
-Assembly is simple: most parts are fixed with screws and standoffs, and the expansion board plugs directly onto the development board's header pins, so no soldering is needed. Following a few steps, you also walk through the basic concepts of line tracking, obstacle avoidance, ultrasonic ranging, motor driving, and wireless remote control. The first eight lessons build up the robot's functions one by one, and Lesson 9 connects the TinyVision AI vision camera.
+Assembly is simple: most parts are fixed with screws and standoffs, and the expansion board plugs directly onto the development board's header pins, so no soldering is needed. Following a few steps, you also walk through the basic concepts of line-tracking, obstacle avoidance, ultrasonic ranging, motor driving, and wireless remote control. The first eight lessons build up the robot's functions one by one, and Lesson 9 connects the TinyVision AI vision camera.
 
 ## 1.2 Features
 
 1. **Wireless development board**: The ESP32-S3 runs the control logic and has built-in Wi-Fi and BLE. Programs are uploaded and debugged over serial with a single USB cable, so no separate programmer is needed.
 2. **Tracked chassis**: Each track is driven by its own motor, allowing in-place turning. It handles obstacles and slopes more steadily than wheeled designs, has a low center of gravity, and is less likely to tip over.
 3. **Visible status**: The 8×16 dot matrix display shows expressions and direction icons directly, so you can tell which step the program is on without opening the serial monitor on a computer.
-4. **Sufficient sensing**: Ultrasonic ranging and infrared line tracking form the base; the TinyVision AI vision camera is added for advanced work, so the robot acts on whatever it detects.
+4. **Sufficient sensing**: Ultrasonic ranging and infrared line-tracking form the base; the TinyVision AI vision camera is added for advanced work, so the robot acts on whatever it detects.
 5. **Hands-on capable**: The pan-tilt servo turns the ultrasonic sensor and camera to scan, and the front gripper picks up objects, handling tasks such as color sorting and target transport.
 6. **Phone control**: Connect the phone and the robot to the same Wi-Fi network, then open a browser and enter the IP address to control it—no extra app or module required.
 7. **Two languages**: The same hardware comes with two tutorial tracks, Arduino (C/C++) and MicroPython; just pick the language you are more familiar with.
@@ -108,9 +108,9 @@ Here are the groups most often used in this kit, explained clearly:
 | Digital `io38` `io21` | IO38 / IO21 | Left motor (via expansion board channel A) |
 | Digital `io40` `io41` | IO40 / IO41 | Right motor (via expansion board channel B) |
 | Digital `io12` `io13` | IO12 / IO13 | Ultrasonic Echo / Trig |
-| Digital `io42` | IO42 | Pan-tilt servo signal |
+| Digital `io42` | IO42 | pan-tilt servo signal |
 | Digital `io11` | IO11 | Gripper servo signal |
-| Analog `io8/SDA` `io9/SCL` | IO8 / IO9 | Dot matrix DIN / CLK; line tracking also uses these two for I2C |
+| Analog `io8/SDA` `io9/SCL` | IO8 / IO9 | dot matrix DIN / CLK; line-tracking also uses these two for I2C |
 | Serial `TX` `RX` | IO17 / IO18 | TinyVision AI vision camera |
 | I2C `SCL` `SDA` `V` `G` | IO9 / IO8 | Line-tracking sensor (PCF8574, address 0x20), socket on the expansion board |
 

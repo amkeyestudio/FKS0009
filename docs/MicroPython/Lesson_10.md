@@ -1,16 +1,16 @@
 ### Lesson 10: AI Vision Module - Color Tracking and Grabbing
 
-- **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
-
 ![](media/intro_17.jpg)
 
 From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the controller to process — it is a small computer in its own right, doing the recognition inside the module and returning a single word to the Shell: RED or YELLOW. This lesson lets the car sort blocks by color.
 
-##### **10.1 Expected Behavior:**
+#### **10.1 Expected Behavior:**
+
+- **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
 
 ![](media/A17.gif)
 
-##### **10.2 Test Code:**
+#### **10.2 Test Code:**
 
 ```python
 import time
@@ -159,13 +159,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **10.3 Flowchart:**
+#### **10.3 Flowchart:**
 
 Once a color is recognized the eight steps run in sequence, five on the way out and three on the way back:
 
 ![](media/color_pick_flow.png)
 
-##### **10.4 Code Explanation:**
+#### **10.4 Code Explanation:**
 
 **(1) Three durations decide how far and how far around**
 

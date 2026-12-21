@@ -135,7 +135,7 @@ One car, a 3D-printed ball and a goal make a match — and if a friend has a car
 
 The Shell prints `Soccer car ready` and the matrix shows the two square eyes (standby).
 
-| Action | Dot matrix | Web page |
+| Action | dot matrix | Web page |
 | --- | --- | --- |
 | Press an arrow | Unchanged (standby eyes) | Car moves |
 | Press **Carry** | Unchanged | Gripper opens, ready to cup the ball |
@@ -480,7 +480,7 @@ while True:
 | Control signal | 50 Hz, 500–2500 µs |
 | Closed / open angle | 65° / 125° |
 | Score API | `/score` returns **score,state** |
-| Dot matrix | CLK = IO9, DIN = IO8 |
+| dot matrix | CLK = IO9, DIN = IO8 |
 
 #### **6.6 Wiring:**
 
@@ -498,7 +498,7 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 | --- | --- | :---: |
 | Left wheel AIN / AEN | direction / speed | IO38 / IO21 |
 | Right wheel BIN / BEN | direction / speed | IO40 / IO41 |
-| Dot matrix | CLK / DIN | IO9 / IO8 |
+| dot matrix | CLK / DIN | IO9 / IO8 |
 
 ![](media/7201.png)
 
@@ -509,8 +509,6 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 **Experiment 2:**
 
 ![](media/PRO16.png)
-
-
 
 #### **6.7 Troubleshooting:**
 

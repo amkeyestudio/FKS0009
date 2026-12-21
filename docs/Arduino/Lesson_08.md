@@ -4,7 +4,7 @@
 
 ![](media/lesson_intro_08.jpg)
 
-What happens when every skill so far goes into one car? Manual driving, line tracking, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
+What happens when every skill so far goes into one car? Manual driving, line-tracking, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
 
 #### **8.2 Parts List:**
 
@@ -22,13 +22,9 @@ Parts used in this lesson:
 
 #### **8.3 Experiment: Wi-Fi Multi-Function Car**
 
-
-Code from the earlier lessons comes together here in one sketch: manual remote control, line tracking, obstacle avoidance and following, four modes switched on the same web page, with the dot matrix changing expression to match and the pan-tilt and gripper always at your command. The longest program in the book — the hard part is getting the four modes to coexist.
-
-
+Code from the earlier lessons comes together here in one sketch: manual remote control, line-tracking, obstacle avoidance and following, four modes switched on the same web page, with the dot matrix changing expression to match and the pan-tilt and gripper always at your command. The longest program in the book — the hard part is getting the four modes to coexist.
 
 ##### **8.3.1 Expected Behavior:**
-
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
 
@@ -38,7 +34,7 @@ With the car and the phone on the same Wi-Fi, enter that IP address in the phone
 
 The phone page has four mode buttons at the top, with direction keys and pan-tilt and gripper controls below.
 
-| Mode | Dot matrix | Behavior |
+| Mode | dot matrix | Behavior |
 | --- | --- | --- |
 | Manual | Smiley | Drive with the direction keys; stops 1.5 s after release |
 | Line tracking | Screen off | Follows the line on its own; the page can still switch modes |
@@ -53,7 +49,6 @@ All four modes can be switched at any time. Every mode request calls `setMode()`
 
 ![](media/A15-1.jpg)
 
-
 ##### **8.3.2 Test Code:**
 
 :::{admonition} Note
@@ -64,7 +59,6 @@ Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board doe
 
 **This lesson's project has two files**: `WiFi_MultiFunction.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
 :::
-
 
 ```cpp
 #include <WiFi.h>
@@ -690,14 +684,11 @@ void loop() {
 
 ##### **8.3.3 Flowchart:**
 
-
 The main loop dispatches by mode; `carMode` decides which of the four is running:
 
 ![](media/multi_mode_flow.png)
 
-
 ##### **8.3.4 Code Explanation:**
-
 
 **(1) Take the pins back from hardware I2C before drawing**
 
@@ -830,8 +821,7 @@ void setMotor(int leftSpeed, int rightSpeed) {
 }
 ```
 
-`setMotor()` writes two PWM values and leaves the direction pins alone, so its arguments must be positive; direction is decided by the `forward()`, `back()`, `left()` and `right()` wrappers. `driveLine()` takes signed speeds and sets direction itself — line tracking needs one wheel reversed to pivot on the spot, so it must accept negatives. This is not leftover code: the two modes have different needs. Both take left wheel first, so check which function you are calling before editing.
-
+`setMotor()` writes two PWM values and leaves the direction pins alone, so its arguments must be positive; direction is decided by the `forward()`, `back()`, `left()` and `right()` wrappers. `driveLine()` takes signed speeds and sets direction itself — line-tracking needs one wheel reversed to pivot on the spot, so it must accept negatives. This is not leftover code: the two modes have different needs. Both take left wheel first, so check which function you are calling before editing.
 
 #### **8.4 Parameters:**
 
@@ -848,14 +838,14 @@ void setMotor(int leftSpeed, int rightSpeed) {
 | Left wheel motor | AIN / AEN | IO38 / IO21 |
 | Right wheel motor | BIN / BEN | IO40 / IO41 |
 | Ultrasonic | Trig / Echo | IO13 / IO12 |
-| Dot matrix | CLK / DIN | IO9 / IO8 |
+| dot matrix | CLK / DIN | IO9 / IO8 |
 | Line-tracking I2C | SCL / SDA | IO9 / IO8 |
-| Pan-tilt servo | Signal | IO42 |
+| pan-tilt servo | Signal | IO42 |
 | Gripper servo | Signal | IO11 |
 
 - ⚠️**Note**: The components in the wiring diagram are only there to show the connections; you do not need to take the ultrasonic module's housing apart.
 
-**IO8 / IO9 appear twice** and that is no typo: the dot matrix uses a **"fake I2C"** built from software-timed GPIO, while line tracking uses real hardware I2C. Both claim the same pin pair, and the code switches between them by time-division multiplexing.
+**IO8 / IO9 appear twice** and that is no typo: the dot matrix uses a **"fake I2C"** built from software-timed GPIO, while line-tracking uses real hardware I2C. Both claim the same pin pair, and the code switches between them by time-division multiplexing.
 
 ![](media/PRO15.png)
 

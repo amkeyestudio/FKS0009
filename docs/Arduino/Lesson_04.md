@@ -45,13 +45,9 @@ The further out the sensor that sees the line, the larger the deviation and the 
 
 #### **4.4 Experiment 1: Line-Tracking Sensor**
 
-
 Turn the Mini Tracked Tank V4.0 over and you'll find five small black blocks along the side that faces the ground, each hiding a pair of infrared tubes: one shines down, the other watches the light that bounces back — white reflects, black swallows it. No driving yet: just print the five channels to the serial port and watch black and white become 0s and 1s.
 
-
-
 ##### **4.4.1 Expected Behavior:**
-
 
 After power-on the Serial Monitor prints a line every 200 ms; the five numbers correspond to the five sensors from left to right:
 
@@ -65,7 +61,6 @@ A:1  B:1  C:1  D:1  E:1
 With the car on white paper all five read 0; with a finger or a piece of black tape under one sensor that position reads 1; with the whole row over a black line all five read 1.
 
 ![](media/C_06.png)
-
 
 ##### **4.4.2 Test Code:**
 
@@ -111,17 +106,13 @@ void loop() {
 }
 ```
 
-
 ##### **4.4.3 Flowchart:**
-
 
 The read takes only three steps, but bit order and inversion are the two easiest things to get wrong:
 
 ![](media/track_read_flow.png)
 
-
 ##### **4.4.4 Code Explanation:**
-
 
 **(1) The five channels are not in pin order**
 
@@ -165,16 +156,11 @@ PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must 
 
 `digitalReadAll()` fetches all eight pins in a single I2C transaction instead of five separate reads; P5-P7 are unused. An infrared pair over a black line reflects little light and the module outputs low, so 'line detected' reads as 0. Applying `!` makes 1 mean 'on the line' and keeps the rest of the logic readable.
 
-
 #### **4.5 Experiment 2: Line Tracking**
-
 
 Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go: it completes a lap on its own, quick on the straights, easing the inner wheel back into line through gentle curves, and pivoting in place at a right-angle corner. In Experiment 1 you only watched the five readings; now they actually drive the car, and even a lost line can be searched out.
 
-
-
 ##### **4.5.1 Expected Behavior:**
-
 
 This lesson's code does not print anything to the Serial Monitor while running (there is no `Serial.print` in `setup()` or `loop()`, so the 5 ms rhythm is left entirely to the motors); simply observe the car tracking the line.
 
@@ -187,7 +173,6 @@ This lesson's code does not print anything to the Serial Monitor while running (
 | Completely off the line | Stops after 1.5 s |
 
 ![](media/A7.gif)
-
 
 ##### **4.5.2 Test Code:**
 
@@ -356,17 +341,13 @@ void loop() {
 }
 ```
 
-
 ##### **4.5.3 Flowchart:**
-
 
 The five-bit `state` value is the fork in the road for the whole program — look at this diagram before reading the `switch`:
 
 ![](media/track_car_flow.png)
 
-
 ##### **4.5.4 Code Explanation:**
-
 
 **(1) driveMotors() has the opposite parameter order from lesson 2**
 
@@ -462,7 +443,6 @@ Three 'centered' states (middle only, three middle, all five) collapse into stra
 ```
 
 Seams, reflections and a lifting nose all cause momentary all-zero readings; stopping instantly makes the car stutter. It keeps turning in the remembered direction for 1.5 s and only stops if the line is really gone. Too short and normal curves count as 'lost'; too long and the car spins far away before giving up.
-
 
 #### **4.6 Parameters:**
 

@@ -1,18 +1,18 @@
 ### Lesson 12: AI Vision Module - Face Following
 
-- **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
-
 ![](media/intro_19.jpg)
 
 Stand in front of the car and it turns to look at you; walk to the left and it turns left; step away and it follows. Lesson 5 followed with ultrasound, which only knew the distance; with a camera we also know which side of the picture you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
-##### **12.1 Expected Behavior:**
+#### **12.1 Expected Behavior:**
+
+- **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
 
 -  **Note:** The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
 
 ![](media/A19.gif)
 
-##### **12.2 Test Code:**
+#### **12.2 Test Code:**
 
 ```python
 import time
@@ -122,13 +122,13 @@ while True:
 **⚠️Before uploading the code, upload `mini_tracked_tank_robot.py` and `aicam.py` to the `lib/` directory on the board** (see Section 5.5), otherwise importing the library raises `ImportError`.
 :::
 
-##### **12.3 Flowchart:**
+#### **12.3 Flowchart:**
 
 Calibrate 20 frames first after power-on, and only start following when calibration is done:
 
 ![](media/face_follow_flow.png)
 
-##### **12.4 Code Explanation:**
+#### **12.4 Code Explanation:**
 
 **(1) Do not stop instantly when the face is lost**
 
@@ -185,7 +185,7 @@ Face X has no standard range — some firmware uses 0-100, others 0-320 pixels �
 
 Face coordinates jitter by about +/-3 pixels even with a still person; `DEAD_ZONE = 8` absorbs that noise so the car does not keep nudging without moving. Positive `err` means the person is right of center and the nose is left, so adding to the left wheel and subtracting from the right turns back. `TURN_MAX = 80` leaves margin under the base speed of 100 — a larger correction reverses a wheel — so the car curves rather than pivots. `int()` truncates toward zero and slightly weakens the correction; raise `KP` rather than expecting rounding to help.
 
-**(4) 50 Hz, and the difference from line tracking**
+**(4) 50 Hz, and the difference from line-tracking**
 
 ```python
         time.sleep_ms(20)

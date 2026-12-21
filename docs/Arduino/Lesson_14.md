@@ -4,13 +4,13 @@
 
 The car does more than see colors and push blocks — it can sing. Hold your face up to the lens on power-up and it grins, sings Happy Birthday once, then switches to color recognition automatically. After that, a red card plays Jingle Bells, yellow plays Twinkle Twinkle Little Star, green plays a We Wish You a Merry Christmas, and blue plays Ode to Joy, all while the car spins and sways on the spot. Four colors, four songs, with a dot-matrix smile — like a little dog that sings and dances.
 
-#### **14.1 Expected Behavior：**
+#### **14.1 Expected Behavior:**
 
 - **Mounting B:** the lens faces forward, same as Lesson 12.
 
 On power-up, hold your face about 10–15 cm in front of the lens; the car sings Happy Birthday once, then automatically switches to color recognition. Then hold red, yellow, green and blue cards (or building blocks) up in turn — each color triggers one song:
 
-| Target | Mode | Song | Notes | Dot matrix |
+| Target | Mode | Song | Notes | dot matrix |
 | --- | --- | --- | :---: | --- |
 | Face | `face` | Happy Birthday | 25 | Smiley |
 | Red `RED` | `color` | Jingle Bells | 25 | Smiley |
@@ -22,7 +22,7 @@ The face triggers only once; after singing, the car switches permanently to colo
 
 ![](media/P14.gif)
 
-#### **14.2 Test Code：**
+#### **14.2 Test Code:**
 
 ```cpp
 #include "AiCam.h"  // Vision module driver
@@ -431,13 +431,13 @@ void stopCar()            { driveMotors(0, 0); }
 **This lesson's project has three files**: `Color_Buzzer.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
-#### **14.3 Flowchart：**
+#### **14.3 Flowchart:**
 
 On power-up it enters face mode; after detecting a face and singing Happy Birthday it switches to color mode. From then on each loop reads the color, and a new target color selects a song and starts the song-and-dance; when the song ends it clears the buffer and returns to idle:
 
 ![](media/color_buzzer_flow.svg)
 
-#### **14.4 Code Explanation：**
+#### **14.4 Code Explanation:**
 
 **(1) Face first, then switch to color**
 
@@ -540,7 +540,7 @@ void driveMotors(int leftSpeed, int rightSpeed) {
 
 `ledcWrite()` only accepts a duty cycle from 0 to 255, while direction comes from the high or low level of the direction pins (AIN/BIN). So the speed is first clamped with `constrain()` to ±255; forward uses the duty cycle directly, reverse uses its absolute value with the direction pin pulled low. `spinLeft(-speed, speed)` drives the left wheel back and the right wheel forward, spinning the car left on the spot; `spinRight()` is the opposite. Reversing the signs turns the car the other way.
 
-#### **14.5 Troubleshooting：**
+#### **14.5 Troubleshooting:**
 ##### **14.5.1 Experiment: Singing and Dancing Car**
 
 (1) **It keeps singing while the card is held still**: normally each song plays once. If it repeats, check whether the card is wobbling at the edge of the frame — a color that comes and goes keeps clearing `lastColor`. Hold the card steady and face the lens squarely.

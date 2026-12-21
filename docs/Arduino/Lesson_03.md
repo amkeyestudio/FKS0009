@@ -44,14 +44,9 @@ The module has separate transmitter and receiver transducers; after sending it m
 
 #### **3.4 Experiment 1: Ultrasonic Distance Measurement**
 
-
-
 A bat in a pitch-dark cave shouts and listens for the echo to tell whether a wall is ahead. An ultrasonic module does the same thing with a sound too high for human ears to hear: 40 kHz. This lesson does no judging and no obstacle avoidance — it simply reads the distance steadily and prints a line to the serial port every second.
 
-
-
 ##### **3.4.1 Expected Behavior:**
-
 
 With the Serial Monitor open (baud rate 115200), a distance value is printed once per second in the form **Distance: XX cm**:
 
@@ -59,7 +54,6 @@ With the Serial Monitor open (baud rate 115200), a distance value is printed onc
 - With a hand or a book moved in front of the car, the value follows the distance, falling as the object comes closer and rising as it moves away.
 
 ![](media/C_03.png)
-
 
 ##### **3.4.2 Test Code:**
 
@@ -111,9 +105,7 @@ void loop() {
 }
 ```
 
-
 ##### **3.4.3 Code Explanation:**
-
 
 **(1) A 10 microsecond high pulse is the trigger**
 
@@ -153,19 +145,13 @@ The module emits eight 40 kHz pulses when Trig stays high for at least 10 micros
 
 The module is specified for 2-300 cm; values outside that range (a phantom distance with no echo, or 0.5 cm against a wall) are not trustworthy, so the code reports 0. The avoidance program in Experiment 2 must exclude 0 before treating it as an obstacle, or an empty road will trigger avoidance.
 
-
 #### **3.5 Experiment 2: Ultrasonic Obstacle Avoidance**
-
-
 
 ![](media/intro_04.jpg)
 
 Ultrasound for eyes, a servo for a neck, motors for legs, and the dot matrix for a face — all four parts take the stage together for the first time: the car reads the road for itself and decides which way to go around. It follows a single line: anything within 15 cm ahead counts as an obstacle, so it stops, measures each side in turn, and heads toward whichever side is more open.
 
-
-
 ##### **3.5.1 Expected Behavior:**
-
 
 After power-on, the pan-tilt returns to center, the dot matrix displays a heart and the car drives straight; each round prints **Distance ahead: XX cm** to the serial port:
 
@@ -177,7 +163,6 @@ If the car steers around an obstacle in front instead of pushing against it, and
 ![](media/A4.gif)
 
 ![](media/C_04.png)
-
 
 ##### **3.5.2 Test Code:**
 
@@ -483,17 +468,13 @@ void IIC_end() {
 }
 ```
 
-
 ##### **3.5.3 Flowchart:**
-
 
 The main loop has a single chain of decisions: measure ahead first and keep going if there is room; if not, stop, look to each side, turn toward the wider one, then go back to measuring.
 
 ![](media/avoid_flow.png)
 
-
 ##### **3.5.4 Code Explanation:**
-
 
 **(1) The servo needs its own timer**
 
@@ -564,23 +545,17 @@ The body is identical to Experiment 1 — pull low, 10 microsecond pulse, `pulse
 
 Turn toward the larger reading at full speed 255; a tie falls to `else` (turn left), giving a definite behavior when both sides are blocked. With no encoder, the angle is estimated as speed multiplied by time: 500 ms at full speed is roughly 60-90 degrees. Low battery or a slippery floor reduces the angle; increase the time if the turn falls short.
 
-
 #### **3.6 Experiment 3: Ultrasonic Following**
-
-
 
 ![](media/intro_05.jpg)
 
 Experiment 2 goes around an obstacle; this lesson flips that and makes it actively follow a person. Hold a hand 30 to 50 cm in front and it comes after you; 10 to 30 cm it waits; under 10 cm it backs away; take the hand away and it stops with a question mark on the dot matrix.
 
-
-
 ##### **3.6.1 Expected Behavior:**
-
 
 Four gestures made in front of the car produce four kinds of feedback:
 
-| Hand movement | Distance reading | Car behavior | Dot matrix |
+| Hand movement | Distance reading | Car behavior | dot matrix |
 | --- | --- | --- | --- |
 | Held above 30 cm (up to 50) | >30–50 | Follows forward | Heart |
 | Held at 30 cm or closer (down to 10) | 10–30 | Stops | Smiley |
@@ -590,7 +565,6 @@ Four gestures made in front of the car produce four kinds of feedback:
 ![](media/A5.gif)
 
 If the car ignores your hand and shows a question mark instead of following, first check whether the two ultrasonic wires are swapped: with Trig and Echo reversed, the reading stays at 0 and the code treats it as an invalid reading and stops.
-
 
 ##### **3.6.2 Test Code:**
 
@@ -825,17 +799,13 @@ void IIC_end() {
 }
 ```
 
-
 ##### **3.6.3 Flowchart:**
-
 
 The main loop is a single chain of decisions, with one set of actions for each range:
 
 ![](media/follow_flow.png)
 
-
 ##### **3.6.4 Code Explanation:**
-
 
 **(1) Three thresholds define four zones**
 
@@ -909,7 +879,6 @@ Right 105 and left 150 is deliberate: straight backup would run until the target
 
 Ten readings per second mean a target approaching at 1 m/s moves only 10 cm between readings, less than the narrowest zone, so the stop zone cannot be skipped. At 300 ms or more, a fast approach jumps from 'follow' straight to 'too close' and the stop zone never engages.
 
-
 #### **3.7 Parameters:**
 
 | Item | Parameter |
@@ -918,8 +887,8 @@ Ten readings per second mean a target approaching at 1 m/s moves only 10 cm betw
 | Trig / Echo | IO13 / IO12 |
 | Trigger pulse | 10 µs |
 | Range | 2–300 cm, out of range returns 0 |
-| Pan-tilt servo | IO42, 50 Hz, 500–2500 µs for 0–180° |
-| Dot matrix | CLK = IO9, DIN = IO8 |
+| pan-tilt servo | IO42, 50 Hz, 500–2500 µs for 0–180° |
+| dot matrix | CLK = IO9, DIN = IO8 |
 
 #### **3.8 Wiring:**
 
@@ -934,10 +903,10 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 
 | Module | Pin | Controller GPIO |
 | --- | --- | :---: |
-| Pan-tilt servo (Exp. 2) | Signal | IO42 |
+| pan-tilt servo (Exp. 2) | Signal | IO42 |
 | Left motor (channel A, AIN/AEN) | Direction / speed | IO38 / IO21 |
 | Right motor (channel B, BIN/BEN) | Direction / speed | IO40 / IO41 |
-| Dot matrix | CLK / DIN | IO9 / IO8 |
+| dot matrix | CLK / DIN | IO9 / IO8 |
 
 - ⚠️**Note**: the components in the wiring diagrams only illustrate the connections; you do not need to open the ultrasonic module's housing.
 

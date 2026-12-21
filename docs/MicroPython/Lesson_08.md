@@ -4,7 +4,7 @@
 
 ![](media/lesson_intro_08.jpg)
 
-What happens when every skill so far goes into one car? Manual driving, line tracking, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
+What happens when every skill so far goes into one car? Manual driving, line-tracking, obstacle avoidance and follow-me — four modes, switchable from a single web page, with the matrix changing expressions and the pan-tilt and gripper adjustable on the fly. It is the longest program in the book and the most rewarding: getting four modes to coexist peacefully is the whole trick.
 
 #### **8.2 Parts List:**
 
@@ -22,7 +22,7 @@ Components used in this lesson:
 
 #### **8.3 Experiment: Wi-Fi Multi-Function Car**
 
-The code of the previous seven lessons is combined into one program here: manual remote control, line tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and gripper adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
+The code of the previous seven lessons is combined into one program here: manual remote control, line-tracking, obstacle avoidance and following, with the four modes switched from a single web page, the dot matrix changing expression along with them, and the pan-tilt and gripper adjustable at any time. The longest program in the book — the hard part is getting the four modes to coexist.
 
 ##### **8.3.1 Expected Behavior:**
 
@@ -32,7 +32,7 @@ The Shell prints:
 
 The phone page has four mode buttons along the top and the arrow, pan and gripper buttons below.
 
-| Mode | Dot matrix | Behavior |
+| Mode | dot matrix | Behavior |
 | --- | --- | --- |
 | Manual | Smiley | Drive with the arrows, stops 1.5 s after release |
 | Line following | Screen off | Follows the line by itself, modes can still be switched from the page |
@@ -572,7 +572,7 @@ Every loop starts with `server.handle()` and then runs exactly one of line, avoi
 | Left wheel motor | AIN / AEN | IO38 / IO21 |
 | Right wheel motor | BIN / BEN | IO40 / IO41 |
 | Ultrasonic | Trig / Echo | IO13 / IO12 |
-| Dot matrix | CLK / DIN | IO9 / IO8 |
+| dot matrix | CLK / DIN | IO9 / IO8 |
 | Line-tracking I2C | SCL / SDA | IO9 / IO8 |
 | Pan servo | Signal | IO42 |
 | Gripper servo | Signal | IO11 |

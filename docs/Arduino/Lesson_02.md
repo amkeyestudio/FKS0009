@@ -22,14 +22,9 @@ Parts used in this lesson:
 
 #### **2.3 Experiment 1: Motor Driving and Speed Control**
 
-
-
 Last lesson the car was still just a light-up ornament; this lesson it moves on its own for the first time. Speed is a signed number: positive runs forward, negative runs backward, zero stops; the program runs through four motions, and the last stretch ramps the duty cycle up and down so the car builds speed and eases to a stop.
 
-
-
 ##### **2.3.1 Expected Behavior:**
-
 
 After power-on the car stops with a smiley on the display, then enters the loop after 1 second and runs through:
 
@@ -49,7 +44,6 @@ The current action is printed to the serial port at the same time (115200). If t
 ![](media/A2.gif)
 
 ![](media/C_02.png)
-
 
 ##### **2.3.2 Test Code:**
 
@@ -295,17 +289,13 @@ void loop() {
 }
 ```
 
-
 ##### **2.3.3 Flowchart:**
-
 
 Speed is signed, so a single branch settles the direction pin and the duty cycle together:
 
 ![](media/motor_flow.png)
 
-
 ##### **2.3.4 Code Explanation:**
-
 
 **(1) driveMotors(): the sign sets direction, the absolute value sets PWM**
 
@@ -383,19 +373,13 @@ void spinLeft(int speed) {
 
 `duty` rises by 5 every 20 ms and reaches 255 in about a second; the deceleration loop just changes `+= 5` to `-= 5`. `duty % 20 == 0` makes the panel change frame only every 4 steps (duty goes up by 5 each time, so it hits 20 / 40 / 60 ...) — without it, 51 iterations would roll the 16 frames more than three times and look like flicker. The modulo scrolling was explained in lesson 1; here it is simply wrapped in a function.
 
-
 #### **2.4 Experiment 2: Wi-Fi Car Control**
-
-
 
 ![](media/intro_14.jpg)
 
 Use the phone as a remote — this time to drive the car. A direction pad on the page: hold a key and the car goes, release and it stops. Wi-Fi has no directionality, so it works through a wall or from behind the car; the price is a variable delay, so a 1.5 s stop-if-silent timer keeps the car safe: with no new command for 1.5 s, the car stops by itself.
 
-
-
 ##### **2.4.1 Expected Behavior:**
-
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
 
@@ -420,7 +404,6 @@ The phone page shows a direction pad; hold a button and the car keeps moving, re
 
 ![](media/A14-1.jpg)
 
-
 ##### **2.4.2 Test Code:**
 
 :::{admonition} Note
@@ -431,7 +414,6 @@ Two more conditions must hold at the same time: the Wi-Fi must be **2.4 GHz** (t
 
 **This project has two files**: `WiFi_Car_Control.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails.
 :::
-
 
 ```cpp
 #include <WiFi.h>
@@ -564,14 +546,11 @@ void stopCar()             { driveMotors(0, 0); }
 
 ##### **2.4.3 Flowchart:**
 
-
 Between a finger touching the screen and the wheels turning, the signal passes through three layers — browser, router and board:
 
 ![](media/wifi_car_flow.png)
 
-
 ##### **2.4.4 Code Explanation:**
-
 
 **(1) One endpoint for five actions**
 
@@ -623,7 +602,6 @@ void loop() {
 
 Two peer tasks: handle web requests, then check the timeout. When the phone leaves Wi-Fi range, locks or switches tabs, `fetch` stops sending and the car only observes 'no more `/cmd` requests'; after 1.5 s it stops, avoiding a run into a wall. A normal release sends `s` and stops immediately; only network failure waits the full 1.5 s, and that window is when collisions happen — do not test with the phone disconnected. On the page, `touch-action:none` disables long-press selection and scroll gestures so the buttons stay held.
 
-
 #### **2.5 Parameters:**
 
 | Item | Parameter |
@@ -639,6 +617,7 @@ Two peer tasks: handle web requests, then check the timeout. When the phone leav
 | Left motor (physical left wheel) | Channel A (AIN/AEN) | IO38 | IO21 |
 | Right motor (physical right wheel) | Channel B (BIN/BEN) | IO40 | IO41 |
 
+Experiment 2 uses no sensors — only the motors are connected; Wi-Fi is built into the chip.
 
 ![](media/Moter_8x16.png)
 

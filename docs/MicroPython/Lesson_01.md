@@ -138,7 +138,7 @@ With the car and the phone on the same Wi-Fi, enter that IP address in the phone
 
 Join the same Wi-Fi on your phone and enter that address in a browser: a dark page appears with an input box, a **Send to matrix** button and two lines of explanation below.
 
-| Input | Dot matrix behavior |
+| Input | dot matrix behavior |
 | --- | --- |
 | `HI` | Centered and static |
 | `LOVE` | Scrolls from right to left, leaves 16 blank columns, then repeats |
@@ -545,7 +545,7 @@ Copy these 16 bytes into `smile = bytes([...])` in the code and run it again; th
 
 The dot matrix needs only two signal lines plus power:
 
-| Dot matrix pin | Controller GPIO |
+| dot matrix pin | Controller GPIO |
 | --- | :---: |
 | CLK | IO9 |
 | DIN | IO8 |

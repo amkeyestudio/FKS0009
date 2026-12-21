@@ -31,10 +31,7 @@ Parts used in this lesson:
 
 There's a gripper on the front of the car: two 3D-printed fingers driven by a 9G servo, with only two poses — closed at 65°, open at 125° — and the object grabbing and ball kicking later on both rely on those two angles. Run it open and closed a few times with nothing in the jaws, see what opening each angle gives, then try holding something.
 
-
-
 ##### **6.3.1 Expected Behavior:**
-
 
 | Stage | Behavior |
 | --- | --- |
@@ -94,17 +91,13 @@ void loop() {
 }
 ```
 
-
 ##### **6.3.3 Flowchart:**
-
 
 The gripper has no branches, just a four-beat loop: open, wait, close, wait. The waits decide whether the movement is easy to see.
 
 ![](media/gripper_flow.png)
 
-
 ##### **6.3.4 Code Explanation:**
-
 
 **(1) Home at 65 degrees, not 0**
 
@@ -141,17 +134,13 @@ One degree per step, 15 ms apart, takes about 0.9 s for 60 degrees. The delay is
 
 The return is equally slow so the ball is not flicked out or missed. Gripping force comes from the servo's stall torque, not the commanded angle: writing 65 or 60 gives the same force once the ball is trapped. Pushing the angle lower only strips the gears. The half-second pauses at each end simply make the motion visible.
 
-
 #### **6.4 Experiment 2: DIY Soccer Competition Car**
 
 ![](media/IMG_9128.jpg)
 
 One car, one 3D-printed ball and one goal make a match. What you build here is not a car that merely drives but a car that plays: a score on the screen, a smiley on the dot matrix when you score, back to standby three seconds later, and a reset whenever you want to start over.
 
-
-
 ##### **6.4.1 Expected Behavior:**
-
 
 After power-on the serial port prints: `Board IP: 172.20.10.4` (the actual IP is whatever is printed)
 
@@ -159,7 +148,7 @@ With the car and the phone on the same Wi-Fi, enter that IP address in the phone
 
 ![](media/C_16.png)
 
-| Action | Dot matrix | Web page |
+| Action | dot matrix | Web page |
 | --- | --- | --- |
 | Press a direction key | Unchanged (standby eyes) | Car moves |
 | Press **Carry** | Unchanged | Gripper opens, ready to pocket the ball |
@@ -182,7 +171,6 @@ How the match is actually played:
 
 In a match the two actions have different goals. **Carry** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
 
-
 ##### **6.4.2 Test Code:**
 
 :::{admonition} Note
@@ -193,7 +181,6 @@ Two more conditions must both hold: the Wi-Fi must be **2.4 GHz** (the board doe
 
 **This lesson's project has two files**: `Soccer_Robot.ino` and `webpage.h`. All the web page HTML lives in `webpage.h`; the `.ino` holds only the Arduino logic. Put both files in the same folder — compilation fails if either is missing.
 :::
-
 
 ```cpp
 #include <WiFi.h>
@@ -492,14 +479,11 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 
 ##### **6.4.3 Flowchart:**
 
-
 The page sends a command, the board executes it, then reports the score and expression back to the page — the three together form a closed loop:
 
 ![](media/soccer_flow.png)
 
-
 ##### **6.4.4 Code Explanation:**
-
 
 **(1) Two routes: actions and status are separate**
 
@@ -571,7 +555,6 @@ One refresh sends 19 bytes with three level changes per bit — over four hundre
 
 `celebrate()` sets `smileUntil = millis() + 3000` and `loop()` checks it. Using `delay(3000)` would stop `handleClient()` for three seconds, freezing the page and ignoring the teammate's next shot. After expiry, zeroing `smileUntil` marks 'no celebration pending' so it is not checked again. Timeout, request handling and smile expiry are three peer tasks; none blocks the others.
 
-
 #### **6.5 Parameters:**
 
 | Item | Parameter |
@@ -580,7 +563,7 @@ One refresh sends 19 bytes with three level changes per bit — over four hundre
 | Control signal | 50 Hz, 500–2500 µs |
 | Closed / open angle | 65° / 125° |
 | Score API | `/score` returns **score,state** |
-| Dot matrix | CLK = IO9, DIN = IO8 |
+| dot matrix | CLK = IO9, DIN = IO8 |
 
 #### **6.6 Wiring:**
 
@@ -598,7 +581,7 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 | --- | --- | :---: |
 | Left wheel AIN / AEN | direction / speed | IO38 / IO21 |
 | Right wheel BIN / BEN | direction / speed | IO40 / IO41 |
-| Dot matrix | CLK / DIN | IO9 / IO8 |
+| dot matrix | CLK / DIN | IO9 / IO8 |
 
 ![](media/7201.png)
 
@@ -618,7 +601,7 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 
 (2) The opening isn't wide enough to cup the object: raise the open angle from 125, say to 135 — a wider opening is easier to catch something with; above 150 the two fingers reach the open limit and the servo strains. The grip angle of 65 is already at the mechanical limit: if the hold is weak, the servo lacks torque rather than the angle being too large, and pushing it lower only heats the servo and risks stripped gears.
 
-(3) The jaws snap shut with a **pop** and the ball flies away: the degree-by-degree sweep was replaced by a direct `write(65)`. That 0.9-second interval is what gives the ball time to roll into the fingers, so don't set `STEP_DELAY` to 0.
+(3) The jaws snap open with a **pop** and the ball flies away: the degree-by-degree sweep was replaced by a direct `write(125)`. That 0.9-second interval is what gives the ball time to roll into the fingers, so don't set `STEP_DELAY` to 0.
 
 (4) The fingers buzz at a certain angle: they're stalled. Cut the power and move them by hand to check the mechanical travel, then pull 65 or 125 back a few degrees.
 

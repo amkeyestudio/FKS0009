@@ -10,7 +10,6 @@ After extraction there are two folders:
 - `micropython_libraries/`: the board-level libraries; see the board-level library section below for the list and usage.
 ![](media/P1.png)
 
-
 ## 5.2 Installing Thonny
 
 Thonny is a Python editor made for beginners. It supports MicroPython out of the box, can read and write files on the board directly, and runs your code with a single click.
@@ -123,7 +122,7 @@ Board-level libraries for the Mini Tracked Tank Robot. The files must first be c
 
 | File | Purpose | Lessons used |
 | --- | --- | --- |
-| `mini_tracked_tank_robot.py` | Motor, pan-tilt/gripper servo, dot matrix, line tracking, and ultrasonic drivers | All |
+| `mini_tracked_tank_robot.py` | Motor, pan-tilt/gripper servo, dot matrix, line-tracking, and ultrasonic drivers | All |
 | `mini_tracked_tank_robot_web.py` | Minimal HTTP server (non-blocking, so the main loop can drive the car at the same time) | Lessons 1, 2, 5, 6, 8 |
 | `aicam.py` | Serial driver for the TinyVision AI vision camera | Lesson 9 |
 | `ir_rx/` | Infrared NEC decoding (Peter Hinch, MIT license) | Lesson 7 |
@@ -144,4 +143,4 @@ After a **successful upload** you will see the uploaded library files on the boa
 
 ![](./media/2026-11-21_14-03-24.png)
 
-> The PCF8574 used for line tracking runs on I2C and shares io8/io9 with the dot matrix. The two cannot be used at the same time, and the library already handles this: calling `Line_init()` takes over the bus, and calling `Matrix_init()` releases it.
+> The PCF8574 used for line-tracking runs on I2C and shares io8/io9 with the dot matrix. The two cannot be used at the same time, and the library already handles this: calling `Line_init()` takes over the bus, and calling `Matrix_init()` releases it.

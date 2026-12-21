@@ -179,7 +179,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/2-2.png)
 
-**Step 2: Pan-tilt servo wiring**
+**Step 2: pan-tilt servo wiring**
 
 ![](media/img-20261205090542.png)
 
@@ -187,7 +187,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/2-4.png)
 
-**Step 3: Dot matrix display wiring**
+**Step 3: dot matrix display wiring**
 
 ![](media/img-20261205090614.png)
 
