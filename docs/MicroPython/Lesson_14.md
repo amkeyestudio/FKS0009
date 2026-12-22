@@ -12,11 +12,11 @@ On power-up, hold your face about 10–15 cm in front of the lens; the car sings
 
 | Target | Mode | Song | Notes | dot matrix |
 | --- | --- | --- | :---: | --- |
-| Face | `face` | Happy Birthday | 25 | Smile |
-| Red `RED` | `color` | Jingle Bells | 25 | Smile |
-| Yellow `YELLOW` | `color` | Twinkle Twinkle Little Star | 42 | Smile |
-| Green `GREEN` | `color` | We Wish You a Merry Christmas | 27 | Smile |
-| Blue `BLUE` | `color` | Ode to Joy | 30 | Smile |
+| Face | `face` | Happy Birthday | 25 | Smiley |
+| Red `RED` | `color` | Jingle Bells | 25 | Smiley |
+| Yellow `YELLOW` | `color` | Twinkle Twinkle Little Star | 42 | Smiley |
+| Green `GREEN` | `color` | We Wish You a Merry Christmas | 27 | Smiley |
+| Blue `BLUE` | `color` | Ode to Joy | 30 | Smiley |
 
 The face triggers only once; after singing, the car switches permanently to color mode and no longer looks for a face. A color card held still plays once; after the song it pauses 1 second and the smile stays on. Take the card away and hold it back up to trigger it again. While singing, the car spins and sways on the spot, then makes a reverse turn to restore its starting orientation before stopping. When idle, the dot matrix shows two eyes glancing left and right, switching direction every 0.5 seconds.
 

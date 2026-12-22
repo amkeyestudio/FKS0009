@@ -10,10 +10,8 @@ Hold a traffic card in front of the car and one glance tells it where to go: the
 
 The four traffic cards used in this lesson **need to be printed by yourself**: print the four images below and cut them out (leave a white margin all round), then hold a card about 10-25 cm in front of the car to trigger it:
 
-| Straight STRAIGHT | Left LEFT |
-| :---: | :---: |
 | ![](media/card_straight.png) | ![](media/card_left.png) |
-| Right RIGHT | U-turn UTURN |
+| :---: | :---: |
 | ![](media/card_right.png) | ![](media/card_uturn.png) |
 
 | Card | Reply string | Action | Duration |
