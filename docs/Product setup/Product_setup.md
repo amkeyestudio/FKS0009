@@ -6,22 +6,13 @@
 
 Before assembling, read the following carefully — it will save you rework and damaged parts:
 
-> **Do this before you start.** [The first item below](#21-before-you-start) centers the pan-tilt servo, which needs the board powered by USB and a program uploaded. Install the CH34x driver ([Chapter 3](../Driver%20installation/Driver_installation.md)), then the Arduino IDE and ESP32 board package ([Sections 4.2–4.3](../Arduino/00_Introduction.md)) so you can select the board and port. MicroPython users flash the firmware in [Chapter 5](../MicroPython/00_Introduction.md) and run the centering script from Thonny. USB power here is only for centering — the batteries stay out until assembly is finished (see [item 4](#21-before-you-start)).
-
-1. **Center the pan-tilt servo first**: Power the pan-tilt servo and return it to the middle position (90°) before fitting the servo horn. If you fit it while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind. The gripper servo is already fitted at the factory, so it does not need centering.
-
-- **Arduino**: the centering program is in the resource pack — wire the servo as shown below, then upload the `.ino`.
-- **MicroPython**: the same archive contains `Servo_return_to_center_90.py`; run it from Thonny after flashing MicroPython ([Chapter 5](../MicroPython/00_Introduction.md)).
-- ⚠️ Fit the horn only after the servo has been centered.
-
-![](media/PRO8.png)
-
-2. **Peel off all protective film**: Remove the film from both sides of the acrylic plates, the surface of the dot matrix display, and the motors and sensors. Left in place, it spoils the look and makes adhesive pads stick poorly.
+1. **Peel off all protective film**: Remove the film from both sides of the acrylic plates, the surface of the dot matrix display, and the motors and sensors. Left in place, it spoils the look and makes adhesive pads stick poorly.
 
 ![](./media/image-20250709092645945.png)
 
-3. **Check the parts**: Compare what you have against the kit list. Sort screws and standoffs by size so you don't mix them up and strip the threads.
-4. **Keep the power switch OFF**: You may fit the batteries before assembly and wiring, but leave the power switch OFF the whole time. Power on only after all wiring is finished and checked; keeping the batteries out until then is the safest choice.
+2. **Check the parts**: Compare what you have against the kit list. Sort screws and standoffs by size so you don't mix them up and strip the threads.
+
+3. **Keep the power switch OFF**: You may fit the batteries before assembly and wiring, but leave the power switch OFF the whole time. Power on only after all wiring is finished and checked; keeping the batteries out until then is the safest choice.
 
 **⚠️The kit includes the battery holders only, not the batteries; you need 6 AA cells (or two 18650 cells if you use that holder).**
 
@@ -83,7 +74,18 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ### STEP 7: Install the servo
 
-- Confirm the pan-tilt is centered before fitting the horn (see [2.1, item 1](#21-before-you-start)).
+:::{admonition} Warning
+:class: warning
+Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and return it to the middle position (90°). If you fit the horn while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind. The gripper servo is already fitted at the factory, so it does not need centering.
+
+- **Centering program**: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`). Wire the servo as shown below, then upload the `.ino` (Arduino) or run `Servo_return_to_center_90.py` from Thonny (MicroPython).
+
+**Fit the horn only after the servo has been centered.**
+
+**If you have not set up the software yet**: install the CH34x driver ([Chapter 3](../Driver%20installation/Driver_installation.md)), then the Arduino IDE and ESP32 board package ([Sections 4.2–4.3](../Arduino/00_Introduction.md)) so you can select the board and port. MicroPython users flash the firmware in [Chapter 5](../MicroPython/00_Introduction.md) first.
+:::
+
+![](media/PRO8.png)
 
 ![](media/step21_servo_parts.jpg)
 
@@ -125,7 +127,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ### STEP 12: Route the cables in advance
 
-- Route the cables up to the upper deck first: dot matrix, ultrasonic, line-tracking, pan-tilt servo, gripper servo, both motors and the battery. The electrical connections are left to [Section 2.3](#23-wiring-notes).
+- Route the cables up to the upper deck first: dot matrix, ultrasonic, line-tracking, pan-tilt servo, gripper servo, both motors and the battery. The electrical connections are left to Section 2.3.
 
 ![](media/S12-1.png)
 
@@ -161,7 +163,7 @@ Before assembling, read the following carefully — it will save you rework and 
 
 ![](media/step41_control_camera_done.jpg)
 
-- Installed here, everything for Lessons 1–8 is ready to run. The TinyVision AI vision camera comes standard in the kit and is used in the Lesson 9 AI-vision experiments, so do the wiring first; then follow the corresponding steps at the end ([Section 2.4](#24-lesson-specific-installation-methods)).
+- Installed here, everything for Lessons 1–8 is ready to run. The TinyVision AI vision camera comes standard in the kit and is used in the Lesson 9 AI-vision experiments, so do the wiring first; then follow the corresponding steps at the end (Section 2.4).
 
 ## 2.3 Wiring Notes
 

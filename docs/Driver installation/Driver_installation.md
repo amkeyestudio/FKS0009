@@ -8,7 +8,7 @@ The driver package is **CH341SER**, which covers the whole CH34x family (CH340 /
 
 ## 3.1 Windows
 
-### Driver Download
+**Driver Download**
 
 [Download the Windows CH34x driver (CH341SER v3.1.2009.06)](./Windows.zip)
 
@@ -55,7 +55,7 @@ Windows 10 and later usually install it automatically. If the driver is missing,
 
 ## 3.2 macOS
 
-### Driver Download
+**Driver Download**
 
 [Download the macOS CH34x driver](./MAC.zip)
 
