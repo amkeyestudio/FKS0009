@@ -1,7 +1,5 @@
 # 2. Product Assembly
 
-- Servo centering program: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`)
-
 ## 2.1 Before You Start
 
 Before assembling, read the following carefully — it will save you rework and damaged parts:
@@ -78,11 +76,12 @@ Before assembling, read the following carefully — it will save you rework and 
 :class: warning
 Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and return it to the middle position (90°). If you fit the horn while powered but off-center, the horn angle may not match the mechanical center, and the mechanism will either fall short of its travel or bind. The gripper servo is already fitted at the factory, so it does not need centering.
 
-- **Centering program**: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`). Wire the servo as shown below, then upload the `.ino` (Arduino) or run `Servo_return_to_center_90.py` from Thonny (MicroPython).
+**Centering program**: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`). Wire the servo as shown below before running either file.
+
+- **Arduino**: upload the `.ino`. If you have not set up the software yet, install the CH34x driver ([Chapter 3](../Driver%20installation/Driver_installation.md)), then the Arduino IDE and ESP32 board package ([Sections 4.2–4.3](../Arduino/00_Introduction.md)) so you can select the board and port.
+- **MicroPython**: run `Servo_return_to_center_90.py` from Thonny. If you have not set up the software yet, flash the MicroPython firmware first ([Chapter 5](../MicroPython/00_Introduction.md)).
 
 **Fit the horn only after the servo has been centered.**
-
-**If you have not set up the software yet**: install the CH34x driver ([Chapter 3](../Driver%20installation/Driver_installation.md)), then the Arduino IDE and ESP32 board package ([Sections 4.2–4.3](../Arduino/00_Introduction.md)) so you can select the board and port. MicroPython users flash the firmware in [Chapter 5](../MicroPython/00_Introduction.md) first.
 :::
 
 ![](media/PRO8.png)

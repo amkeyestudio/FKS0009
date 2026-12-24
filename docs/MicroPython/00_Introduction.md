@@ -14,6 +14,8 @@ After extraction there are two folders:
 
 Thonny is a Python editor made for beginners. It supports MicroPython out of the box, can read and write files on the board directly, and runs your code with a single click.
 
+**Software used to write this tutorial**: Thonny 5.0.1 with MicroPython firmware 1.28.0. Other versions also work; if connection or runtime errors occur, switch to the versions above first to troubleshoot.
+
 ### 5.2.1 Download
 
 Official website: <https://thonny.org>. Choose the installer for your operating system on the page.

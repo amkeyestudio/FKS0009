@@ -12,6 +12,8 @@ Unzip the download and you will find two folders:
 
 ## 4.2 Installing Arduino IDE
 
+**Software used to write this tutorial**: Arduino IDE 2.3.11 with the esp32 board package 3.3.0 (use the libraries in the resource pack's `arduino_libraries/` folder). Other versions also work; if compilation or upload fails, switch to the versions above first to troubleshoot.
+
 ### 4.2.1 Download
 
 Arduino IDE brings code editing, compiling, uploading, and serial monitoring together in a single window. It is the development environment used throughout this course. Official site: <https://www.arduino.cc/en/software/>.
@@ -99,11 +101,11 @@ A freshly installed Arduino IDE only knows AVR boards, and **Tools → Board** w
 
    ![](media/a32.png)
 
-3. Type `esp32` in the search box, find `esp32 by Espressif Systems`, select version **3.2.0**, and click **INSTALL**. This is the version the tutorials were tested with; if you already have a different version and uploads fail, remove it and install 3.2.0. The download progress shows in the output panel; if it breaks off, just click again.
+3. Type `esp32` in the search box, find `esp32 by Espressif Systems`, select version **3.3.0**, and click **INSTALL**. This is the version the tutorials were tested with; if you already have a different version and uploads fail, remove it and install 3.3.0. The download progress shows in the output panel; if it breaks off, just click again.
 
    ![](media/a33.png)
 
-4. Once installed the button turns to **REMOVE** and the version reads 3.2.0 — that means it worked.
+4. Once installed the button turns to **REMOVE** and the version reads 3.3.0 — that means it worked.
 
    ![](media/a34.png)
 
@@ -215,7 +217,7 @@ Here is a complete walkthrough of the process:
 
 **No port appears in Tools → Port.** The CH34x driver is not installed, or the USB cable is power-only. Install the driver from Chapter 3, then use a data cable. On Windows the port reads `USB-SERIAL CH340 (COMx)`; on macOS it reads `/dev/cu.usbserial-*` or `/dev/cu.wchusbserial*`. Unplug and replug the board: the port that disappears and returns is the right one.
 
-**The ESP32 package will not install.** Boards Manager needs an internet connection, and a partially downloaded package can leave the install in a failed state. Check the connection, restart the Arduino IDE, and retry. If a newer version is already installed but sketches fail to compile, remove it and install version 3.2.0, the version these tutorials were tested with.
+**The ESP32 package will not install.** Boards Manager needs an internet connection, and a partially downloaded package can leave the install in a failed state. Check the connection, restart the Arduino IDE, and retry. If a newer version is already installed but sketches fail to compile, remove it and install version 3.3.0, the version these tutorials were tested with.
 
 **Upload fails with a timeout or a sync error.** The wrong board or port is selected, another program is holding the port, or the board is not in upload mode. Select `ESP32S3 Dev Module` and the CH340 port, close any other serial monitor, and press the board's BOOT button while uploading if the error repeats.
 
