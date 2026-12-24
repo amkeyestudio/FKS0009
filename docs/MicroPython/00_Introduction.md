@@ -24,8 +24,6 @@ The Windows installer already bundles Python, so you do not need to install Pyth
 
 ![](media/thonny-2.png)
 
-![](media/thonny-5.png)
-
 For macOS choose the matching dmg; the download procedure is the same as on Windows:
 
 ![](media/thonny-3.png)
