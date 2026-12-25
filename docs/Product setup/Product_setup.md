@@ -79,7 +79,7 @@ Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and 
 **Centering program**: [Servo_return_to_center_90.7z](./Servo_return_to_center_90.7z) (contains both the Arduino `.ino` and the MicroPython `.py`). Wire the servo as shown below before running either file.
 
 - **Arduino**: upload the `.ino`. If you have not set up the software yet, install the CH34x driver ([Chapter 3](../Driver%20installation/Driver_installation.md)), then the Arduino IDE and ESP32 board package ([Sections 4.2–4.3](../Arduino/00_Introduction.md)) so you can select the board and port.
-- **MicroPython**: run `Servo_return_to_center_90.py` from Thonny. If you have not set up the software yet, flash the MicroPython firmware first ([Chapter 5](../MicroPython/00_Introduction.md)).
+- **MicroPython**: run `Servo_return_to_center_90.py` from Thonny. If you have not set up the software yet, install the CH34x driver ([Chapter 3](../Driver%20installation/Driver_installation.md)), then install Thonny, flash the MicroPython firmware, and connect the board ([Sections 5.2–5.4](../MicroPython/00_Introduction.md)).
 
 **Fit the horn only after the servo has been centered.**
 :::
