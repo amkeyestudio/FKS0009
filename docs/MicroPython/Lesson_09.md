@@ -4,7 +4,7 @@
 
 ![](media/lesson_intro_09.jpg)
 
-Until now the car has felt its way with sound. From here it truly sees. The TinyVision AI vision camera on the pan-tilt has its own processor and returns a short fixed-format string instead of a picture — RED, LINE, FACE or QR. Four experiments, four superpowers: sort by color (Lesson 10), follow a line by sight (Lesson 11), chase a face (Lesson 12), and read QR task cards (Lesson 13).
+Until now the car has felt its way with sound. From here it truly sees. The TinyVision AI vision camera on the pan-tilt has its own processor and returns a short fixed-format string instead of a picture — RED, LINE, FACE, QR or CARD. Six experiments, six superpowers: sort by color (Lesson 10), follow a line by sight (Lesson 11), chase a face (Lesson 12), read QR task cards (Lesson 13), sing and dance (Lesson 14), and drive by traffic cards (Lesson 15).
 
 #### **9.2 Parts List:**
 
@@ -16,7 +16,7 @@ Parts used in this lesson:
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
 
-**⚠️The red and yellow building blocks used in this course need to be prepared by yourself! The camera mounting differs by experiment: Lessons 10 and 11 use Mounting A (lens faces the ground), Lessons 12, 13 and 15 use Mounting B (lens faces forward). Refit it according to the installation chapter before switching experiments. See the full parts list in Section 1.4.**
+**⚠️The red and yellow building blocks used in this course need to be prepared by yourself! The camera mounting differs by experiment: Lessons 10 and 11 use Mounting A (lens faces the ground), Lessons 12, 13, 14 and 15 use Mounting B (lens faces forward). Refit it according to the installation chapter before switching experiments. See the full parts list in Section 1.4.**
 
 **Mounting A:**
 
@@ -34,7 +34,7 @@ Parts used in this lesson:
 
 TX must cross over to RX: a serial link has one talker and one listener, so the transmitting pin on one end goes to the receiving pin on the other. Wired TX-to-TX, two transmitters drive against each other and both receivers float, so neither direction delivers data and every `setMode()` call fails. The tell-tale sign is the serial monitor showing **sent -> MODE:COLOR** with no response.
 
-Lessons 12, 13 and 15 switch to Mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
+Lessons 12, 13, 14 and 15 switch to Mounting B: the module stays on the pan-tilt and `setup()` turns the servo to 90° to level the lens, after which it no longer moves; the lens faces forward and you hold the target up to it. The UART wiring is identical for both mountings, so nothing needs rewiring when the orientation changes.
 
 **Mounting B:**
 
@@ -72,7 +72,7 @@ The module has four algorithms, one command each: `color` recognizes colors and 
 
 #### **9.5 Wiring:**
 
-In all four experiments of this lesson the module sits on the pan-tilt and turns with the servo; only the lens direction changes. Lessons 10 and 11 use Mounting A with the lens facing the ground; Lessons 12, 13 and 15 use Mounting B with the lens facing forward. Refit the module as described in the installation chapter before switching experiments. The UART wires connect to the header on the right side of the expansion board and need no rewiring when the orientation changes.
+In all six experiments of this lesson the module sits on the pan-tilt and turns with the servo; only the lens direction changes. Lessons 10 and 11 use Mounting A with the lens facing the ground; Lessons 12, 13, 14 and 15 use Mounting B with the lens facing forward. Refit the module as described in the installation chapter before switching experiments. The UART wires connect to the header on the right side of the expansion board and need no rewiring when the orientation changes.
 
 | Vision module | Controller | Description |
 | --- | :---: | --- |

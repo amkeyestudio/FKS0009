@@ -162,7 +162,7 @@ Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and 
 
 ![](media/step41_control_camera_done.jpg)
 
-- Installed here, everything for Lessons 1–8 is ready to run. The TinyVision AI vision camera comes standard in the kit and is used in the Lesson 9 AI-vision experiments, so do the wiring first; then follow the corresponding steps at the end (Section 2.4).
+- Installed here, everything for Lessons 1–8 is ready to run. The TinyVision AI vision camera comes standard in the kit and is used in the Lessons 9–15 AI-vision experiments, so do the wiring first; then follow the corresponding steps at the end (Section 2.4).
 
 ## 2.3 Wiring Notes
 
@@ -262,7 +262,7 @@ Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and 
 
 ![](media/step43_arm_done.jpg)
 
-### 2.4.2 Method A Assembly for Lesson 9, Experiments 1 and 2
+### 2.4.2 Method A Assembly for Lessons 10 and 11
 
 ![](media/step44_full_overview.jpg)
 
@@ -270,7 +270,7 @@ Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and 
 
 ![](media/step46_screen_semi.jpg)
 
-### 2.4.3 Method B Assembly for Lesson 9, Experiments 3 and 4
+### 2.4.3 Method B Assembly for Lessons 12–15
 
 ![](media/step49_body_side.jpg)
 

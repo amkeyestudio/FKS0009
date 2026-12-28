@@ -6,7 +6,7 @@ Resource pack: [Arduino Resources](./Arduino_Resource.7z)
 
 Unzip the download and you will find two folders:
 
-- `arduino_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_09`, e.g. `Lesson_01/LED_Dot_Matrix/LED_Dot_Matrix.ino`. The six experiments of Lesson 9 live in `Lesson_09_1`–`Lesson_09_6` (they correspond to Lessons 10–15 in the tutorial; the code folders keep their original numbers).
+- `arduino_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_08` and `Lesson_10`–`Lesson_15`, e.g. `Lesson_01/LED_Dot_Matrix/LED_Dot_Matrix.ino`. Lesson 9 is an introduction to the AI vision module with no sample code; the six AI vision experiments for Lessons 10–15 are in `Lesson_10`–`Lesson_15`.
 - `arduino_libraries/`: the third-party libraries the course depends on; see the library installation section below.
 ![](media/a1.png)
 
@@ -187,7 +187,7 @@ The course uses the following third-party libraries, all provided in the resourc
 
 | Library file | Purpose | Lessons |
 | --- | --- | --- |
-| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Lessons 3, 5, 6, 8, 9 |
+| `ESP32Servo.zip` | Driving servos (pan-tilt, gripper) | Lessons 3, 5, 6, 8, 10, 12, 15 |
 | `IRremote.zip` | Infrared (IR) receive and decode | Lesson 7 |
 | `PCF8574_library-master.zip` | I/O expansion, used for line-tracking, etc. | Lessons 4, 8 |
 

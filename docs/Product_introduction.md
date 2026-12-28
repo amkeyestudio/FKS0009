@@ -8,7 +8,7 @@ This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Ro
 
 The robot uses an Espressif ESP32-S3 as its main controller and a chassis with two tracks on the left and right. It can turn in place and handles obstacles and slopes more steadily than wheeled robots. An 8×16 dot matrix display on the front shows expressions and status, so you can tell which step the program is running without connecting to a computer. The motor driver board delivers 3A of current, plenty for the two track motors plus the servos on the pan-tilt and gripper, with headroom for extra modules.
 
-Assembly is simple: most parts are fixed with screws and standoffs, and the expansion board plugs directly onto the development board's header pins, so no soldering is needed. Following a few steps, you also walk through the basic concepts of line-tracking, obstacle avoidance, ultrasonic ranging, motor driving, and wireless remote control. The first eight lessons build up the robot's functions one by one, and Lesson 9 connects the TinyVision AI vision camera.
+Assembly is simple: most parts are fixed with screws and standoffs, and the expansion board plugs directly onto the development board's header pins, so no soldering is needed. Following a few steps, you also walk through the basic concepts of line-tracking, obstacle avoidance, ultrasonic ranging, motor driving, and wireless remote control. The first eight lessons build up the robot's functions one by one, and Lesson 9 introduces the TinyVision AI vision camera used in Lessons 10–15.
 
 ## 1.2 Features
 
@@ -76,7 +76,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 39 | M3×45mm hex standoffs (through-hole) | 4 | ![](media/kit_37.png) |
 | 40 | M3×30mm hex standoffs (through-hole) | 2 | ![](media/kit_40.png) |
 
-The kit does not include the QR task cards. Lesson 9, Experiment 4 needs four of them; print them yourself — that experiment has the printing instructions.
+The kit does not include the QR task cards. Lesson 13 needs four of them; print them yourself — that experiment has the printing instructions.
 
 ## 1.5 ESP32-S3 Development Board
 
