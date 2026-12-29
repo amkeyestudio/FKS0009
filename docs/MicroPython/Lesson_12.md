@@ -8,6 +8,8 @@ Stand in front of the car and it turns to look at you; walk to the left and it t
 
 - **Mounting B:** the lens faces forward. Refit the module as shown in the installation chapter before this experiment.
 
+Stand about 30–50 cm in front of the car with the lens facing you (Mounting B) and wait for the dot matrix to settle. The car turns toward your face and follows when you step sideways; cover your face briefly and it keeps its heading for 300 ms before stopping. Success means it tracks you without jerking and stops when you leave. The GIF below shows a typical run.
+
 -  **Note:** The tests for this project used an AI face image; when you test it yourself, a photo of your own face will be recognized too.
 
 ![](media/A19.gif)

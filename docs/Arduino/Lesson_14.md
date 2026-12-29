@@ -28,9 +28,9 @@ The face triggers only once; after singing, the car switches permanently to colo
 #include "AiCam.h"  // Vision module driver
 
 // =====Vision module serial port=====
-// Controller RX <- module TX, controller TX -> module RX, common ground required
-#define CAM_RX 18  // Controller receive pin
-#define CAM_TX 17  // Controller transmit pin
+// Development board RX <- module TX, development board TX -> module RX, common ground required
+#define CAM_RX 18  // Development board receive pin
+#define CAM_TX 17  // Development board transmit pin
 
 // =====Dot matrix pins=====
 #define CLK_Pin 9  // Clock, to dot matrix CLK

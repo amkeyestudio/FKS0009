@@ -4,7 +4,7 @@
 
 ![](media/intro_08.jpg)
 
-The car can turn its head now. The palm-sized servo is its neck, with the ultrasonic sensor mounted on top — swing it and the car looks in a new direction. Experiment 1 sweeps the neck from 0° to 180° and back; Experiment 2 adds the ultrasonic sensor and a phone web page, so a tap makes the car look around and report distances.
+The car can turn its head now. The palm-sized servo is its neck, with the ultrasonic module mounted on top — swing it and the car looks in a new direction. Experiment 1 sweeps the neck from 0° to 180° and back; Experiment 2 adds the ultrasonic module and a phone web page, so a tap makes the car look around and report distances.
 
 #### **5.2 Parts List:**
 
@@ -22,7 +22,7 @@ Parts used in this lesson:
 
 ![](media/principle_05_servo.svg)
 
-A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the controller never has to read the angle back.
+A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the development board never has to read the angle back.
 
 ##### **5.3.1 PWM input**
 
@@ -37,7 +37,7 @@ In the obstacle-avoidance lesson the car turned its head left and right to take 
 | Stage | Behavior |
 | --- | --- |
 | At power-on | Snaps to 0° (facing right), settles after a slight jitter |
-| 0° → 180° | Sweeps in about 2.7 s, the ultrasonic sensor moving from right to left |
+| 0° → 180° | Sweeps in about 2.7 s, the ultrasonic module moving from right to left |
 | At 180° | Pauses for 0.5 s |
 | 180° → 0° | Sweeps back in the same 2.7 s |
 | Loop | Repeats continuously |
@@ -136,7 +136,7 @@ ESP32 PWM comes from hardware timers. `allocateTimer()` reserves them before `at
   delay(500); // Pause 0.5 s
 ```
 
-A direct `write(180)` makes the servo rush to the target and the pan, loaded with the ultrasonic sensor, shakes the bracket. One degree per step with 15 ms between commands takes about 2.7 s and looks steady. Below 10 ms the servo cannot keep up and judders — the delay changes how often you command it, not the motor's real speed. The half-second pauses at each end let the last step finish and the shaking settle; the return sweep is symmetric.
+A direct `write(180)` makes the servo rush to the target and the pan, loaded with the ultrasonic module, shakes the bracket. One degree per step with 15 ms between commands takes about 2.7 s and looks steady. Below 10 ms the servo cannot keep up and judders — the delay changes how often you command it, not the motor's real speed. The half-second pauses at each end let the last step finish and the shaking settle; the return sweep is symmetric.
 
 #### **5.5 Experiment 2: Wi-Fi Connection and Remote Control**
 
@@ -362,7 +362,7 @@ Shared servo wiring for both experiments:
 
 Experiment 2 also connects the ultrasonic module:
 
-| Signal | Controller GPIO |
+| Signal | Development board GPIO |
 | --- | :---: |
 | Ultrasonic Trig | IO13 |
 | Ultrasonic Echo | IO12 |

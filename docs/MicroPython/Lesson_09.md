@@ -50,38 +50,38 @@ Lessons 12, 13, 14 and 15 switch to Mounting B: the module stays on the pan-tilt
 
 ![](media/principle_09_vision.svg)
 
-Lesson 9 does not use a bare camera but a TinyVision AI vision camera with its own algorithms: camera, processor and screen on one board. Recognition happens inside the module; the controller only sends commands and reads results.
+Lesson 9 does not use a bare camera but a TinyVision AI vision camera with its own algorithms: camera, processor and screen on one board. Recognition happens inside the module; the development board only sends commands and reads results.
 
 ##### **9.3.1 Division of labour**
 
-The controller does three things: pick a mode, send the command, parse the returned string. Image capture and recognition run on the module — the ESP32-S3 already handles the dot matrix, motors and servos, and adding image processing on top would drop it to single-digit frame rates.
+The development board does three things: pick a mode, send the command, parse the returned string. Image capture and recognition run on the module — the ESP32-S3 already handles the dot matrix, motors and servos, and adding image processing on top would drop it to single-digit frame rates.
 
-The module has four algorithms, one command each: `color` recognizes colors and returns `COLOR:RED`; `line` finds the black line and returns `LINE:offset,angle,valid`; `face` finds a face and returns `FACE:x,y`; `qr` reads a QR code and returns `QR:content`. Every reply is a fixed-format string that the controller splits on the colon. Color mode is the most direct: pixels are classified by color and the dominant one in the region is returned.
+The module has five algorithms, one command each: `color` recognizes colors and returns `COLOR:RED`; `line` finds the black line and returns `LINE:offset,angle,valid`; `face` finds a face and returns `FACE:x,y`; `qr` reads a QR code and returns `QR:content`; `card` reads a traffic card and returns `CARD:card`. Every reply is a fixed-format string that the development board splits on the colon. Color mode is the most direct: pixels are classified by color and the dominant one in the region is returned.
 
 #### **9.4 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
-| Module | TinyVision AI camera |
+| Module | TinyVision AI vision camera |
 | Communication | Hardware serial 2, 9600 8N1 |
-| Controller RX / TX | IO18 / IO17 |
-| Recognition modes | `color` / `line` / `face` / `qr` |
-| Reply format | `COLOR:color` / `LINE:offset,angle,valid` / `FACE:x,y` / `QR:content` |
-| Card contents | `FORWARD` / `BACKWARD` / `LEFT` / `RIGHT` |
+| Development board RX / TX | IO18 / IO17 |
+| Recognition modes | `color` / `line` / `face` / `qr` / `card` |
+| Reply format | `COLOR:color` / `LINE:offset,angle,valid` / `FACE:x,y` / `QR:content` / `CARD:card` |
+| Traffic card contents | `STRAIGHT` / `LEFT` / `RIGHT` / `UTURN` |
 | pan-tilt angle | 90° (fixed, does not take part in following) |
 
 #### **9.5 Wiring:**
 
-In all six experiments of this lesson the module sits on the pan-tilt and turns with the servo; only the lens direction changes. Lessons 10 and 11 use Mounting A with the lens facing the ground; Lessons 12, 13, 14 and 15 use Mounting B with the lens facing forward. Refit the module as described in the installation chapter before switching experiments. The UART wires connect to the header on the right side of the expansion board and need no rewiring when the orientation changes.
+In Lessons 10–15 the module sits on the pan-tilt at a fixed 90 degrees and does not turn with the servo; only the lens direction changes. Lessons 10 and 11 use Mounting A with the lens facing the ground; Lessons 12, 13, 14 and 15 use Mounting B with the lens facing forward. Refit the module as described in the installation chapter before switching experiments. The UART wires connect to the header on the right side of the expansion board and need no rewiring when the orientation changes.
 
-| Vision module | Controller | Description |
+| Vision module | Development board | Description |
 | --- | :---: | --- |
-| TX | IO18 | Module sends, controller receives |
-| RX | IO17 | Controller sends, module receives |
+| TX | IO18 | Module sends, development board receives |
+| RX | IO17 | Development board sends, module receives |
 | VCC | 5V | Module power |
 | GND | GND | Must share a common ground |
 
-| Signal | Controller GPIO |
+| Signal | Development board GPIO |
 | --- | :---: |
 | Left wheel AIN / AEN | IO38 / IO21 |
 | Right wheel BIN / BEN | IO40 / IO41 |

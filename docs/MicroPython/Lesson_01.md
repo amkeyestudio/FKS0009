@@ -534,7 +534,7 @@ Copy these 16 bytes into `smile = bytes([...])` in the code and run it again; th
 
 | Item | Parameter |
 | --- | --- |
-| Display | 8×16 LED matrix (8 rows × 16 columns) |
+| Display | 8×16 dot matrix (8 rows × 16 columns) |
 | Signal pins | CLK = IO9, DIN = IO8 |
 | Font format | 16 bytes, one per column, bit0 at the top |
 | Brightness | `0x80` off; `0x88` dimmest, `0x8F` brightest; the examples use `0x8A` |
@@ -545,7 +545,7 @@ Copy these 16 bytes into `smile = bytes([...])` in the code and run it again; th
 
 The dot matrix needs only two signal lines plus power:
 
-| dot matrix pin | Controller GPIO |
+| dot matrix pin | Development board GPIO |
 | --- | :---: |
 | CLK | IO9 |
 | DIN | IO8 |

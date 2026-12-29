@@ -130,7 +130,7 @@ last_follow_check = 0
 
 
 def show_mode_icon():
-    # The matrix and line sensors share io8/io9: in line tracking mode turn the display off and hand the bus to I2C
+    # The matrix and line sensors share io8/io9: in line-tracking mode turn the display off and hand the bus to I2C
     if mode == 'line':
         car.Matrix_init(9, 8)
         car.Matrix_off()

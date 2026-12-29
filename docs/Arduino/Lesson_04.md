@@ -1,4 +1,4 @@
-### Lesson 4: Line Tracking
+### Lesson 4: Line-tracking
 
 #### **4.1 Introduction:**
 
@@ -156,7 +156,7 @@ PCF8574 pins are quasi-bidirectional: output drives strongly, but an input must 
 
 `digitalReadAll()` fetches all eight pins in a single I2C transaction instead of five separate reads; P5-P7 are unused. An infrared pair over a black line reflects little light and the module outputs low, so 'line detected' reads as 0. Applying `!` makes 1 mean 'on the line' and keeps the rest of the logic readable.
 
-#### **4.5 Experiment 2: Line Tracking**
+#### **4.5 Experiment 2: Line-tracking**
 
 Put the Mini Tracked Tank V4.0 on a black track, press reset, and let go: it completes a lap on its own, quick on the straights, easing the inner wheel back into line through gentle curves, and pivoting in place at a right-angle corner. In Experiment 1 you only watched the five readings; now they actually drive the car, and even a lost line can be searched out.
 
@@ -456,7 +456,7 @@ Seams, reflections and a lifting nose all cause momentary all-zero readings; sto
 
 #### **4.7 Wiring:**
 
-| Signal | Controller GPIO | Notes |
+| Signal | Development board GPIO | Notes |
 | --- | :---: | --- |
 | SDA | IO8 | Shared with the dot matrix DIN; the dot matrix is not used in this lesson |
 | SCL | IO9 | Shared with the dot matrix CLK; the dot matrix is not used in this lesson |
@@ -465,7 +465,7 @@ Seams, reflections and a lifting nose all cause momentary all-zero readings; sto
 
 Experiment 2 also requires the left and right wheel motors to be connected:
 
-| Signal | Controller GPIO |
+| Signal | Development board GPIO |
 | --- | :---: |
 | Left wheel AIN / AEN | IO38 / IO21 |
 | Right wheel BIN / BEN | IO40 / IO41 |
@@ -482,11 +482,11 @@ Experiment 2 also requires the left and right wheel motors to be connected:
 
 (3) Read the printed value with the inversion in mind: printed 1 means a channel is over a black line, printed 0 means white paper. All five printing 0 is the normal state on a light surface — it does not indicate a fault. All five printing 1 means either all five channels are over black at once, or the five `pinMode(INPUT)` calls were skipped: an unconfigured PCF8574 pin reads low, and the code's `!` turns that into a printed 1. Only when the numbers never change at all, under a finger as on white paper, should you suspect wiring (see item 1) or a missing power supply.
 
-##### **4.8.2 Experiment: Line Tracking**
+##### **4.8.2 Experiment: Line-tracking**
 
 (1) The car weaves on straights: lower `BASE_SPEED` from 115, try 100 for example, and check that the sensors aren't too far off the ground — mounted high, the reflection is weak and the direction drifts.
 
-(2) It cuts the inside and runs off on a gentle curve: gentle curves use the fixed line-follow speed, not `RECOVER_OUT` (which only applies to sharp turns and line-search recovery); lower that fixed speed or tune the sensor thresholds instead.
+(2) It cuts the inside and runs off on a gentle curve: gentle curves use the fixed line-tracking speed, not `RECOVER_OUT` (which only applies to sharp turns and line-search recovery); lower that fixed speed or tune the sensor thresholds instead.
 
 (3) It pivots on a right-angle turn but can't complete it: raise `RECOVER_IN` from 95 to 110 for more power on the reversing side.
 

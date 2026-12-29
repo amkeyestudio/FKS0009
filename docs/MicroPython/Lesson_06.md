@@ -18,7 +18,7 @@ Parts used in this lesson:
 | ESP32-S3 development board ×1 | 2.4 GHz router or phone hotspot ×1 |  |
 | ![](../media/kit_03.png) | ![](media/wifi.png) |  |
 
-**⚠️The gripper, soccer and related parts were installed in Chapter 2. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The gripper and related parts were installed in Chapter 2; the soccer ball is supplied in the kit, not installed. The table is for reference only — nothing needs to be removed. The wiring notes below show how the connections are made, again for reference, so no disassembly is required. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 **Gripper assembly steps (Experiment 2)**
 ![](media/IMG_9130.jpg)
@@ -140,8 +140,8 @@ The Shell prints `Soccer car ready` and the matrix shows the two square eyes (st
 | Press an arrow | Unchanged (standby eyes) | Car moves |
 | Press **Carry** | Unchanged | Gripper opens, ready to cup the ball |
 | Press **Shoot** | Unchanged | Gripper closes, ball is squeezed out |
-| Press **Goal** | Smiley immediately, back to eyes after 3 s | Score +1, shows **Goal!** |
-| Press **Reset** | Unchanged | Score back to 0 |
+| Press **Score a goal** | Smiley immediately, back to eyes after 3 s | Score +1, shows **Goal!** |
+| Press **Reset score** | Unchanged | Score back to 0 |
 
 ![](media/A16.gif)
 
@@ -152,7 +152,7 @@ How a match is actually played:
 1. Press **Carry** to open the gripper and cup the ball into it.
 2. Drive the ball in front of the goal with the arrows and line it up.
 3. Press **Shoot** and the gripper closes to squeeze the ball out.
-4. Once the ball crosses the goal line, press **Goal** to add a point and celebrate on the matrix.
+4. Once the ball crosses the goal line, press **Score a goal** to add a point and celebrate on the matrix.
 
 In a match the two actions have different goals. **Carry** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
 
@@ -494,7 +494,7 @@ Shared gripper wiring for both experiments:
 
 Experiment 2 also connects the wheel motors and the dot matrix:
 
-| Module | Pin | Controller GPIO |
+| Module | Pin | Development board GPIO |
 | --- | --- | :---: |
 | Left wheel AIN / AEN | direction / speed | IO38 / IO21 |
 | Right wheel BIN / BEN | direction / speed | IO40 / IO41 |

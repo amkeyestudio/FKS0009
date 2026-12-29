@@ -42,7 +42,7 @@ void AiCam::setMode(const String &mode) {
   } else if (m == "card") {
     sendCmd("MODE:CARD");    // Task card
   } else if (m == "line") {
-    sendCmd("MODE:LINE");    // Camera line tracking
+    sendCmd("MODE:LINE");    // Camera line-tracking
   } else {
     Serial.print("Unknown mode: ");
     Serial.println(mode);    // Print mode name

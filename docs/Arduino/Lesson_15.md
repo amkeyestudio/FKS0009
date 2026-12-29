@@ -43,9 +43,9 @@ A smiley appears on the dot matrix while a card is held, returning to the two ey
 #define PAN_CENTER    90  // Straight ahead, camera level
 
 // ===== Vision module serial port =====
-// Controller RX <- module TX, controller TX -> module RX, common ground required
-#define CAM_RX 18  // Controller RX pin
-#define CAM_TX 17  // Controller TX pin
+// Development board RX <- module TX, development board TX -> module RX, common ground required
+#define CAM_RX 18  // Development board RX pin
+#define CAM_TX 17  // Development board TX pin
 
 // ===== Dot matrix pins =====
 #define CLK_Pin 9  // Clock, connect to module CLK
@@ -390,18 +390,26 @@ The card name is passed through `trim()` and `toUpperCase()` before comparison, 
 
 ```cpp
 void driveMotors(int leftSpeed, int rightSpeed) {
-  leftSpeed  = constrain(leftSpeed,  -255, 255);  // Clamp left wheel
-  rightSpeed = constrain(rightSpeed, -255, 255);  // Clamp right wheel
+  leftSpeed  = constrain(leftSpeed,  -255, 255);  // Clamp left
+  rightSpeed = constrain(rightSpeed, -255, 255);  // Clamp right
 
   // Channel B: right wheel
   if (rightSpeed >= 0) {
     digitalWrite(MOTOR_BIN, HIGH);     // HIGH: forward
-    ledcWrite(MOTOR_BEN, rightSpeed);  // Duty cycle = speed
+    ledcWrite(MOTOR_BEN, rightSpeed);  // Duty = speed
   } else {
     digitalWrite(MOTOR_BIN, LOW);      // LOW: reverse
-    ledcWrite(MOTOR_BEN, -rightSpeed); // Absolute value; direction from the direction pin
+    ledcWrite(MOTOR_BEN, -rightSpeed); // Absolute value; direction from direction pin
   }
-  // Channel A: left wheel (same pattern)
+
+  // Channel A: left wheel
+  if (leftSpeed >= 0) {
+    digitalWrite(MOTOR_AIN, HIGH);    // HIGH: forward
+    ledcWrite(MOTOR_AEN, leftSpeed);  // Duty = speed
+  } else {
+    digitalWrite(MOTOR_AIN, LOW);     // LOW: reverse
+    ledcWrite(MOTOR_AEN, -leftSpeed); // Duty uses absolute value
+  }
 }
 ```
 
@@ -417,6 +425,6 @@ Channel A drives the left wheel and channel B the right wheel; the speed is sign
 
 (3) **U-turn falls short or overshoots**: the default `UTURN_TIME` of 1500 ms is a reference; floor friction and battery level both affect the actual angle. Increase it if the turn is short, decrease it if the car spins too far, and tune against your own car.
 
-(4) **Lens cannot see the card**: first confirm the pan-tilt is level at 90 degrees — at power-on `setup()` calls `panServo.write(90)`; if the module is crooked, check the pan-tilt servo wiring (IO42) and the Mounting B installation photos in `A-1.png`. UART TX and RX must be crossed (module TX to controller IO18, module RX to controller IO17); wired TX-to-TX neither side receives, and the tell-tale sign is the serial monitor showing `sent -> MODE:CARD` with no response.
+(4) **Lens cannot see the card**: first confirm the pan-tilt is level at 90 degrees — at power-on `setup()` calls `panServo.write(90)`; if the module is crooked, check the pan-tilt servo wiring (IO42) and the Mounting B installation photos in `A-1.png`. UART TX and RX must be crossed (module TX to development board IO18, module RX to development board IO17); wired TX-to-TX neither side receives, and the tell-tale sign is the serial monitor showing `sent -> MODE:CARD` with no response.
 
 (5) **Will not compile**: make sure `Card_Tasks.ino`, `AiCam.h`, and `AiCam.cpp` are in the same folder; the pan-tilt servo needs `ESP32Servo.h`, so install that library in your build environment (skip this if an earlier experiment already installed it).

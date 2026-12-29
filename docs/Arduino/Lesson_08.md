@@ -87,7 +87,7 @@ Servo myPan;           // Pan-tilt servo
 #define MOTOR_BEN 41  // Channel B speed: right wheel
 
 // ===== Dot matrix pins =====
-// 8x16 dot matrix, software-simulated timing, no device address
+// 8×16 dot matrix, software-simulated timing, no device address
 // Shares io8/io9 with the line-tracking module's SDA/SCL
 // Only refresh the display when switching modes to avoid interfering with the line-tracking bus
 #define CLK_Pin 9   // Clock, connect to dot matrix CLK
@@ -121,7 +121,7 @@ const int INNER_SPEED = 95;  // Inner wheel for sharp turns (reverse)
 uint8_t lastDir = 0;         // 0 straight, 1 line on left, 2 line on right
 unsigned long lostStartTime = 0;
 
-// Dot matrix and line tracking share io8/io9, exclusively by mode:
+// Dot matrix and line-tracking share io8/io9, exclusively by mode:
 //   Line-tracking mode -> display off, io8/io9 go to I2C
 //   Other modes -> release I2C, io8/io9 go to dot matrix
 
@@ -156,7 +156,7 @@ unsigned char smile[] = {
   0x40, 0x5C, 0x02, 0x02, 0x02, 0x1C, 0x00, 0x00
 };
 
-// Down arrow: spare for line tracking
+// Down arrow: spare for line-tracking
 // Display off in current line-tracking mode, not used for now
 unsigned char arrow_down[] = {
   0x00, 0x00, 0x00, 0x00, 0x10, 0x30, 0x7E, 0xFE,
@@ -269,7 +269,7 @@ void showModeIcon() {
     pinMode(DIN_Pin, OUTPUT);
     matrix_off();                 // Turn display off
 
-    Wire.begin();                 // Hand io8/io9 to line tracking
+    Wire.begin();                 // Hand io8/io9 to line-tracking
     Wire.setClock(400000);
     pcf8574.begin();
     return;
@@ -719,7 +719,7 @@ void showModeIcon() {
     pinMode(DIN_Pin, OUTPUT);
     matrix_off();                 // Turn display off
 
-    Wire.begin();                 // Hand io8/io9 to line tracking
+    Wire.begin();                 // Hand io8/io9 to line-tracking
     Wire.setClock(400000);
     pcf8574.begin();
     return;
@@ -833,7 +833,7 @@ void setMotor(int leftSpeed, int rightSpeed) {
 
 #### **8.5 Wiring:**
 
-| Module | Pin | Controller GPIO |
+| Module | Pin | Development board GPIO |
 | --- | --- | :---: |
 | Left wheel motor | AIN / AEN | IO38 / IO21 |
 | Right wheel motor | BIN / BEN | IO40 / IO41 |

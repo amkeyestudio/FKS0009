@@ -106,7 +106,7 @@ The gripper has no branches, just a four-beat loop: open, wait, close, wait. The
   clawServo.write(65);
 ```
 
-The mechanism makes 65 degrees the closest the jaws can close; below that they hit a hard stop. Writing 0 keeps the gears pushing against the stop and strips them over time. Do not force the jaws by hand while powered — check the mechanical range with the power off. The timer setup and pulse range are the same as Lesson 5's pan servo; only the pin changes.
+The mechanism makes 65 degrees the closest the jaws can close; below that they hit a hard stop. Writing 0 keeps the gears pushing against the stop and strips them over time. Do not force the jaws by hand while powered — check the mechanical range with the power off. The timer setup and pulse range are the same as Lesson 5's pan-tilt servo; only the pin changes.
 
 **(2) Open slowly so the ball can roll in**
 
@@ -151,10 +151,10 @@ With the car and the phone on the same Wi-Fi, enter that IP address in the phone
 | Action | dot matrix | Web page |
 | --- | --- | --- |
 | Press a direction key | Unchanged (standby eyes) | Car moves |
-| Press **Carry** | Unchanged | Gripper opens, ready to pocket the ball |
+| Press **Dribble** | Unchanged | Gripper opens, ready to pocket the ball |
 | Press **Shoot** | Unchanged | Gripper closes, ball is squeezed out |
-| Press **Goal** | Instantly shows a smiley, back to eyes after 3 s | Score +1, displays **Goal!** |
-| Press **Reset** | Unchanged | Score returns to 0 |
+| Press **Add a Goal** | Instantly shows a smiley, back to eyes after 3 s | Score +1, displays **Goal!** |
+| Press **Reset Score** | Unchanged | Score returns to 0 |
 
 ![](media/A16.gif)
 
@@ -164,12 +164,12 @@ With the car and the phone on the same Wi-Fi, enter that IP address in the phone
 
 How the match is actually played:
 
-1. **Carry** opens the gripper to pocket the ball.
+1. **Dribble** opens the gripper to pocket the ball.
 2. Use the direction keys to bring the ball in front of the goal and line it up.
 3. Press **Shoot** to close the gripper and squeeze the ball out.
-4. Once the ball crosses the line, press **Goal** to add a point and celebrate on the dot matrix.
+4. Once the ball crosses the line, press **Add a Goal** to add a point and celebrate on the dot matrix.
 
-In a match the two actions have different goals. **Carry** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
+In a match the two actions have different goals. **Dribble** only opens the jaws to make a pocket; the ball is lined up afterwards with the direction keys, so the opening needs to be fully open and ready, not paced. **Shoot** must snap the jaws shut to push the ball out toward the goal — closing slowly would cradle the ball and leave it at your feet, and the stored energy of a fast close is what sends it forward. The 15 ms per-degree delay is therefore kept in the gripper demo and left out of the soccer sketch. If the ball veers sideways, aim the nose square at the goal first: the jaws close inward, and an uneven grip on an angled ball pushes it to one side.
 
 ##### **6.4.2 Test Code:**
 
@@ -577,7 +577,7 @@ Shared gripper wiring for both experiments:
 
 Experiment 2 also connects the wheel motors and the dot matrix:
 
-| Module | Pin | Controller GPIO |
+| Module | Pin | Development board GPIO |
 | --- | --- | :---: |
 | Left wheel AIN / AEN | direction / speed | IO38 / IO21 |
 | Right wheel BIN / BEN | direction / speed | IO40 / IO41 |
@@ -617,7 +617,7 @@ Experiment 2 also connects the wheel motors and the dot matrix:
 
 (3) **The gripper cannot hold the ball**: check that the jaws open to 125° and close to 65°, and that nothing blocks the fingers. Writing an angle below 65 drives the servo into its mechanical stop — the grip comes from the servo's stall torque, not from a smaller angle, and forcing it lower strips the gears.
 
-(4) **Pressing Goal does not change the score**: the score only increments from the web page's **Goal** button, after the ball has crossed the line. Confirm the button request reaches the board (the dot matrix briefly shows a smiley) and that `score` is not being reset by a stray **Reset** press.
+(4) **Pressing Add a Goal does not change the score**: the score only increments from the web page's **Add a Goal** button, after the ball has crossed the line. Confirm the button request reaches the board (the dot matrix briefly shows a smiley) and that `score` is not being reset by a stray **Reset Score** press.
 
 (5) **The dot matrix shows no expression**: check the CLK and DIN wiring against wiring table in Section 6.6, and confirm the board is powered. The display shows standby eyes until a key is pressed, then a smiley for about 3 s after a goal.
 

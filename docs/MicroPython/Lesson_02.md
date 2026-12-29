@@ -18,7 +18,7 @@ Parts used in this lesson:
 | 2.4 GHz router or phone hotspot ×1 |  |
 | ![](media/wifi.png) |  |
 
-**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the controller. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the development board. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 #### **2.3 Experiment 1: Motor Driving and Speed Control**
 
@@ -176,7 +176,7 @@ while True:
         time.sleep_ms(20)
 ```
 
-`range(0, 256, 5)` raises the duty cycle by 5 to 255, so speed climbs smoothly; `car.forward()` is used because it also sets the direction to forward. Every 20 ms the code updates, and `step` cycles 0-15 to slice the heart bitmap for the scrolling display. `duty % 20 == 0` changes the frame only every 20 steps — changing it every iteration would roll all 16 frames several times and look like flicker. Deceleration uses `range(255, -1, -5)`.
+`range(0, 256, 5)` raises the duty cycle by 5 to 255, so speed climbs smoothly; `car.forward()` is used because it also sets the direction to forward. The loop runs every 20 ms and raises the duty by 5 each time, while `step` cycles 0-15 to slice the heart bitmap for the scrolling display. `duty % 20 == 0` is true once every 4 loop iterations (about 80 ms), so the frame changes every 80 ms — changing it every iteration would roll all 16 frames several times and look like flicker. Deceleration uses `range(255, -1, -5)`.
 
 #### **2.4 Experiment 2: Wi-Fi Car Control**
 

@@ -33,7 +33,7 @@ struct CamData {
 // Internal flow: accumulate a line byte by byte -> split mode and data -> write to buffer by mode
 class AiCam {
 public:
-  AiCam(uint8_t rxPin, uint8_t txPin);  // Controller RX/TX pins
+  AiCam(uint8_t rxPin, uint8_t txPin);  // Development board RX/TX pins
 
   void begin();                          // Start serial, called once from setup()
   void sendCmd(const String &cmd);       // Send a command
@@ -55,13 +55,13 @@ public:
   bool isCardValid();                    // Recognized in this frame
   void clearCard();                      // Clear card buffer
 
-  int getLineOffset();                   // Get line tracking offset
-  int getLineAngle();                    // Get line tracking angle
-  int getLineValid();                    // Get line tracking valid flag
+  int getLineOffset();                   // Get line-tracking offset
+  int getLineAngle();                    // Get line-tracking angle
+  int getLineValid();                    // Get line-tracking valid flag
 
 private:
-  uint8_t _rxPin;                        // Controller receive pin
-  uint8_t _txPin;                        // Controller transmit pin
+  uint8_t _rxPin;                        // Development board receive pin
+  uint8_t _txPin;                        // Development board transmit pin
   HardwareSerial *_serial;               // Hardware serial, points to Serial2
 
   CamData _data;                         // Data buffer

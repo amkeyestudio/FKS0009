@@ -1,4 +1,4 @@
-# QR code expression cards: scan a QR code and the 8x16 dot matrix shows a matching kaomoji
+# QR code expression cards: scan a QR code and the 8×16 dot matrix shows a matching kaomoji
 # Six cards: HAPPY / LOVE / SAD / SPEECHLESS / WINK show a still face, PARTY plays a celebration animation
 import time
 from mini_tracked_tank_robot import MiniTrackedTankRobot

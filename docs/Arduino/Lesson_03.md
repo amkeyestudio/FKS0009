@@ -883,7 +883,7 @@ Ten readings per second mean a target approaching at 1 m/s moves only 10 cm betw
 
 | Item | Parameter |
 | --- | --- |
-| Module | HC-SR04 ultrasonic distance module |
+| Module | HC-SR04 ultrasonic module |
 | Trig / Echo | IO13 / IO12 |
 | Trigger pulse | 10 µs |
 | Range | 2–300 cm, out of range returns 0 |
@@ -894,14 +894,14 @@ Ten readings per second mean a target approaching at 1 m/s moves only 10 cm betw
 
 Shared ultrasonic wiring for all three experiments:
 
-| Ultrasonic pin | Controller GPIO |
+| Ultrasonic pin | Development board GPIO |
 | --- | :---: |
 | Trig | IO13 |
 | Echo | IO12 |
 
 Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the dot matrix:
 
-| Module | Pin | Controller GPIO |
+| Module | Pin | Development board GPIO |
 | --- | --- | :---: |
 | pan-tilt servo (Exp. 2) | Signal | IO42 |
 | Left motor (channel A, AIN/AEN) | Direction / speed | IO38 / IO21 |
@@ -938,13 +938,13 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 
 (1) The pan-tilt turns but the reading is not straight to the side: you measured before the servo reached its position after `write(180)`. Those two `delay(300)` calls cannot be skipped — wait for the pan-tilt to settle before reading, and the direction will line up.
 
-(2) While driving straight the nose stays crooked and the ultrasonic sensor looks off to an angle: you forgot `write(90)` to recenter after measuring left and right. Add that line after the distance comparison.
+(2) While driving straight the nose stays crooked and the ultrasonic module looks off to an angle: you forgot `write(90)` to recenter after measuring left and right. Add that line after the distance comparison.
 
 (3) The left/right decision is always backwards: first confirm how the servo is mounted — 180° should point to the car's left and 0° to its right, and the two distance variables are named on that premise. If the servo is mounted the other way round, or the pulse range passed to `attach()` has been changed so the midpoint shifts, the names no longer match the real directions and the side choice flips too. Lift the car off the ground and call `write(180)` manually to see which way the pan-tilt turns — quicker than reading the code.
 
 ##### **3.9.3 Experiment: Ultrasonic Following**
 
-(1) The closer your hand gets, the more the car lunges forward: Trig and Echo are reversed, so the reading is always 0. Swap the two signal wires in the 4P connector according to the wiring table.
+(1) The car does not react and the matrix shows a question mark: Trig and Echo are reversed, so the reading stays at 0 and the code treats it as invalid and stops. Swap the two signal wires in the 4P connector according to the wiring table.
 
 (2) Your hand hovers around 30 cm and the car jerks between forward and stop: 30 cm is exactly the `safeDistance` boundary, so a reading that jitters around it switches the car between "follow" and "stop". Hold your hand steady, or filter the readings more heavily.
 

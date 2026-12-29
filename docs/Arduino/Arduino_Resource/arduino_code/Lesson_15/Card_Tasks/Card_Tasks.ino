@@ -13,9 +13,9 @@
 #define PAN_CENTER    90  // Straight ahead, camera level
 
 // ===== Vision module serial port =====
-// Controller RX <- module TX, controller TX -> module RX, common ground required
-#define CAM_RX 18  // Controller RX pin
-#define CAM_TX 17  // Controller TX pin
+// Development board RX <- module TX, development board TX -> module RX, common ground required
+#define CAM_RX 18  // Development board RX pin
+#define CAM_TX 17  // Development board TX pin
 
 // ===== Dot matrix pins =====
 #define CLK_Pin 9  // Clock, connect to module CLK

@@ -1,5 +1,5 @@
 # mini_tracked_tank_robot.py - hardware driver for the Mini Tracked Tank Robot
-# Covers: motors, pan-tilt servo, claw servo, 8x16 dot matrix, five-channel line tracking (PCF8574), ultrasonic ranging
+# Covers: motors, pan-tilt servo, claw servo, 8×16 dot matrix, five-channel line-tracking (PCF8574), ultrasonic ranging
 # Usage: car = MiniTrackedTankRobot(), then initialise the peripherals you need
 
 from machine import Pin, PWM, I2C, time_pulse_us
@@ -127,7 +127,7 @@ class MiniTrackedTankRobot:
         self.claw.duty_u16(int(pulse / 20000 * 65535))
         self.quiet_motor()
 
-    # ==================== 8x16 dot matrix ====================
+    # ==================== 8×16 dot matrix ====================
     def Matrix_init(self, CLK_PIN=9, DIN_PIN=8):
         # The matrix and line sensors share io8/io9: release I2C first, then switch both pins back to plain outputs
         if self.i2c is not None:
@@ -205,9 +205,9 @@ class MiniTrackedTankRobot:
             self.Matrix_display(matrix_value[i:] + matrix_value[:i])
             time.sleep_ms(step_ms)
 
-    # ==================== Five-channel line tracking (PCF8574) ====================
+    # ==================== Five-channel line-tracking (PCF8574) ====================
     def Line_init(self, SCL_PIN=9, SDA_PIN=8, port=0):
-        # io8/io9 are shared with the matrix, call this before line tracking to hand the bus back to I2C
+        # io8/io9 are shared with the matrix, call this before line-tracking to hand the bus back to I2C
         self.i2c = I2C(port, scl=Pin(SCL_PIN), sda=Pin(SDA_PIN), freq=400000)
         try:
             self.i2c.writeto(0x20, b'\xff')   # Set every pin as an input

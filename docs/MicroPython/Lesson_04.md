@@ -1,4 +1,4 @@
-### Lesson 4: Line Tracking
+### Lesson 4: Line-tracking
 
 #### **4.1 Introduction:**
 
@@ -114,13 +114,13 @@ while True:
 
 `car.Line_get()` returns all five sensor levels at once, assigned left to right to A-E. The library has already inverted them, so **1 means on the black line and 0 means white** — use the values directly, unlike the Arduino version where you must add `!`. `format` builds one Shell line; `sleep_ms(200)` sets the print interval, lower it to see changes more finely.
 
-#### **4.5 Experiment 2: Line Tracking**
+#### **4.5 Experiment 2: Line-tracking**
 
 Put the car on a black track, press reset, and it completes a lap on its own: fast on the straights, slowing the inner wheel on gentle curves to hug the line again, and reversing the inner wheel at a right-angle corner to pivot around. The previous lesson only printed the five readings to the Shell; now those readings actually drive the car, and even a lost line can be searched out.
 
 ##### **4.5.1 Expected Behavior:**
 
-The Shell below Thonny prints **Line following started** once at the beginning and nothing afterwards — the main loop contains no `print()`, and the 5 ms cycle is left to the motors.
+The Shell below Thonny prints **Line tracking started** once at the beginning and nothing afterwards — the main loop contains no `print()`, and the 5 ms cycle is left to the motors.
 
 | Situation | Behavior |
 | --- | --- |
@@ -309,7 +309,7 @@ The first all-zero frame records `time.ticks_ms()`; `time.ticks_diff()` computes
 
 #### **4.7 Wiring:**
 
-| Signal | Controller GPIO | Note |
+| Signal | Development board GPIO | Note |
 | --- | :---: | --- |
 | SDA | IO8 | Shared with the dot matrix DIN; the dot matrix is not used in this lesson |
 | SCL | IO9 | Shared with the dot matrix CLK; the dot matrix is not used in this lesson |
@@ -318,7 +318,7 @@ The first all-zero frame records `time.ticks_ms()`; `time.ticks_diff()` computes
 
 Experiment 2 also requires the left and right wheel motors to be connected:
 
-| Signal | Controller GPIO |
+| Signal | Development board GPIO |
 | --- | :---: |
 | Left wheel AIN / AEN | IO38 / IO21 |
 | Right wheel BIN / BEN | IO40 / IO41 |
@@ -337,16 +337,16 @@ Experiment 2 also requires the left and right wheel motors to be connected:
 
 (4) A Shell `NameError: name 'A' isn't defined` means A is being printed before `A, B, C, D, E = car.Line_get()` has run; put the probe-reading line before the print.
 
-##### **4.8.2 Experiment: Line Tracking**
+##### **4.8.2 Experiment: Line-tracking**
 
 (1) Running the code raises `ImportError: no module named 'mini_tracked_tank_robot'`, which means the board-level library is not on the board; use Thonny's **Save to board** to put the library file into the `lib/` directory and run it again.
 
 (2) The car weaves left and right on a straight line. First lower `BASE_SPEED` from 115, for example to 100, and try again; at the same time check whether the probes sit too far above the ground — mounted high, the reflection is weak and the heading drifts easily.
 
-(3) The car cuts the inside of a gentle curve and shoots off. Gentle curves use the fixed line-follow speed, not `RECOVER_OUT` (only sharp turns and line-search recovery use it); lower that fixed speed or tune the sensor thresholds instead.
+(3) The car cuts the inside of a gentle curve and shoots off. Gentle curves use the fixed line-tracking speed, not `RECOVER_OUT` (only sharp turns and line-search recovery use it); lower that fixed speed or tune the sensor thresholds instead.
 
 (4) On a right-angle corner the car pivots but cannot get round. Raise `RECOVER_IN` from 95 to 110 so the reversed side pulls harder.
 
-(5) The car turns the opposite way altogether. First check whether the A and B motor wires are swapped — just swap the 2P plugs of the two motors, no code change needed; if the wiring is fine, check the two arguments of `car.drive()`, which is defined as `car.drive(left, right)`, and written the other way round the car drives backwards.
+(5) The car turns the opposite way altogether. First check whether the A and B motor wires are swapped — just swap the 2P plugs of the two motors, no code change needed; if the wiring is fine, check the two arguments of `car.drive()`, which is defined as `car.drive(left, right)`, and written the other way round the car turns the opposite way.
 
 (6) After leaving a corner the car spins around and cannot find the line: once all five probes read 0 it searches in the direction remembered in `last_dir` for 1.5 seconds, then stops. If it loses the line often on that stretch, increase the search timeout from 1500 to 2000.

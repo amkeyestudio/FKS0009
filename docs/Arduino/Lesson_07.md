@@ -22,7 +22,7 @@ Parts used in this lesson:
 
 ![](media/principle_07_ir.svg)
 
-An infrared remote does not send key numbers; it sends a frame of pulses encoded in time. The remote turns the key into a fixed frame, drives the IR LED, and transmits it on a 38 kHz carrier. The receiver demodulates the light back into a logic level, and the controller decodes the key.
+An infrared remote does not send key numbers; it sends a frame of pulses encoded in time. The remote turns the key into a fixed frame, drives the IR LED, and transmits it on a 38 kHz carrier. The receiver demodulates the light back into a logic level, and the development board decodes the key.
 
 ##### **7.3.1 Modulation**
 
@@ -38,7 +38,7 @@ Hence the carrier. A 38 kHz square wave is gated by the raw signal — passing w
 
 A NEC frame has four parts: a leader (9 ms low, 4.5 ms high) marking the start, a user code identifying the device, a data code carrying the key, and an inverse data code for checking.
 
-Bits are told apart by pulse spacing: 560 µs of high is a 0, 1690 µs of high is a 1. Decoding is simply measuring each high period. The receiver module inverts the carrier, so an emitted burst appears as a low level at the controller pin.
+Bits are told apart by pulse spacing: 560 µs of high is a 0, 1690 µs of high is a 1. Decoding is simply measuring each high period. The receiver module inverts the carrier, so an emitted burst appears as a low level at the development board pin.
 
 #### **7.4 Experiment 1: IR Receiving**
 
@@ -419,7 +419,7 @@ When no infrared frame arrives the first `if` is simply skipped and the second s
     }
 ```
 
-Holding a direction key sends a repeat frame every 108 ms; calling `handleKey()` on every one would re-issue 'forward' nine times a second and flood the serial monitor. Here a long press only pushes `lastKeyTime` forward — the action already ran on the original press. `isKnownKey()` keeps number and volume keys from extending the timeout: pressing an unused key should not keep the car 'connected'.
+Holding a direction key sends a repeat frame every 108 ms; calling `handleKey()` on every one would re-issue 'forward' nine times a second and flood the serial monitor. Here a long press only pushes `lastKeyTime` forward — the action already ran on the original press. `isKnownKey()` keeps number and volume keys from triggering actions, but repeat frames refresh `lastKeyTime` before `isKnownKey()` runs, so holding an undefined key still extends the timeout.
 
 **(3) The timeout variable and 1.5 seconds**
 
@@ -453,7 +453,7 @@ Shared IR receiver wiring for both experiments:
 
 Experiment 2 also connects the wheel motors:
 
-| Signal | Controller GPIO |
+| Signal | Development board GPIO |
 | --- | :---: |
 | Left wheel AIN / AEN | IO38 / IO21 |
 | Right wheel BIN / BEN | IO40 / IO41 |

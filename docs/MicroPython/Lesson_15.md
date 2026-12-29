@@ -133,7 +133,7 @@ while True:
 
 :::{admonition} Note
 :class: note
-**This lesson needs two files**: `Card_Tasks.py` and `aicam.py` (the vision module driver). Put `aicam.py` where the car can import it; `setMode()` and all the mode readers live in that library.
+**This lesson needs three files**: `Card_Tasks.py` (main program), `aicam.py` (vision module driver library) and `mini_tracked_tank_robot.py` (board driver library). Put both libraries where the car can import them; `setMode()` and all the mode readers live in `aicam.py`.
 :::
 
 #### **15.3 Flowchart:**
@@ -235,6 +235,6 @@ The speeds passed to `car.drive(left, right)` are signed: positive means forward
 
 (3) **U-turn falls short or overshoots**: the default `UTURN_TIME` of 1500 ms is a reference; floor friction and battery level both affect the actual angle. Increase it if the turn is short, decrease it if the car spins too far, and tune against your own car.
 
-(4) **Lens cannot see the card**: first confirm the pan-tilt is level at 90 degrees — at power-on the code calls `car.Servo_set_angle(90)`; if the module is crooked, check the pan-tilt servo wiring (IO42). UART TX and RX must be crossed (module TX to controller IO18, module RX to controller IO17); wired TX-to-TX neither side receives, and the tell-tale sign is the serial monitor showing `MODE:CARD` with no response.
+(4) **Lens cannot see the card**: first confirm the pan-tilt is level at 90 degrees — at power-on the code calls `car.Servo_set_angle(90)`; if the module is crooked, check the pan-tilt servo wiring (IO42). UART TX and RX must be crossed (module TX to development board IO18, module RX to development board IO17); wired TX-to-TX neither side receives, and the tell-tale sign is the serial monitor showing `MODE:CARD` with no response.
 
-(5) **ImportError at runtime**: make sure `aicam.py` and `mini_tracked_tank_robot.py` are in a directory the car can import from; the sketch will not run if either library is missing.
+(5) **ImportError at runtime**: make sure `aicam.py` and `mini_tracked_tank_robot.py` are in a directory the car can import from; the script will not run if either library is missing.

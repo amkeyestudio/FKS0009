@@ -2,11 +2,13 @@
 
 ![](media/intro_17.jpg)
 
-From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the controller to process — it is a small computer in its own right, doing the recognition inside the module and returning a single word to the Shell: RED or YELLOW. This lesson lets the car sort blocks by color.
+From this lesson on, the car can see colors. The small camera on the pan-tilt does not send the picture back for the development board to process — it is a small computer in its own right, doing the recognition inside the module and returning fixed-format strings such as `COLOR:RED` to the Shell. This lesson lets the car sort blocks by color.
 
 #### **10.1 Expected Behavior:**
 
 - **Mounting A:** the lens points down at the ground. Refit the module as shown in the installation chapter before this experiment.
+
+Set a red and a yellow block about 10–15 cm in front of the car on a flat surface, with the lens facing down (Mounting A). After power-on the pan-tilt levels off; the car approaches a red block and pushes it left, a yellow block and pushes it right. A correct run ends with each block on its own side. The GIF below shows one successful pass.
 
 ![](media/A17.gif)
 
@@ -277,6 +279,6 @@ Each pass calls `cam.read()` for the new frame and `cam.color()` for the result,
 
 (2) If the Shell keeps printing **Target detected** but the car does not move, check whether `T_APPROACH` has been set to 0 — with no duration the approach never runs; then check the battery, since the motors cannot move at low voltage, and try a fully charged pack.
 
-(3) Missing the block is the old weakness of the fixed `T_APPROACH = 350` step: on carpet the friction is higher and 350 ms is not enough, so try 500 ms. It is essentially estimating distance by time; closing the loop with the ultrasonic sensor would be steadier.
+(3) Missing the block is the old weakness of the fixed `T_APPROACH = 350` step: on carpet the friction is higher and 350 ms is not enough, so try 500 ms. It is essentially estimating distance by time; closing the loop with the ultrasonic module would be steadier.
 
 (4) Recognizing the wrong color means the module is sensitive to lighting, and yellow is easily taken for red under warm lamps. Test under white light or daylight, and do not run it next to strongly tinted lighting.

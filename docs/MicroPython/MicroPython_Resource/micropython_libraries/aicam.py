@@ -33,7 +33,7 @@ class AiCam:
 
     # ==================== Initialisation ====================
     def begin(self, tx=17, rx=18, baud=9600):
-        # Controller TX to module RX, controller RX to module TX, with a common ground
+        # Development board TX to module RX, development board RX to module TX, with a common ground
         self.uart = UART(2, baudrate=baud, tx=tx, rx=rx, timeout=0)
         time.sleep_ms(500)              # Wait for the module to stabilise after power-up (same as the 500 ms in the Arduino version)
 

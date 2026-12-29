@@ -35,7 +35,7 @@ The phone page has four mode buttons along the top and the arrow, pan and grippe
 | Mode | dot matrix | Behavior |
 | --- | --- | --- |
 | Manual | Smiley | Drive with the arrows, stops 1.5 s after release |
-| Line following | Screen off | Follows the line by itself, modes can still be switched from the page |
+| Line tracking | Screen off | Follows the line by itself, modes can still be switched from the page |
 | Avoidance | Exclamation mark | Stops at an obstacle, looks left and right, then goes around |
 | Following | Heart | Follows your hand at 30 to 50 cm |
 
@@ -182,7 +182,7 @@ last_follow_check = 0
 
 
 def show_mode_icon():
-    # The matrix and line sensors share io8/io9: in line tracking mode turn the display off and hand the bus to I2C
+    # The matrix and line sensors share io8/io9: in line-tracking mode turn the display off and hand the bus to I2C
     if mode == 'line':
         car.Matrix_init(9, 8)
         car.Matrix_off()
@@ -429,7 +429,7 @@ The main loop dispatches by mode, and `mode` decides which of the four is runnin
 
 ```python
 def show_mode_icon():
-    # The matrix and line sensors share io8/io9: in line tracking mode turn the display off and hand the bus to I2C
+    # The matrix and line sensors share io8/io9: in line-tracking mode turn the display off and hand the bus to I2C
     if mode == 'line':
         car.Matrix_init(9, 8)
         car.Matrix_off()
@@ -567,14 +567,14 @@ Every loop starts with `server.handle()` and then runs exactly one of line, avoi
 
 #### **8.5 Wiring:**
 
-| Module | Pin | Controller GPIO |
+| Module | Pin | Development board GPIO |
 | --- | --- | :---: |
 | Left wheel motor | AIN / AEN | IO38 / IO21 |
 | Right wheel motor | BIN / BEN | IO40 / IO41 |
 | Ultrasonic | Trig / Echo | IO13 / IO12 |
 | dot matrix | CLK / DIN | IO9 / IO8 |
 | Line-tracking I2C | SCL / SDA | IO9 / IO8 |
-| Pan servo | Signal | IO42 |
+| Pan-tilt servo | Signal | IO42 |
 | Gripper servo | Signal | IO11 |
 
 - ⚠️**Note**: the components in the wiring diagram only illustrate the connections; there is no need to take the ultrasonic module's housing apart for the actual wiring.

@@ -2,7 +2,7 @@
 
 ![](media/intro_17.jpg)
 
-From this lesson on, the car can see colors. The TinyVision AI vision camera on the pan-tilt does not beam video back for the controller to analyze — it is a small computer in its own right, recognition is finished inside the module, and what comes back over serial is a short fixed-format string such as `COLOR:RED`. This lesson lets the car sort blocks by color.
+From this lesson on, the car can see colors. The TinyVision AI vision camera on the pan-tilt does not beam video back for the development board to analyze — it is a small computer in its own right, recognition is finished inside the module, and what comes back over serial is a short fixed-format string such as `COLOR:RED`. This lesson lets the car sort blocks by color.
 
 #### **10.1 Expected Behavior:**
 
@@ -29,9 +29,9 @@ Set a red and a yellow block about 10–15 cm in front of the car on a flat surf
 #define PAN_SERVO_PIN  42  // Pan-tilt servo on IO42
 
 // ===== Vision module serial port =====
-// Controller RX <- module TX, controller TX -> module RX, common ground required
-#define CAM_RX 18  // Controller RX pin
-#define CAM_TX 17  // Controller TX pin
+// Development board RX <- module TX, development board TX -> module RX, common ground required
+#define CAM_RX 18  // Development board RX pin
+#define CAM_TX 17  // Development board TX pin
 
 // ===== Dot matrix pins =====
 #define CLK_Pin 9  // Clock, connect to module CLK
@@ -349,9 +349,9 @@ The eight actions after a color is recognized run in order, five on the outbound
 
 ```cpp
 // ===== Vision module serial port =====
-// Controller RX <- module TX, controller TX -> module RX, common ground required
-#define CAM_RX 18  // Controller RX pin
-#define CAM_TX 17  // Controller TX pin
+// Development board RX <- module TX, development board TX -> module RX, common ground required
+#define CAM_RX 18  // Development board RX pin
+#define CAM_TX 17  // Development board TX pin
 ```
 
 The development board receives on IO18 (wired to the module's TX) and transmits on IO17 (module RX) with a common ground. The module runs at 9600 baud and sends no image — it processes the frame internally and returns only 'what color it saw'. The board's job is to read a sentence and turn it into mechanical actions.

@@ -1,4 +1,4 @@
-### Lesson 11: AI Vision Module - Camera Line Tracking
+### Lesson 11: AI Vision Module - Camera Line-tracking
 
 ![](media/intro_18.jpg)
 
@@ -32,16 +32,16 @@ Camera line-tracking is far more sensitive to light than infrared. Floor reflect
 #define MOTOR_BEN 41  // Channel B speed: right wheel
 
 // ===== Vision module serial port =====
-// Controller RX <- module TX, controller TX -> module RX, common ground required
+// Development board RX <- module TX, development board TX -> module RX, common ground required
 // Modify according to actual wiring
-#define CAM_RX 18  // Controller RX pin
-#define CAM_TX 17  // Controller TX pin
+#define CAM_RX 18  // Development board RX pin
+#define CAM_TX 17  // Development board TX pin
 
 // ===== Dot matrix pins =====
 #define CLK_Pin 9  // Clock, connect to module CLK
 #define DIN_Pin 8  // Data, connect to module DIN
 
-// ===== Line-following parameters =====
+// ===== Line-tracking parameters =====
 #define BASE_SPEED   130  // Base straight-line speed
 #define KP           0.4  // Proportional coefficient
 #define KD           0.6  // Derivative coefficient, suppresses overshoot
@@ -112,7 +112,7 @@ void setup() {
   // Show standby expression
   showFace(FACE_EYES);
 
-  // Start the vision module in line-following mode
+  // Start the vision module in line-tracking mode
   aiCam.begin();
   aiCam.setMode("line");
 
@@ -390,9 +390,9 @@ When the camera loses the line, the code does not stop immediately: `lastError` 
 
 #### **11.5 Troubleshooting:**
 
-##### **11.5.1 Experiment: Camera Line Tracking**
+##### **11.5.1 Experiment: Camera Line-tracking**
 
-(1) **Not a single line on the Serial Monitor**: check the wiring first. The TinyVision AI vision camera's TX goes to controller IO18 and RX to IO17 — the two must cross; the baud rate is 9600, and a mismatch gives either garbage or nothing at all.
+(1) **Not a single line on the Serial Monitor**: check the wiring first. The TinyVision AI vision camera's TX goes to development board IO18 and RX to IO17 — the two must cross; the baud rate is 9600, and a mismatch gives either garbage or nothing at all.
 
 (2) **The car weaves through bends**: tune `KP` and `KD`. Currently `KP = 0.4` and `KD = 0.6`; hold KD fixed and lower KP until the car can follow the line, then add KD to settle the oscillation. Too much KD makes the car shudder.
 

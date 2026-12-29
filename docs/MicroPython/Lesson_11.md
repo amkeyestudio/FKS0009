@@ -1,4 +1,4 @@
-### Lesson 11: AI Vision Module - Camera Line Tracking
+### Lesson 11: AI Vision Module - Camera Line-tracking
 
 ![](media/intro_18.jpg)
 
@@ -7,6 +7,8 @@ Lesson 4 followed the line with five infrared probes mounted close to the ground
 #### **11.1 Expected Behavior:**
 
 - **Mounting A:** the lens points down at the ground, same as Lesson 10.
+
+Lay a black track on a light floor and set the car on it with the lens facing down (Mounting A). After a few seconds the car follows the line through gentle curves and recovers when it briefly loses the line; a 0.6 s search that finds nothing ends in a stop and a sad face. Success means one full lap without leaving the track. The GIF below shows a typical run.
 
 ![](media/A18.gif)
 
@@ -240,7 +242,7 @@ Losing the line does not stop the car immediately: `last_error` remembers which 
 
 #### **11.5 Troubleshooting:**
 
-##### **11.5.1 Experiment: Camera Line Tracking**
+##### **11.5.1 Experiment: Camera Line-tracking**
 
 (1) An `ImportError` as soon as it starts, saying `aicam` or `mini_tracked_tank_robot` cannot be found, means the library files are not in the board's `lib/`. Use Thonny to save `aicam.py` and `mini_tracked_tank_robot.py` into the `lib/` directory on the board's file system, then run it again.
 

@@ -18,7 +18,7 @@ Parts used in this lesson:
 | 2.4 GHz router or phone hotspot ×1 |  |
 | ![](media/wifi.png) |  |
 
-**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the controller. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The motors come fitted to the chassis; Chapter 2 only stacks the expansion board onto the development board. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz Wi-Fi hotspot. For the complete kit, see the parts list in Section 1.4.**
 
 #### **2.3 Experiment 1: Motor Driving and Speed Control**
 

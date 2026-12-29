@@ -119,7 +119,7 @@ car.Matrix_init(9, 8)       # Dot matrix CLK=9 DIN=8
 car.stop_motor()            # Stop the car on power-up
 
 cam = AiCam()               # Vision module instance
-cam.begin(tx=17, rx=18)     # Controller TX -> module RX, RX <- module TX
+cam.begin(tx=17, rx=18)     # Development board TX -> module RX, RX <- module TX
 cam.setMode(cam.FACE)       # Face mode first: sing Happy Birthday on seeing a face, then switch to color mode automatically
 time.sleep_ms(1000)         # Wait for the module to finish switching
 

@@ -4,9 +4,9 @@
 
 ## 1.1 Introduction
 
-This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and an TinyVision AI vision camera for object grabbing, color tracking, camera-based line-tracking, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 9 lessons (20 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
+This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and a TinyVision AI vision camera for object grabbing, color tracking, camera-based line-tracking, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 15 lessons (22 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
 
-The robot uses an Espressif ESP32-S3 as its main controller and a chassis with two tracks on the left and right. It can turn in place and handles obstacles and slopes more steadily than wheeled robots. An 8×16 dot matrix display on the front shows expressions and status, so you can tell which step the program is running without connecting to a computer. The motor driver board delivers 3A of current, plenty for the two track motors plus the servos on the pan-tilt and gripper, with headroom for extra modules.
+The robot uses an Espressif ESP32-S3 as its development board and a chassis with two tracks on the left and right. It can turn in place and handles obstacles and slopes more steadily than wheeled robots. An 8×16 dot matrix display on the front shows expressions and status, so you can tell which step the program is running without connecting to a computer. The motor driver board delivers 3A of current, plenty for the two track motors plus the servos on the pan-tilt and gripper, with headroom for extra modules.
 
 Assembly is simple: most parts are fixed with screws and standoffs, and the expansion board plugs directly onto the development board's header pins, so no soldering is needed. Following a few steps, you also walk through the basic concepts of line-tracking, obstacle avoidance, ultrasonic ranging, motor driving, and wireless remote control. The first eight lessons build up the robot's functions one by one, and Lesson 9 introduces the TinyVision AI vision camera used in Lessons 10–15.
 
@@ -16,13 +16,13 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 2. **Tracked chassis**: Each track is driven by its own motor, allowing in-place turning. It handles obstacles and slopes more steadily than wheeled designs, has a low center of gravity, and is less likely to tip over.
 3. **Visible status**: The 8×16 dot matrix display shows expressions and direction icons directly, so you can tell which step the program is on without opening the serial monitor on a computer.
 4. **Sufficient sensing**: Ultrasonic ranging and infrared line-tracking form the base; the TinyVision AI vision camera is added for advanced work, so the robot acts on whatever it detects.
-5. **Hands-on capable**: The pan-tilt servo turns the ultrasonic sensor and camera to scan, and the front gripper picks up objects, handling tasks such as color sorting and target transport.
+5. **Hands-on capable**: The pan-tilt servo turns the ultrasonic module and camera to scan, and the front gripper picks up objects, handling tasks such as color sorting and target transport.
 6. **Phone control**: Connect the phone and the robot to the same Wi-Fi network, then open a browser and enter the IP address to control it—no extra app or module required.
 7. **Two languages**: The same hardware comes with two tutorial tracks, Arduino (C/C++) and MicroPython; just pick the language you are more familiar with.
 
 ## 1.3 Parameters
 
-- Main controller chip: ESP32-S3
+- Development board chip: ESP32-S3
 - Operating voltage: 3.3–5V
 - Input voltage: 7–9V
 - Maximum output current: 3A
@@ -40,7 +40,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 3 | Keyestudio ESP32 S3 PRO development board | 1 | ![](media/kit_03.png) |
 | 4 | Keyestudio ESP32S3 DRV8835 <br>motor expansion board | 1 | ![](media/kit_04.png) |
 | 5 | Ultrasonic module | 1 | ![](media/kit_05.png) |
-| 6 | keyestudio 8x16 LED board | 1 | ![](media/kit_06.png) |
+| 6 | keyestudio 8×16 dot matrix | 1 | ![](media/kit_06.png) |
 | 7 | Gripper launch sleeve <br>(one left, one right) | 1 | ![](media/kit_07.png) |
 | 8 | Large mechanical gripper <br>(partly assembled) | 1 | ![](media/kit_08.png) |
 | 9 | TinyVision AI vision camera | 1 | ![](media/kit_09.jpg) |
@@ -57,9 +57,9 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 20 | Cable ties | 5 | ![](media/kit_18.png) |
 | 21 | USB Type-C cable | 1 | ![](media/kit_19.jpg) |
 | 22 | M2+M3 small wrench | 1 | ![](media/kit_20.png) |
-| 23 | 4P HX2.54 Dual, 26AWG (G/B/R/Bk) | 1 | ![](media/kit_41.png) |
+| 23 | 4P XH2.54 Dual, 250mm Straight (G/B/R/Bk) | 1 | ![](media/kit_41.png) |
 | 24 | 4P XH2.54 Dual, 200mm White | 1 | ![](media/kit_21.png) |
-| 25 | 4P HX2.54 Dual, 26AWG (Bk/Br/W/R) | 1 | ![](media/kit_22.png) |
+| 25 | 4P XH2.54 Dual, 200mm Reverse (Bk/Br/W/R) | 1 | ![](media/kit_22.png) |
 | 26 | LEGO 5×7 frame hole arm | 1 | ![](media/kit_23.png) |
 | 27 | LEGO friction pin, black | 6 | ![](media/kit_24.png) |
 | 28 | MX1.25 to Dupont female cable | 1 | ![](media/kit_25.png) |
@@ -76,7 +76,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 39 | M3×45mm hex standoffs (through-hole) | 4 | ![](media/kit_37.png) |
 | 40 | M3×30mm hex standoffs (through-hole) | 2 | ![](media/kit_40.png) |
 
-The kit does not include the QR task cards. Lesson 13 needs four of them; print them yourself — that experiment has the printing instructions.
+The kit does not include the QR task cards. Lesson 13 needs six of them; print them yourself — that experiment has the printing instructions.
 
 ## 1.5 ESP32-S3 Development Board
 
@@ -116,11 +116,11 @@ Here are the groups most often used in this kit, explained clearly:
 
 ## 1.6 Expansion Board
 
-The expansion board stacks onto the development board. It does three things: carries the motors' high current, turns the controller's dense header pins into pluggable sockets, and distributes battery power to the motors and servos.
+The expansion board stacks onto the development board. It does three things: carries the motors' high current, turns the development board's dense header pins into pluggable sockets, and distributes battery power to the motors and servos.
 
 ![](media/ks5039_board.png)
 
-The driver chip is the DRV8835, with two H-bridges, one controlling the direction and speed of each track motor. Motor current flows through the expansion board, not through the controller's GPIO, so a stalled motor won't reset the controller.
+The driver chip is the DRV8835, with two H-bridges, one controlling the direction and speed of each track motor. Motor current flows through the expansion board, not through the development board's GPIO, so a stalled motor won't reset the development board.
 
 Every connector on the board has a silkscreen label; follow this annotated diagram:
 
@@ -131,18 +131,18 @@ Reference table:
 | Location | Board silkscreen | Function |
 | --- | --- | --- |
 | Four motor socket groups at the bottom | `B` `B1` `A1` `A` | Each H-bridge has two parallel ports; this tank uses only `A` and `B` |
-| Motor control pins | `AIN:38` `BIN:40` `AEN:21` `BEN:41` | Correspond to controller IO38 / IO40 and IO21 / IO41 |
+| Motor control pins | `AIN:38` `BIN:40` `AEN:21` `BEN:41` | Correspond to development board IO38 / IO40 and IO21 / IO41 |
 | Red terminal at lower left | `BAT:6-9V` `+` `-` | Battery input here; main power for the whole robot, used at 7–9V |
 | Toggle switch at lower left | `ON` | Master on/off for the board; switch off when unused for long periods |
 | 4P socket at the top | `G` `IO12` `IO13` `V` | Dedicated ultrasonic port; plug the four wires in this order |
 | IR receiver at upper left | `IR: IO48` | On-board, for use with the infrared remote |
-| Buzzer at lower left | `Buzzer: IO10` | On-board passive buzzer, unused in the tutorials; add a tone yourself if you like |
+| Buzzer at lower left | `Buzzer: IO10` | On-board passive buzzer, used in Lesson 14 |
 | Double header row at right | `UART I2C`: `5V` `G` `IO18RX` `IO17TX` / `G` `V` `SDA` `SCL` | Serial (including 5V, G) and I2C each broken out once, as spares |
 | Two 4P sockets at right | `I2C`: `SCL` `SDA` `V` `G` (`SDA:IO8` `SCL:IO9`) | Plug the line-tracking sensor's four-wire cable here |
 
 The program uses a signed number to represent speed: a positive value runs forward, a negative value runs backward, and 0 stops; the direction pin decides which way to turn, and the PWM pin decides how fast.
 
-**Main controller and expansion board assembly photos:**
+**ESP32-S3 development board and expansion board assembly photos:**
 
 ![](media/IMG_9164.JPG)
 
@@ -158,14 +158,14 @@ The TinyVision AI vision camera is a 52×54 mm square box, with the camera in th
 
 ![](media/kt0382_module.jpg)
 
-Image capture and recognition are both done inside the module; it only sends the result to the controller as one frame of text over the serial port, and the controller decides how the robot moves based on what it reads. The controller runs no image algorithms itself—just connect one serial cable to use it.
+Image capture and recognition are both done inside the module; it only sends the result to the development board as one frame of text over the serial port, and the development board decides how the robot moves based on what it reads. The development board runs no image algorithms itself—just connect one serial cable to use it.
 
 Let's go over the side connectors (the English text in the figure is from the board maker's original image):
 
 | Side silkscreen | Function |
 | --- | --- |
-| `UART` | 4P socket for communication with the controller; this kit uses this one |
-| `I2C` | 4P socket, not connected in this kit; only serial is used between controller and module |
+| `UART` | 4P socket for communication with the development board; this kit uses this one |
+| `I2C` | 4P socket, not connected in this kit; only serial is used between development board and module |
 | `USB` | For flashing firmware to the module itself, not connected in this kit |
 | `SD Card` | TF card slot, no card included in the kit |
 | `RESET` `BOOT` | Reset and download mode |
@@ -173,4 +173,4 @@ Let's go over the side connectors (the English text in the figure is from the bo
 
 On the back is a 1.54-inch LCD.
 
-Wiring uses hardware serial 2, 9600 8N1, crossed: controller RX to module TX (IO18), controller TX to module RX (IO17).
+Wiring uses hardware serial 2, 9600 8N1, crossed: development board RX to module TX (IO18), development board TX to module RX (IO17).

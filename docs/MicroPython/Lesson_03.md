@@ -95,7 +95,7 @@ while True:
     time.sleep(1)           # One measurement per second
 ```
 
-Out-of-range readings (under 2 or over 300 cm) return 0 — the library prefers reporting invalid over inventing a number. Printed values fall into three groups: 0 means invalid (out of range, no echo, an absorbing surface very close), 2-300 is valid, and wildly varying numbers mean interference (slanted target, soft fabric absorbing sound, another ultrasonic sensor nearby). `time.sleep(1)` sets a one-second period — do not remove it, or overlapping pings scramble the numbers; use `time.sleep_ms(200)` for faster readings.
+Out-of-range readings (under 2 or over 300 cm) return 0 — the library prefers reporting invalid over inventing a number. Printed values fall into three groups: 0 means invalid (out of range, no echo, an absorbing surface very close), 2-300 is valid, and wildly varying numbers mean interference (slanted target, soft fabric absorbing sound, another ultrasonic module nearby). `time.sleep(1)` sets a one-second period — do not remove it, or overlapping pings scramble the numbers; use `time.sleep_ms(200)` for faster readings.
 
 #### **3.5 Experiment 2: Ultrasonic Obstacle Avoidance**
 
@@ -394,7 +394,7 @@ Ten readings per second mean a target approaching at 1 m/s moves only 10 cm betw
 
 | Item | Parameter |
 | --- | --- |
-| Module | HC-SR04 ultrasonic distance module |
+| Module | HC-SR04 ultrasonic module |
 | Trig / Echo | IO13 / IO12 |
 | Trigger pulse | 10 µs |
 | Range | 2–300 cm, out of range returns 0 |
@@ -405,14 +405,14 @@ Ten readings per second mean a target approaching at 1 m/s moves only 10 cm betw
 
 Shared ultrasonic wiring for all three experiments:
 
-| Ultrasonic pin | Controller GPIO |
+| Ultrasonic pin | Development board GPIO |
 | --- | :---: |
 | Trig | IO13 |
 | Echo | IO12 |
 
 Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the dot matrix:
 
-| Module | Pin | Controller GPIO |
+| Module | Pin | Development board GPIO |
 | --- | --- | :---: |
 | pan-tilt servo (Exp. 2) | Signal | IO42 |
 | Left motor (channel A, AIN/AEN) | Direction / speed | IO38 / IO21 |
@@ -449,13 +449,13 @@ Experiments 2 and 3 also use the pan-tilt servo and the motors, and both use the
 
 (1) The pan-tilt turned, but the measurement is not of the side. In most cases the distance was measured before the servo reached the position after `car.Servo_set_angle(180)` or `car.Servo_set_angle(0)`. Do not omit the `time.sleep_ms(300)` after each turn in the code: wait 300 ms for the pan-tilt to settle before reading, and then the reading matches the direction.
 
-(2) The car tilts its head while driving straight and the ultrasonic sensor looks sideways, because `car.Servo_set_angle(90)` was forgotten after measuring the two sides. Add that line after comparing the two distances, and the next straight run looks straight ahead.
+(2) The car tilts its head while driving straight and the ultrasonic module looks sideways, because `car.Servo_set_angle(90)` was forgotten after measuring the two sides. Add that line after comparing the two distances, and the next straight run looks straight ahead.
 
 (3) A Shell `ImportError` means the library was not saved to the `lib/` directory on the board; if a pin-related `OSError` is reported, check whether the initialization pins IO13/IO12, IO42, and IO9/IO8 are being used twice, so that two components do not fight over the same line.
 
 ##### **3.9.3 Experiment: Ultrasonic Following**
 
-(1) The closer your hand gets, the more the car rushes forward. First check whether the two ultrasonic wires are swapped: in the code `car.Ultrasonic_init(13, 12)` means Trig is on IO13 and Echo on IO12, and if they are swapped the reading stays at 0 and the actions become chaotic. Swap the two signal wires of the 4P connector back and check whether the **Current distance** in the Shell below Thonny is correct.
+(1) The car does not move and the matrix shows a question mark. First check whether the two ultrasonic wires are swapped: in the code `car.Ultrasonic_init(13, 12)` means Trig is on IO13 and Echo on IO12, and if they are swapped the reading stays at 0, so the code treats it as invalid and stops. Swap the two signal wires of the 4P connector back and check whether the **Current distance** in the Shell below Thonny is correct.
 
 (2) When your hand waves slightly near the 30 cm boundary the car keeps twitching between driving forward and stopping, because the thresholds are too close together. Leave some margin between `SAFE_DISTANCE = 30` and `MAX_DISTANCE = 50`; do not put the two lines too close, and with a steadier reading the twitching stops.
 

@@ -1,4 +1,4 @@
-// QR code expression cards: scan a QR code and the 8x16 dot matrix shows a matching kaomoji
+// QR code expression cards: scan a QR code and the 8×16 dot matrix shows a matching kaomoji
 // Six cards: HAPPY / LOVE / SAD / SPEECHLESS / WINK show a still face, PARTY plays a celebration animation
 // Wiring: dot matrix CLK=9 DIN=8; vision module RX=18 TX=17 (same as earlier lessons, common ground)
 
@@ -7,8 +7,8 @@
 // ===== Pins =====
 #define CLK_Pin 9   // Dot matrix clock, connect to module CLK
 #define DIN_Pin 8   // Dot matrix data, connect to module DIN
-#define CAM_RX  18  // Controller RX pin, connect to module TX
-#define CAM_TX  17  // Controller TX pin, connect to module RX
+#define CAM_RX  18  // Development board RX pin, connect to module TX
+#define CAM_TX  17  // Development board TX pin, connect to module RX
 
 // ===== Animation parameters =====
 #define BLINK_MS       120  // Blank frame of the celebration animation
