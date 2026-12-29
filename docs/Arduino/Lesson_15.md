@@ -307,7 +307,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty to ze
 
 :::{admonition} Note
 :class: note
-**This project has three files**: `Card_Tasks.ino`, `AiCam.h`, and `AiCam.cpp`. The vision module's serial I/O and string parsing live in `AiCam.cpp`; keep all three files in the same folder or the sketch will not compile.
+**This project has three files**: `01_Card_Tasks.ino`, `AiCam.h`, and `AiCam.cpp`. The vision module's serial I/O and string parsing live in `AiCam.cpp`; keep all three files in the same folder or the sketch will not compile.
 :::
 
 #### **15.3 Flowchart:**
@@ -427,4 +427,4 @@ Channel A drives the left wheel and channel B the right wheel; the speed is sign
 
 (4) **Lens cannot see the card**: first confirm the pan-tilt is level at 90 degrees — at power-on `setup()` calls `panServo.write(90)`; if the module is crooked, check the pan-tilt servo wiring (IO42) and the Mounting B installation photos in `A-1.png`. UART TX and RX must be crossed (module TX to development board IO18, module RX to development board IO17); wired TX-to-TX neither side receives, and the tell-tale sign is the serial monitor showing `sent -> MODE:CARD` with no response.
 
-(5) **Will not compile**: make sure `Card_Tasks.ino`, `AiCam.h`, and `AiCam.cpp` are in the same folder; the pan-tilt servo needs `ESP32Servo.h`, so install that library in your build environment (skip this if an earlier experiment already installed it).
+(5) **Will not compile**: make sure `01_Card_Tasks.ino`, `AiCam.h`, and `AiCam.cpp` are in the same folder; the pan-tilt servo needs `ESP32Servo.h`, so install that library in your build environment (skip this if an earlier experiment already installed it).

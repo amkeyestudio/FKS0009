@@ -296,7 +296,7 @@ void stopCar()             { driveMotors(0, 0); }            // Stop: duty cycle
 
 :::{admonition} Note
 :class: note
-**This lesson's project has three files**: `Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the TinyVision AI vision camera live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+**This lesson's project has three files**: `01_Camera_Line_Tracking.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the TinyVision AI vision camera live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
 #### **11.3 Flowchart:**

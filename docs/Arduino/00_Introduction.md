@@ -6,7 +6,7 @@ Resource pack: [Arduino Resources](./Arduino_Resource.7z)
 
 Unzip the download and you will find two folders:
 
-- `arduino_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_08` and `Lesson_10`–`Lesson_15`, e.g. `Lesson_01/LED_Dot_Matrix/LED_Dot_Matrix.ino`. Lesson 9 is an introduction to the AI vision module with no sample code; the six AI vision experiments for Lessons 10–15 are in `Lesson_10`–`Lesson_15`.
+- `arduino_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_08` and `Lesson_10`–`Lesson_15`, e.g. `Lesson_01/01_LED_Dot_Matrix/01_LED_Dot_Matrix.ino`. Lesson 9 is an introduction to the AI vision module with no sample code; the six AI vision experiments for Lessons 10–15 are in `Lesson_10`–`Lesson_15`.
 - `arduino_libraries/`: the third-party libraries the course depends on; see the library installation section below.
 ![](media/a1.png)
 

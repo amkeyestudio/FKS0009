@@ -185,7 +185,7 @@ while True:
 
 :::{admonition} Note
 :class: note
-**This lesson needs three library files**: `QR_Code_Tasks.py` uses `mini_tracked_tank_robot.py` (dot matrix driver) and `aicam.py` (vision module driver). Keep all three in the same folder — the script will not run without them.
+**This lesson needs three library files**: `01_QR_Code_Tasks.py` uses `mini_tracked_tank_robot.py` (dot matrix driver) and `aicam.py` (vision module driver). Keep all three in the same folder — the script will not run without them.
 :::
 
 #### **13.3 Flowchart:**

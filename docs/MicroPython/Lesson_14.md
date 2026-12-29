@@ -25,7 +25,7 @@ The face triggers only once; after singing, the car switches permanently to colo
 #### **14.2 Test Code:**
 
 ```python
-# Color_Buzzer.py - Singing and Dancing Car
+# 01_Color_Buzzer.py - Singing and Dancing Car
 # The vision module recognizes a face first, then colors; a passive buzzer sings while the car spins and dances on the spot
 # Passive buzzer is on the expansion board at IO10, sounds via PWM frequency
 
@@ -256,7 +256,7 @@ while True:
 
 :::{admonition} Note
 :class: note
-This lesson uses three files: `Color_Buzzer.py`, `aicam.py`, and `mini_tracked_tank_robot.py`. The last two are board libraries and must be copied into the board's `/lib` directory first; save `Color_Buzzer.py` in the board root and press F5 in Thonny to run it online. A missing file causes an `ImportError`.
+This lesson uses three files: `01_Color_Buzzer.py`, `aicam.py`, and `mini_tracked_tank_robot.py`. The last two are board libraries and must be copied into the board's `/lib` directory first; save `01_Color_Buzzer.py` in the board root and press F5 in Thonny to run it online. A missing file causes an `ImportError`.
 :::
 
 #### **14.3 Flowchart:**
@@ -357,7 +357,7 @@ The camera scans more than ten times a second, so the same card is read over and
 
 (2) **The buzzer is silent**: confirm it is a passive buzzer (onboard IO10); a passive buzzer needs a PWM frequency to sound, while an active buzzer only needs a high level and will not sing notes here. Try `buzzer.freq(440); buzzer.duty_u16(32768)` on its own in Thonny to check for sound.
 
-(3) **`ImportError`**: all three files are required — `Color_Buzzer.py` in the board root, and `aicam.py` and `mini_tracked_tank_robot.py` in `/lib`. Check the paths on the board with the Thonny file panel.
+(3) **`ImportError`**: all three files are required — `01_Color_Buzzer.py` in the board root, and `aicam.py` and `mini_tracked_tank_robot.py` in `/lib`. Check the paths on the board with the Thonny file panel.
 
 (4) **A color is recognized but the song is wrong**: the four color mappings are in the `if/elif` of the main loop — red = Jingle Bells, yellow = Twinkle Twinkle Little Star, green = We Wish You a Merry Christmas, blue = Ode to Joy. Check that the card color is pure; under warm light yellow is often read as red, so switch to white light and try again.
 

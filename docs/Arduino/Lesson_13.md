@@ -314,7 +314,7 @@ void IIC_end() {
 
 :::{admonition} Note
 :class: note
-**This lesson has three files**: `QR_Code_Tasks.ino`, `AiCam.h` and `AiCam.cpp`. The vision module's serial communication and string parsing live in `AiCam.cpp`. Keep all three files in the same folder — the sketch will not compile without them.
+**This lesson has three files**: `01_QR_Code_Tasks.ino`, `AiCam.h` and `AiCam.cpp`. The vision module's serial communication and string parsing live in `AiCam.cpp`. Keep all three files in the same folder — the sketch will not compile without them.
 :::
 
 #### **13.3 Flowchart:**

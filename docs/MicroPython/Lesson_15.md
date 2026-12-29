@@ -133,7 +133,7 @@ while True:
 
 :::{admonition} Note
 :class: note
-**This lesson needs three files**: `Card_Tasks.py` (main program), `aicam.py` (vision module driver library) and `mini_tracked_tank_robot.py` (board driver library). Put both libraries where the car can import them; `setMode()` and all the mode readers live in `aicam.py`.
+**This lesson needs three files**: `01_Card_Tasks.py` (main program), `aicam.py` (vision module driver library) and `mini_tracked_tank_robot.py` (board driver library). Put both libraries where the car can import them; `setMode()` and all the mode readers live in `aicam.py`.
 :::
 
 #### **15.3 Flowchart:**

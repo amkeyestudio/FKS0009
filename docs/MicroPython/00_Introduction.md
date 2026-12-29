@@ -6,7 +6,7 @@ Resource package: [MicroPython Resources](./MicroPython_Resource.7z)
 
 After extraction there are two folders:
 
-- `micropython_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_08` and `Lesson_10`–`Lesson_15`, e.g. `Lesson_01/LED_Dot_Matrix.py`. The six AI vision experiments for Lessons 10–15 are in `Lesson_10`–`Lesson_15`, one `.py` file per folder.
+- `micropython_code/`: sample programs grouped by lesson in folders `Lesson_01`–`Lesson_08` and `Lesson_10`–`Lesson_15`, e.g. `Lesson_01/01_LED_Dot_Matrix.py`. The six AI vision experiments for Lessons 10–15 are in `Lesson_10`–`Lesson_15`, one `.py` file per folder.
 - `micropython_libraries/`: the board-level libraries; see the board-level library section below for the list and usage.
 ![](media/P1.png)
 

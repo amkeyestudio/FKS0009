@@ -428,7 +428,7 @@ void stopCar()            { driveMotors(0, 0); }
 
 :::{admonition} Note
 :class: note
-**This lesson's project has three files**: `Color_Buzzer.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
+**This lesson's project has three files**: `01_Color_Buzzer.ino`, `AiCam.h`, and `AiCam.cpp`. All serial traffic and string parsing for the vision module live in `AiCam.cpp`; put all three files in the same folder — compilation fails if any is missing.
 :::
 
 #### **14.3 Flowchart:**
