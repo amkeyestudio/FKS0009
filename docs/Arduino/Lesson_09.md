@@ -1,4 +1,4 @@
-### Lesson 9: AI Vision Module Introduction
+### Lesson 9: TinyVision AI vision camera Introduction
 
 #### **9.1 Introduction:**
 
@@ -16,7 +16,7 @@ Parts used in this lesson:
 | 8×16 LED dot matrix display ×1 | DRV8835 motor expansion board ×1 | ESP32-S3 development board ×1 |
 | ![](../media/kit_06.png) | ![](../media/kit_04.png) | ![](../media/kit_03.png) |
 
-**⚠️The red and yellow building blocks used in this course need to be prepared by yourself! The camera mounting differs by experiment: Lessons 10 and 11 use Mounting A (lens faces the ground), Lessons 12, 13, 14 and 15 use Mounting B (lens faces forward). Refit it according to the installation chapter before switching experiments. See the full parts list in Section 1.4.**
+**⚠️The red and yellow building blocks used in this course and the four traffic cards for Lesson 15 need to be prepared by yourself (print the traffic cards yourself)! The camera mounting differs by experiment: Lessons 10 and 11 use Mounting A (lens faces the ground), Lessons 12, 13, 14 and 15 use Mounting B (lens faces forward). Refit it according to the installation chapter before switching experiments. See the full parts list in Section 1.4.**
 
 **Mounting A:**
 

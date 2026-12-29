@@ -1,4 +1,4 @@
-### Lesson 13: AI Vision Module - QR Code Expression Cards
+### Lesson 13: TinyVision AI vision camera - QR Code Expression Cards
 
 ![](media/intro_20.jpg)
 

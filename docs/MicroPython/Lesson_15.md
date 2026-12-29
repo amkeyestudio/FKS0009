@@ -1,4 +1,4 @@
-### Lesson 15: AI Vision Module - Traffic Card Car
+### Lesson 15: TinyVision AI vision camera - Traffic Card Car
 
 ![](media/lesson_intro_09_6.jpg)
 
@@ -176,7 +176,7 @@ In Mounting B the module sits on the pan-tilt and the lens must face forward to 
         continue
 ```
 
-The camera scans more than ten times a second, so the same card is read repeatedly. `last_card` remembers which card was executed and skips identical content, so one action runs only once. **When the card is taken away, `last_card` must be cleared** — otherwise putting it back yields the same string and never triggers. This is exactly the same as the QR cards in Lesson 13. In the library's `aicam.py`, the CARD branch clears no-card frames (`NONE` or an empty string) to empty, so an empty string from `cam.card()` means no card is in view.
+The camera scans more than ten times a second, so the same card is read repeatedly. `last_card` remembers which card was executed and skips identical content, so one action runs only once. **When the card is taken away, `last_card` must be cleared** — otherwise putting it back yields the same string and never triggers. This differs from the QR cards in Lesson 13: there `last_qr` is not cleared on a blank frame, so taking a card away and showing it again does not retrigger; here `last_card` is cleared, so removing and showing a card again triggers it once more. In the library's `aicam.py`, the CARD branch clears no-card frames (`NONE` or an empty string) to empty, so an empty string from `cam.card()` means no card is in view.
 
 **(3) Record first, then act**
 

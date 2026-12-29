@@ -4,7 +4,7 @@
 
 ## 1.1 Introduction
 
-This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and a TinyVision AI vision camera for object grabbing, color tracking, camera-based line-tracking, face following, and QR code reading. From assembly to programming, the Arduino and MicroPython tracks each run 15 lessons (22 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
+This tutorial centers on a mini tracked tank robot (FKS0009 Mini Tracked Tank Robot V4.0). It can follow lines, avoid obstacles, follow objects, and be controlled over Wi-Fi, and it adds a front gripper and a TinyVision AI vision camera for object grabbing, color tracking, camera-based line-tracking, face following, QR code reading, singing and dancing, and traffic card control. From assembly to programming, the Arduino and MicroPython tracks each run 15 lessons (22 experiments), going from basic to advanced. Once you finish, you can combine several functions into an obstacle-avoiding tank, a line-tracking tank, a remote-control tank, or a soccer robot.
 
 The robot uses an Espressif ESP32-S3 as its development board and a chassis with two tracks on the left and right. It can turn in place and handles obstacles and slopes more steadily than wheeled robots. An 8×16 dot matrix display on the front shows expressions and status, so you can tell which step the program is running without connecting to a computer. The motor driver board delivers 3A of current, plenty for the two track motors plus the servos on the pan-tilt and gripper, with headroom for extra modules.
 
@@ -76,7 +76,7 @@ Assembly is simple: most parts are fixed with screws and standoffs, and the expa
 | 39 | M3×45mm hex standoffs (through-hole) | 4 | ![](media/kit_37.png) |
 | 40 | M3×30mm hex standoffs (through-hole) | 2 | ![](media/kit_40.png) |
 
-The kit does not include the QR task cards. Lesson 13 needs six of them; print them yourself — that experiment has the printing instructions.
+The kit does not include the QR task cards or traffic cards. Lesson 13 needs six QR cards and Lesson 15 needs four traffic cards; print them yourself — those lessons have the printing instructions.
 
 ## 1.5 ESP32-S3 Development Board
 
@@ -152,7 +152,7 @@ The program uses a signed number to represent speed: a positive value runs forwa
 
 ![](media/IMG_9177.JPG)
 
-## 1.7 AI Vision Module
+## 1.7 TinyVision AI vision camera
 
 The TinyVision AI vision camera is a 52×54 mm square box, with the camera in the center of the front and a small LCD on the back.
 

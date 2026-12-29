@@ -1,6 +1,6 @@
 ## 5.1 Resource Download
 
-The MicroPython tutorial materials contain the sample programs and board-level libraries for 14 lessons (Lesson 9 is an introduction to the AI vision module with no sample code):
+The MicroPython tutorial materials contain the sample programs and board-level libraries for 14 lessons (Lesson 9 is an introduction to the TinyVision AI vision camera with no sample code):
 
 Resource package: [MicroPython Resources](./MicroPython_Resource.7z)
 

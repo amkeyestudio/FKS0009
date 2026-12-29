@@ -1,4 +1,4 @@
-### Lesson 15: AI Vision Module - Traffic Card Car
+### Lesson 15: TinyVision AI vision camera - Traffic Card Car
 
 ![](media/lesson_intro_09_6.jpg)
 
@@ -350,7 +350,7 @@ In Mounting B the module sits on the pan-tilt and the lens must face forward to 
   }
 ```
 
-The camera scans more than ten times a second, so the same card is read repeatedly. `lastCard` remembers which card was executed and skips identical content, so one action runs only once. **When the card is taken away, `lastCard` must be cleared** — otherwise putting it back yields the same string and never triggers. This is exactly the same as the QR cards in Lesson 13. In the library's `AiCam.cpp`, the CARD branch clears no-card frames (`NONE` or an empty string) to empty, so an empty string from `getCard()` means no card is in view.
+The camera scans more than ten times a second, so the same card is read repeatedly. `lastCard` remembers which card was executed and skips identical content, so one action runs only once. **When the card is taken away, `lastCard` must be cleared** — otherwise putting it back yields the same string and never triggers. This differs from the QR cards in Lesson 13: there `lastQr` is not cleared on a blank frame, so taking a card away and showing it again does not retrigger; here `lastCard` is cleared, so removing and showing a card again triggers it once more. In the library's `AiCam.cpp`, the CARD branch clears no-card frames (`NONE` or an empty string) to empty, so an empty string from `getCard()` means no card is in view.
 
 **(3) Record first, then act**
 
@@ -425,6 +425,6 @@ Channel A drives the left wheel and channel B the right wheel; the speed is sign
 
 (3) **U-turn falls short or overshoots**: the default `UTURN_TIME` of 1500 ms is a reference; floor friction and battery level both affect the actual angle. Increase it if the turn is short, decrease it if the car spins too far, and tune against your own car.
 
-(4) **Lens cannot see the card**: first confirm the pan-tilt is level at 90 degrees — at power-on `setup()` calls `panServo.write(90)`; if the module is crooked, check the pan-tilt servo wiring (IO42) and the Mounting B installation photos in `A-1.png`. UART TX and RX must be crossed (module TX to development board IO18, module RX to development board IO17); wired TX-to-TX neither side receives, and the tell-tale sign is the serial monitor showing `sent -> MODE:CARD` with no response.
+(4) **Lens cannot see the card**: first confirm the pan-tilt is level at 90 degrees — at power-on `setup()` calls `panServo.write(90)`; if the module is crooked, check the pan-tilt servo wiring (IO42) and the Mounting B installation photos in `B-2.png` and `B-3.png`. UART TX and RX must be crossed (module TX to development board IO18, module RX to development board IO17); wired TX-to-TX neither side receives, and the tell-tale sign is the serial monitor showing `sent -> MODE:CARD` with no response.
 
 (5) **Will not compile**: make sure `01_Card_Tasks.ino`, `AiCam.h`, and `AiCam.cpp` are in the same folder; the pan-tilt servo needs `ESP32Servo.h`, so install that library in your build environment (skip this if an earlier experiment already installed it).

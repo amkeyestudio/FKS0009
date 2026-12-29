@@ -1,8 +1,8 @@
-### Lesson 12: AI Vision Module - Face Following
+### Lesson 12: TinyVision AI vision camera - Face Following
 
 ![](media/intro_19.jpg)
 
-Stand in front of the car and it turns to look at you; walk to the left and it turns left; step away and it follows. Lesson 5 followed with ultrasound, which only knew the distance; with a camera we also know which side of the picture you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
+Stand in front of the car and it turns to look at you; walk to the left and it turns left; step away and it follows. Lesson 3 followed with ultrasound, which only knew the distance; with a camera we also know which side of the picture you are on. This lesson turns the face coordinate into the speed difference between the two wheels.
 
 #### **12.1 Expected Behavior:**
 

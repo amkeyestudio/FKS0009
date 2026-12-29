@@ -1,4 +1,4 @@
-### Lesson 11: AI Vision Module - Camera Line-tracking
+### Lesson 11: TinyVision AI vision camera - Camera Line-tracking
 
 ![](media/intro_18.jpg)
 
@@ -14,7 +14,7 @@ Lay a black track on a light floor and set the car on it with the lens facing do
 
 Tune in this order:
 
-1. **Tune KP first.** The code starts at `KP = 0.4`; set KD to 0 and adjust KP from there until the car follows the line but weaves through the curves.
+1. **Tune KP first.** The code starts at `KP = 0.4`; tune KP first from there until the car follows the line but weaves through the curves.
 2. **Then add KD.** The code starts at `KD = 0.6`; adjust from there and watch whether the weaving settles. Too much KD and the car shakes — every correction is too violent, like a twitch.
 3. **Tune the speed last.** Raise `BASE_SPEED` from 130 to 150; if the car runs wide in the curves, the speed exceeds what the field of view can cover, so bring it back.
 

@@ -1,4 +1,4 @@
-### Lesson 1: Dot-Matrix Display & Scrolling Text
+### Lesson 1: Dot Matrix Display & Scrolling Text
 
 #### **1.1 Introduction:**
 

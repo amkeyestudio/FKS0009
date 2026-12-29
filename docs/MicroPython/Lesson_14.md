@@ -1,8 +1,8 @@
-### Lesson 14: AI Vision Module - Singing and Dancing Car
+### Lesson 14: TinyVision AI vision camera - Singing and Dancing Car
 
 ![](media/lesson_intro_09_5.jpg)
 
-The car does more than see colors and push blocks — it can sing. Hold your face up to the lens on power-up and it grins, sings Happy Birthday once, then switches to color recognition automatically. After that, a red card plays Jingle Bells, yellow plays Twinkle Twinkle Little Star, green plays a We Wish You a Merry Christmas, and blue plays Ode to Joy, all while the car spins and sways on the spot. Four colors, four songs, with a dot-matrix smile — like a little dog that sings and dances.
+The car does more than see colors and push blocks — it can sing. Hold your face up to the lens on power-up and it grins, sings Happy Birthday once, then switches to color recognition automatically. After that, a red card plays Jingle Bells, yellow plays Twinkle Twinkle Little Star, green plays a We Wish You a Merry Christmas, and blue plays Ode to Joy, all while the car spins and sways on the spot. Four colors, four songs, with a dot matrix smile — like a little dog that sings and dances.
 
 #### **14.1 Expected Behavior:**
 

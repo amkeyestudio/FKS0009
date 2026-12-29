@@ -262,7 +262,7 @@ Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and 
 
 ![](media/step43_arm_done.jpg)
 
-### 2.4.2 Method A Assembly for Lessons 10 and 11
+### 2.4.2 Mounting A Assembly for Lessons 10 and 11
 
 ![](media/step44_full_overview.jpg)
 
@@ -270,7 +270,7 @@ Center the pan-tilt servo before fitting the horn: power the pan-tilt servo and 
 
 ![](media/step46_screen_semi.jpg)
 
-### 2.4.3 Method B Assembly for Lessons 12–15
+### 2.4.3 Mounting B Assembly for Lessons 12–15
 
 ![](media/step49_body_side.jpg)
 

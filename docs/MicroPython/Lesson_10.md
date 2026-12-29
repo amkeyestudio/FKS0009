@@ -1,4 +1,4 @@
-### Lesson 10: AI Vision Module - Color Tracking and Grabbing
+### Lesson 10: TinyVision AI vision camera - Color Tracking and Grabbing
 
 ![](media/intro_17.jpg)
 
