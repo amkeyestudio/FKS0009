@@ -20,7 +20,7 @@ Parts used in this lesson:
 
 #### **5.3 Principle:**
 
-![](media/principle_05_servo.svg)
+![](media/principle_05_servo.png)
 
 A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the development board never has to read the angle back.
 

@@ -192,7 +192,7 @@ while True:
 
 Each cycle reads the card, checks whether it is new, and dispatches a face or animation. The animation is advanced by non-blocking timing:
 
-![](media/qr_face_flow.svg)
+![](media/qr_face_flow.png)
 
 #### **13.4 Code Explanation:**
 

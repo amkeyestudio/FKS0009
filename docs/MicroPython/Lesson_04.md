@@ -20,7 +20,7 @@ Components used in this lesson:
 
 #### **4.3 Principle:**
 
-![](media/principle_04_tracking.svg)
+![](media/principle_04_tracking.png)
 
 The tracking sensor judges the ground by reflected light: an emitter shines infrared at the floor and a receiver measures how much bounces back. White paper reflects strongly, black line weakly, and a comparator inside the module turns that difference into a logic level.
 

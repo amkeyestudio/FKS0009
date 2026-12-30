@@ -140,7 +140,7 @@ while True:
 
 Each round does three things: read the card, decide whether it is new, and dispatch the matching action:
 
-![](media/card_task_flow.svg)
+![](media/card_task_flow.png)
 
 #### **15.4 Code Explanation:**
 

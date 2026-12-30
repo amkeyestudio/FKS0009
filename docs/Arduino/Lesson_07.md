@@ -20,13 +20,13 @@ Parts used in this lesson:
 
 #### **7.3 Principle:**
 
-![](media/principle_07_ir.svg)
+![](media/principle_07_ir.png)
 
 An infrared remote does not send key numbers; it sends a frame of pulses encoded in time. The remote turns the key into a fixed frame, drives the IR LED, and transmits it on a 38 kHz carrier. The receiver demodulates the light back into a logic level, and the development board decodes the key.
 
 ##### **7.3.1 Modulation**
 
-![](media/principle_07_wave.svg)
+![](media/principle_07_wave.png)
 
 The three traces show the raw signal, the 38 kHz carrier, and the modulated output.
 

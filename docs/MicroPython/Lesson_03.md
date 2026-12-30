@@ -20,13 +20,13 @@ Parts used in this lesson:
 
 #### **3.3 Principle:**
 
-![](media/principle_03_ultrasonic.svg)
+![](media/principle_03_ultrasonic.png)
 
 The HC-SR04 measures time: it sends a burst of sound and starts timing, then stops when the echo returns. The speed of sound is known, so the round-trip time gives the distance. The module works at 40 kHz, above the range of human hearing.
 
 ##### **3.3.1 Timing**
 
-![](media/principle_03_timing.svg)
+![](media/principle_03_timing.png)
 
 A high pulse of at least 10 µs on Trig makes the module emit eight cycles at 40 kHz; it then raises Echo and keeps it high until the echo arrives. That high period is the sound's round-trip time — it does not include the eight transmit cycles (about 200 µs).
 

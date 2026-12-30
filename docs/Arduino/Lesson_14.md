@@ -435,7 +435,7 @@ void stopCar()            { driveMotors(0, 0); }
 
 On power-up it enters face mode; after detecting a face and singing Happy Birthday it switches to color mode. From then on each loop reads the color, and a new target color selects a song and starts the song-and-dance; when the song ends it clears the buffer and returns to idle:
 
-![](media/color_buzzer_flow.svg)
+![](media/color_buzzer_flow.png)
 
 #### **14.4 Code Explanation:**
 

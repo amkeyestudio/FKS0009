@@ -48,7 +48,7 @@ Lessons 12, 13, 14 and 15 switch to Mounting B: the module stays on the pan-tilt
 
 #### **9.3 Principle:**
 
-![](media/principle_09_vision.svg)
+![](media/principle_09_vision.png)
 
 Lesson 9 does not use a bare camera but a TinyVision AI vision camera with its own algorithms: camera, processor and screen on one board. Recognition happens inside the module; the development board only sends commands and reads results.
 
